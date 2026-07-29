@@ -1,0 +1,981 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use App\Models\IndikatorTahunan;
+use App\Models\Puskesmas;
+use App\Models\User;
+use App\Models\KepadatanPenduduk;
+use App\Models\KasusPneumonia;
+use App\Models\ImunisasiDasarLengkap;
+use App\Models\VaksinasiPcv;
+use App\Models\AsiEksklusif;
+use App\Models\BalitaGiziBuruk;
+use App\Models\Artikel;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
+
+class DinkesController extends Controller
+{
+    public function index()
+    {
+        return view('dinkes.dashboard');
+    }
+
+    public function indikator()
+    {
+        $indikatorTahunan = IndikatorTahunan::orderBy('tahun', 'desc')->get();
+
+        return view('dinkes.indikator', compact('indikatorTahunan'));
+    }
+
+    public function storeIndikator(Request $request)
+    {
+        $request->validate([
+            'tahun' => 'required|integer|unique:indikator_tahunans,tahun',
+            'standar' => 'required|numeric|min:0|max:100',
+        ], [
+            'tahun.unique' => 'Data untuk tahun ini sudah ada.',
+            'standar.max' => 'Standar maksimal adalah 100%.',
+        ]);
+
+        IndikatorTahunan::create([
+            'tahun' => $request->tahun,
+            'standar' => $request->standar,
+        ]);
+
+        return redirect()->back()->with('success', 'Data target capaian indikator berhasil ditambahkan.');
+    }
+
+    public function updateIndikator(Request $request, $id)
+    {
+        $indikator = IndikatorTahunan::findOrFail($id);
+
+        $request->validate([
+            'tahun' => 'required|integer|unique:indikator_tahunans,tahun,' . $id,
+            'standar' => 'required|numeric|min:0|max:100',
+        ], [
+            'tahun.unique' => 'Data untuk tahun ini sudah ada.',
+            'standar.max' => 'Standar maksimal adalah 100%.',
+        ]);
+
+        $indikator->update([
+            'tahun' => $request->tahun,
+            'standar' => $request->standar,
+        ]);
+
+        return redirect()->back()->with('success', 'Data target capaian indikator berhasil diperbarui.');
+    }
+
+    public function destroyIndikator($id)
+    {
+        $indikator = IndikatorTahunan::findOrFail($id);
+        $indikator->delete();
+
+        return redirect()->back()->with('success', 'Data target capaian indikator berhasil dihapus.');
+    }
+
+    // Helper untuk mengekstrak 31 Kecamatan dari GeoJSON
+    private function getGeojsonKecamatanList()
+    {
+        $geojsonPath = public_path('misc/kecamatan-jember.geojson');
+        $kecamatanList = [];
+
+        if (file_exists($geojsonPath)) {
+            $geojson = json_decode(file_get_contents($geojsonPath), true);
+            if (isset($geojson['features']) && is_array($geojson['features'])) {
+                foreach ($geojson['features'] as $feature) {
+                    $props = $feature['properties'] ?? [];
+                    $nama = $props['NAME_3'] ?? $props['name'] ?? $props['NAMOBJ'] ?? null;
+                    if ($nama) {
+                        $kecamatanList[] = trim($nama);
+                    }
+                }
+                $kecamatanList = array_values(array_unique($kecamatanList));
+                sort($kecamatanList);
+            }
+        }
+
+        if (empty($kecamatanList)) {
+            $kecamatanList = [
+                'Ajung', 'Ambulu', 'Arjasa', 'Balung', 'Bangsalsari', 'Gumukmas', 'Jelbuk', 'Jenggawah',
+                'Jombang', 'Kalisat', 'Kaliwates', 'Kencong', 'Ledokombo', 'Mayang', 'Mumbulsari', 'Pakusari',
+                'Panti', 'Patrang', 'Puger', 'Rambipuji', 'Semboro', 'Silo', 'Sukorambi', 'Sukowono',
+                'Sumberbaru', 'Sumberjambe', 'Sumbersari', 'Tanggul', 'Tempurejo', 'Umbulsari', 'Wuluhan'
+            ];
+        }
+
+        return $kecamatanList;
+    }
+
+    private function getMonthNames()
+    {
+        return [
+            1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
+            5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
+            9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember'
+        ];
+    }
+
+    // Master Data - Puskesmas
+    public function puskesmas()
+    {
+        $puskesmasList = Puskesmas::orderBy('kecamatan', 'asc')->orderBy('nama_puskesmas', 'asc')->get();
+        $kecamatanList = $this->getGeojsonKecamatanList();
+
+        return view('dinkes.puskesmas', compact('puskesmasList', 'kecamatanList'));
+    }
+
+    public function storePuskesmas(Request $request)
+    {
+        $request->validate([
+            'kecamatan' => 'required|string|max:255',
+            'nama_puskesmas' => 'required|string|max:255',
+            'latitude' => 'nullable|numeric',
+            'longitude' => 'nullable|numeric',
+        ]);
+
+        Puskesmas::create([
+            'kecamatan' => $request->kecamatan,
+            'nama_puskesmas' => $request->nama_puskesmas,
+            'latitude' => $request->latitude,
+            'longitude' => $request->longitude,
+        ]);
+
+        return redirect()->back()->with('success', 'Data Puskesmas berhasil ditambahkan.');
+    }
+
+    public function updatePuskesmas(Request $request, $id)
+    {
+        $puskesmas = Puskesmas::findOrFail($id);
+
+        $request->validate([
+            'kecamatan' => 'required|string|max:255',
+            'nama_puskesmas' => 'required|string|max:255',
+            'latitude' => 'nullable|numeric',
+            'longitude' => 'nullable|numeric',
+        ]);
+
+        $puskesmas->update([
+            'kecamatan' => $request->kecamatan,
+            'nama_puskesmas' => $request->nama_puskesmas,
+            'latitude' => $request->latitude,
+            'longitude' => $request->longitude,
+        ]);
+
+        return redirect()->back()->with('success', 'Data Puskesmas berhasil diperbarui.');
+    }
+
+    public function destroyPuskesmas($id)
+    {
+        $puskesmas = Puskesmas::findOrFail($id);
+        $puskesmas->delete();
+
+        return redirect()->back()->with('success', 'Data Puskesmas berhasil dihapus.');
+    }
+
+    // Master Data - User
+    public function user()
+    {
+        $users = User::with('puskesmas')->orderBy('name', 'asc')->get();
+        $puskesmasList = Puskesmas::orderBy('nama_puskesmas', 'asc')->get();
+        $assignedPuskesmasIds = User::whereNotNull('puskesmas_id')->pluck('puskesmas_id')->toArray();
+
+        return view('dinkes.user', compact('users', 'puskesmasList', 'assignedPuskesmasIds'));
+    }
+
+    public function storeUser(Request $request)
+    {
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|string|email|max:255|unique:users,email',
+            'password' => 'required|string|min:6',
+            'role' => 'required|in:dinkes,puskesmas',
+            'puskesmas_id' => [
+                'nullable',
+                'required_if:role,puskesmas',
+                'exists:puskesmases,id',
+                Rule::unique('users', 'puskesmas_id')->where(function ($query) {
+                    return $query->whereNotNull('puskesmas_id');
+                }),
+            ],
+        ], [
+            'email.unique' => 'Email/Username ini sudah terdaftar.',
+            'password.min' => 'Password minimal 6 karakter.',
+            'puskesmas_id.required_if' => 'Puskesmas wajib dipilih untuk role Petugas Puskesmas.',
+            'puskesmas_id.unique' => 'Puskesmas ini sudah memiliki akun terdaftar. Setiap Puskesmas hanya boleh memiliki 1 akun.',
+        ]);
+
+        User::create([
+            'name' => $request->name,
+            'email' => $request->email,
+            'password' => Hash::make($request->password),
+            'role' => $request->role,
+            'puskesmas_id' => $request->role === 'puskesmas' ? $request->puskesmas_id : null,
+        ]);
+
+        return redirect()->back()->with('success', 'Data User berhasil ditambahkan.');
+    }
+
+    public function updateUser(Request $request, $id)
+    {
+        $user = User::findOrFail($id);
+
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|string|email|max:255|unique:users,email,' . $id,
+            'password' => 'nullable|string|min:6',
+            'role' => 'required|in:dinkes,puskesmas',
+            'puskesmas_id' => [
+                'nullable',
+                'required_if:role,puskesmas',
+                'exists:puskesmases,id',
+                Rule::unique('users', 'puskesmas_id')->ignore($id)->where(function ($query) {
+                    return $query->whereNotNull('puskesmas_id');
+                }),
+            ],
+        ], [
+            'email.unique' => 'Email/Username ini sudah terdaftar.',
+            'password.min' => 'Password minimal 6 karakter.',
+            'puskesmas_id.required_if' => 'Puskesmas wajib dipilih untuk role Petugas Puskesmas.',
+            'puskesmas_id.unique' => 'Puskesmas ini sudah memiliki akun terdaftar. Setiap Puskesmas hanya boleh memiliki 1 akun.',
+        ]);
+
+        $data = [
+            'name' => $request->name,
+            'email' => $request->email,
+            'role' => $request->role,
+            'puskesmas_id' => $request->role === 'puskesmas' ? $request->puskesmas_id : null,
+        ];
+
+        if ($request->filled('password')) {
+            $data['password'] = Hash::make($request->password);
+        }
+
+        $user->update($data);
+
+        return redirect()->back()->with('success', 'Data User berhasil diperbarui.');
+    }
+
+    public function destroyUser($id)
+    {
+        $user = User::findOrFail($id);
+        
+        if (auth()->id() == $user->id) {
+            return redirect()->back()->withErrors(['error' => 'Anda tidak dapat menghapus akun Anda sendiri yang sedang digunakan.']);
+        }
+
+        $user->delete();
+
+        return redirect()->back()->with('success', 'Data User berhasil dihapus.');
+    }
+
+    // Master Data - Kepadatan Penduduk (Tabel Periode Tahun)
+    public function kepadatan()
+    {
+        $kecamatanList = $this->getGeojsonKecamatanList();
+        $totalKecamatan = count($kecamatanList);
+
+        $allYears = KepadatanPenduduk::select('tahun')->distinct()->orderBy('tahun', 'asc')->pluck('tahun')->toArray();
+
+        $periodeList = [];
+        foreach ($allYears as $y) {
+            $filledCount = KepadatanPenduduk::where('tahun', $y)
+                ->whereNotNull('kepadatan_penduduk')
+                ->where('kepadatan_penduduk', '!=', '')
+                ->count();
+
+            $status = ($filledCount >= $totalKecamatan) ? 'Lengkap' : 'Belum Lengkap';
+
+            $periodeList[] = [
+                'tahun' => $y,
+                'status' => $status,
+                'filled_count' => $filledCount,
+                'total_count' => $totalKecamatan,
+            ];
+        }
+
+        return view('dinkes.kepadatan', compact('periodeList'));
+    }
+
+    public function storeTahunKepadatan(Request $request)
+    {
+        $request->validate([
+            'tahun' => 'required|integer|min:2000|max:2100',
+        ]);
+
+        $tahun = $request->tahun;
+        $kecamatanList = $this->getGeojsonKecamatanList();
+
+        foreach ($kecamatanList as $kec) {
+            KepadatanPenduduk::firstOrCreate([
+                'tahun' => $tahun,
+                'kecamatan' => $kec,
+            ]);
+        }
+
+        return redirect()->route('dinkes.kepadatan.edit', $tahun)
+            ->with('success', "Periode tahun {$tahun} berhasil ditambahkan. Silakan isi data kepadatan penduduk.");
+    }
+
+    public function editKepadatan($tahun)
+    {
+        $kecamatanList = $this->getGeojsonKecamatanList();
+
+        $existingRecords = KepadatanPenduduk::where('tahun', $tahun)
+            ->get()
+            ->keyBy('kecamatan');
+
+        return view('dinkes.kepadatan_edit', compact('tahun', 'kecamatanList', 'existingRecords'));
+    }
+
+    public function updateKepadatan(Request $request, $tahun)
+    {
+        $request->validate([
+            'kepadatan' => 'required|array',
+        ]);
+
+        $kepadatanData = $request->kepadatan;
+
+        foreach ($kepadatanData as $kecamatan => $val) {
+            KepadatanPenduduk::updateOrCreate(
+                [
+                    'tahun' => $tahun,
+                    'kecamatan' => $kecamatan,
+                ],
+                [
+                    'kepadatan_penduduk' => ($val !== null && $val !== '') ? $val : null,
+                ]
+            );
+        }
+
+        return redirect()->route('dinkes.kepadatan')
+            ->with('success', "Data Kepadatan Penduduk tahun {$tahun} berhasil diperbarui.");
+    }
+
+    public function destroyKepadatanTahun($tahun)
+    {
+        KepadatanPenduduk::where('tahun', $tahun)->delete();
+
+        return redirect()->route('dinkes.kepadatan')
+            ->with('success', "Data Kepadatan Penduduk tahun {$tahun} berhasil dihapus.");
+    }
+
+    // Data Kasus - Kasus Pneumonia pada Balita (Langkah 1: Daftar Tahun)
+    public function kasusPneumonia()
+    {
+        $totalPuskesmas = Puskesmas::count();
+
+        $allYears = KasusPneumonia::select('tahun')->distinct()->orderBy('tahun', 'asc')->pluck('tahun')->toArray();
+
+        $periodeList = [];
+        foreach ($allYears as $y) {
+            $completeMonthsCount = 0;
+            if ($totalPuskesmas > 0) {
+                for ($b = 1; $b <= 12; $b++) {
+                    $filledInMonth = KasusPneumonia::where('tahun', $y)
+                        ->where('bulan', $b)
+                        ->where(function($q) {
+                            $q->whereNotNull('penemuan_laki')
+                              ->orWhereNotNull('penemuan_perempuan')
+                              ->orWhereNotNull('target_penemuan');
+                        })
+                        ->count();
+
+                    if ($filledInMonth >= $totalPuskesmas) {
+                        $completeMonthsCount++;
+                    }
+                }
+            }
+
+            $status = ($completeMonthsCount >= 12) ? 'Lengkap' : 'Belum Lengkap';
+            $isVerified = KasusPneumonia::where('tahun', $y)->where('is_verified', true)->exists();
+
+            $periodeList[] = [
+                'tahun' => $y,
+                'status' => $status,
+                'is_verified' => $isVerified,
+                'complete_months' => $completeMonthsCount,
+            ];
+        }
+
+        return view('dinkes.kasus_pneumonia', compact('periodeList'));
+    }
+
+    public function storeTahunKasusPneumonia(Request $request)
+    {
+        $request->validate([
+            'tahun' => 'required|integer|min:2000|max:2100',
+        ]);
+
+        $tahun = $request->tahun;
+        $puskesmasList = Puskesmas::all();
+
+        for ($b = 1; $b <= 12; $b++) {
+            foreach ($puskesmasList as $pkm) {
+                KasusPneumonia::firstOrCreate([
+                    'tahun' => $tahun,
+                    'bulan' => $b,
+                    'puskesmas_id' => $pkm->id,
+                ]);
+            }
+        }
+
+        return redirect()->route('dinkes.kasus_pneumonia.bulan', $tahun)
+            ->with('success', "Periode tahun {$tahun} berhasil ditambahkan. Silakan pilih bulan untuk mengisi data.");
+    }
+
+    // Data Kasus - Kasus Pneumonia pada Balita (Langkah 2: Daftar Bulan per Tahun)
+    public function bulanKasusPneumonia($tahun)
+    {
+        $totalPuskesmas = Puskesmas::count();
+        $monthNames = $this->getMonthNames();
+
+        $bulanList = [];
+        for ($b = 1; $b <= 12; $b++) {
+            $filledCount = KasusPneumonia::where('tahun', $tahun)
+                ->where('bulan', $b)
+                ->where(function($q) {
+                    $q->whereNotNull('penemuan_laki')
+                      ->orWhereNotNull('penemuan_perempuan')
+                      ->orWhereNotNull('target_penemuan');
+                })
+                ->count();
+
+            $status = ($totalPuskesmas > 0 && $filledCount >= $totalPuskesmas) ? 'Lengkap' : 'Belum Lengkap';
+
+            $bulanList[] = [
+                'bulan_num' => $b,
+                'bulan_name' => $monthNames[$b],
+                'status' => $status,
+                'filled_count' => $filledCount,
+                'total_count' => $totalPuskesmas,
+            ];
+        }
+
+        return view('dinkes.kasus_pneumonia_bulan', compact('tahun', 'bulanList'));
+    }
+
+    // Data Kasus - Kasus Pneumonia pada Balita (Langkah 3: Form Input Puskesmas per Bulan)
+    public function editKasusPneumoniaBulan($tahun, $bulan)
+    {
+        $monthNames = $this->getMonthNames();
+        $namaBulan = $monthNames[$bulan] ?? "Bulan {$bulan}";
+
+        $puskesmasList = Puskesmas::orderBy('kecamatan', 'asc')->orderBy('nama_puskesmas', 'asc')->get();
+
+        $existingRecords = KasusPneumonia::where('tahun', $tahun)
+            ->where('bulan', $bulan)
+            ->get()
+            ->keyBy('puskesmas_id');
+
+        return view('dinkes.kasus_pneumonia_edit', compact('tahun', 'bulan', 'namaBulan', 'puskesmasList', 'existingRecords'));
+    }
+
+    public function updateKasusPneumoniaBulan(Request $request, $tahun, $bulan)
+    {
+        $puskesmasList = Puskesmas::all();
+
+        $targetPenemuan = $request->input('target_penemuan', []);
+        $penemuanLaki = $request->input('penemuan_laki', []);
+        $penemuanPerempuan = $request->input('penemuan_perempuan', []);
+        $populasiBalita = $request->input('populasi_balita', []);
+        $jumlahKematian = $request->input('jumlah_kematian', []);
+
+        foreach ($puskesmasList as $pkm) {
+            $id = $pkm->id;
+            $t = isset($targetPenemuan[$id]) && $targetPenemuan[$id] !== '' ? $targetPenemuan[$id] : null;
+            $l = isset($penemuanLaki[$id]) && $penemuanLaki[$id] !== '' ? $penemuanLaki[$id] : null;
+            $p = isset($penemuanPerempuan[$id]) && $penemuanPerempuan[$id] !== '' ? $penemuanPerempuan[$id] : null;
+            $pop = isset($populasiBalita[$id]) && $populasiBalita[$id] !== '' ? $populasiBalita[$id] : null;
+            $kem = isset($jumlahKematian[$id]) && $jumlahKematian[$id] !== '' ? $jumlahKematian[$id] : null;
+
+            KasusPneumonia::updateOrCreate(
+                [
+                    'tahun' => $tahun,
+                    'bulan' => $bulan,
+                    'puskesmas_id' => $id,
+                ],
+                [
+                    'target_penemuan' => $t,
+                    'penemuan_laki' => $l,
+                    'penemuan_perempuan' => $p,
+                    'populasi_balita' => $pop,
+                    'jumlah_kematian' => $kem,
+                ]
+            );
+        }
+
+        return redirect()->route('dinkes.kasus_pneumonia.bulan', $tahun)
+            ->with('success', "Data Kasus Pneumonia pada Balita bulan {$this->getMonthNames()[$bulan]} {$tahun} berhasil diperbarui.");
+    }
+
+    public function toggleVerifikasiKasusPneumonia($tahun)
+    {
+        $records = KasusPneumonia::where('tahun', $tahun)->get();
+        if ($records->isEmpty()) {
+            return redirect()->back()->withErrors(['error' => 'Data tidak ditemukan.']);
+        }
+
+        $currentState = $records->first()->is_verified;
+        $newState = !$currentState;
+
+        KasusPneumonia::where('tahun', $tahun)->update(['is_verified' => $newState]);
+
+        $statusText = $newState ? 'terverifikasi' : 'batal diverifikasi';
+        return redirect()->route('dinkes.kasus_pneumonia')
+            ->with('success', "Status verifikasi tahun {$tahun} berhasil diubah menjadi {$statusText}.");
+    }
+
+    public function destroyKasusPneumoniaTahun($tahun)
+    {
+        KasusPneumonia::where('tahun', $tahun)->delete();
+
+        return redirect()->route('dinkes.kasus_pneumonia')
+            ->with('success', "Data Kasus Pneumonia pada Balita tahun {$tahun} berhasil dihapus.");
+    }
+
+    // Data Faktor Risiko (Imunisasi, PCV, ASI, Gizi Buruk)
+    private function getFaktorRisikoTitle($tipe)
+    {
+        $titles = [
+            'imunisasi' => 'Persentase Imunisasi Dasar Lengkap',
+            'pcv' => 'Persentase Vaksinasi PCV',
+            'asi' => 'Persentase Pemberian ASI Eksklusif',
+            'gizi_buruk' => 'Prevalensi Balita Gizi Buruk (Underweight)',
+        ];
+
+        return $titles[$tipe] ?? 'Data Faktor Risiko';
+    }
+
+    private function getFaktorRisikoModel($tipe)
+    {
+        switch ($tipe) {
+            case 'imunisasi':
+                return ImunisasiDasarLengkap::class;
+            case 'pcv':
+                return VaksinasiPcv::class;
+            case 'asi':
+                return AsiEksklusif::class;
+            case 'gizi_buruk':
+                return BalitaGiziBuruk::class;
+            default:
+                abort(404);
+        }
+    }
+
+    public function faktorRisiko($tipe)
+    {
+        $title = $this->getFaktorRisikoTitle($tipe);
+        $model = $this->getFaktorRisikoModel($tipe);
+        $totalPuskesmas = Puskesmas::count();
+
+        $allYears = $model::select('tahun')->distinct()->orderBy('tahun', 'asc')->pluck('tahun')->toArray();
+
+        $periodeList = [];
+        foreach ($allYears as $y) {
+            if ($tipe === 'imunisasi' || $tipe === 'pcv') {
+                $filledCount = $model::where('tahun', $y)
+                    ->where(function($q) {
+                        $q->whereNotNull('surviving_infant')
+                          ->orWhereNotNull('total_capaian');
+                    })
+                    ->count();
+
+                $status = ($totalPuskesmas > 0 && $filledCount >= $totalPuskesmas) ? 'Lengkap' : 'Belum Lengkap';
+                $isVerified = $model::where('tahun', $y)->where('is_verified', true)->exists();
+            } elseif ($tipe === 'asi') {
+                $filledCount = AsiEksklusif::where('tahun', $y)
+                    ->where(function($q) {
+                        $q->whereNotNull('jumlah_sasaran')
+                          ->orWhereNotNull('total_capaian');
+                    })
+                    ->count();
+
+                $status = ($totalPuskesmas > 0 && $filledCount >= $totalPuskesmas) ? 'Lengkap' : 'Belum Lengkap';
+                $isVerified = AsiEksklusif::where('tahun', $y)->where('is_verified', true)->exists();
+            } elseif ($tipe === 'gizi_buruk') {
+                $filledCount = BalitaGiziBuruk::where('tahun', $y)
+                    ->where(function($q) {
+                        $q->whereNotNull('jumlah_sasaran')
+                          ->orWhereNotNull('total_underweight');
+                    })
+                    ->count();
+
+                $status = ($totalPuskesmas > 0 && $filledCount >= $totalPuskesmas) ? 'Lengkap' : 'Belum Lengkap';
+                $isVerified = BalitaGiziBuruk::where('tahun', $y)->where('is_verified', true)->exists();
+            } else {
+                $item = $model::where('tahun', $y)->first();
+                $status = $item->status ?? 'Belum Lengkap';
+                $isVerified = $item->is_verified ?? false;
+            }
+
+            $periodeList[] = [
+                'tahun' => $y,
+                'status' => $status,
+                'is_verified' => $isVerified,
+            ];
+        }
+
+        return view('dinkes.faktor_risiko', compact('tipe', 'title', 'periodeList'));
+    }
+
+    public function storeTahunFaktorRisiko(Request $request, $tipe)
+    {
+        $request->validate([
+            'tahun' => 'required|integer|min:2000|max:2100',
+        ]);
+
+        $tahun = $request->tahun;
+        $model = $this->getFaktorRisikoModel($tipe);
+
+        $existing = $model::where('tahun', $tahun)->first();
+        if ($existing) {
+            return redirect()->back()->withErrors(['error' => "Periode tahun {$tahun} sudah ada."]);
+        }
+
+        if ($tipe === 'imunisasi' || $tipe === 'pcv' || $tipe === 'asi' || $tipe === 'gizi_buruk') {
+            $puskesmasList = Puskesmas::all();
+            foreach ($puskesmasList as $pkm) {
+                $model::firstOrCreate([
+                    'tahun' => $tahun,
+                    'puskesmas_id' => $pkm->id,
+                ]);
+            }
+        } else {
+            $model::create([
+                'tahun' => $tahun,
+                'status' => 'Belum Lengkap',
+                'is_verified' => false,
+            ]);
+        }
+
+        return redirect()->route('dinkes.faktor_risiko.edit', [$tipe, $tahun])
+            ->with('success', "Periode tahun {$tahun} berhasil ditambahkan.");
+    }
+
+    public function editFaktorRisiko($tipe, $tahun)
+    {
+        $title = $this->getFaktorRisikoTitle($tipe);
+
+        if ($tipe === 'imunisasi') {
+            $puskesmasList = Puskesmas::orderBy('kecamatan', 'asc')->orderBy('nama_puskesmas', 'asc')->get();
+
+            $existingRecords = ImunisasiDasarLengkap::where('tahun', $tahun)
+                ->get()
+                ->keyBy('puskesmas_id');
+
+            return view('dinkes.faktor_risiko_imunisasi_edit', compact('tipe', 'title', 'tahun', 'puskesmasList', 'existingRecords'));
+        }
+
+        if ($tipe === 'pcv') {
+            $puskesmasList = Puskesmas::orderBy('kecamatan', 'asc')->orderBy('nama_puskesmas', 'asc')->get();
+
+            $existingRecords = VaksinasiPcv::where('tahun', $tahun)
+                ->get()
+                ->keyBy('puskesmas_id');
+
+            return view('dinkes.faktor_risiko_pcv_edit', compact('tipe', 'title', 'tahun', 'puskesmasList', 'existingRecords'));
+        }
+
+        if ($tipe === 'asi') {
+            $puskesmasList = Puskesmas::orderBy('kecamatan', 'asc')->orderBy('nama_puskesmas', 'asc')->get();
+
+            $existingRecords = AsiEksklusif::where('tahun', $tahun)
+                ->get()
+                ->keyBy('puskesmas_id');
+
+            return view('dinkes.faktor_risiko_asi_edit', compact('tipe', 'title', 'tahun', 'puskesmasList', 'existingRecords'));
+        }
+
+        if ($tipe === 'gizi_buruk') {
+            $puskesmasList = Puskesmas::orderBy('kecamatan', 'asc')->orderBy('nama_puskesmas', 'asc')->get();
+
+            $existingRecords = BalitaGiziBuruk::where('tahun', $tahun)
+                ->get()
+                ->keyBy('puskesmas_id');
+
+            return view('dinkes.faktor_risiko_gizi_buruk_edit', compact('tipe', 'title', 'tahun', 'puskesmasList', 'existingRecords'));
+        }
+
+        $model = $this->getFaktorRisikoModel($tipe);
+        $record = $model::where('tahun', $tahun)->firstOrFail();
+
+        return view('dinkes.faktor_risiko_edit', compact('tipe', 'title', 'tahun', 'record'));
+    }
+
+    public function updateFaktorRisiko(Request $request, $tipe, $tahun)
+    {
+        if ($tipe === 'imunisasi') {
+            $puskesmasList = Puskesmas::all();
+            $surviving = $request->input('surviving_infant', []);
+            $capaian = $request->input('total_capaian', []);
+
+            foreach ($puskesmasList as $pkm) {
+                $id = $pkm->id;
+                $s = isset($surviving[$id]) && $surviving[$id] !== '' ? (int)$surviving[$id] : null;
+                $c = isset($capaian[$id]) && $capaian[$id] !== '' ? (int)$capaian[$id] : null;
+
+                $persen = null;
+                if ($s !== null && $c !== null && $s > 0) {
+                    $persen = round(($c / $s) * 100, 2);
+                }
+
+                ImunisasiDasarLengkap::updateOrCreate(
+                    ['tahun' => $tahun, 'puskesmas_id' => $id],
+                    [
+                        'surviving_infant' => $s,
+                        'total_capaian' => $c,
+                        'persentase_idl' => $persen,
+                    ]
+                );
+            }
+
+            return redirect()->route('dinkes.faktor_risiko', 'imunisasi')
+                ->with('success', "Data Persentase Imunisasi Dasar Lengkap tahun {$tahun} berhasil diperbarui.");
+        }
+
+        if ($tipe === 'pcv') {
+            $puskesmasList = Puskesmas::all();
+            $surviving = $request->input('surviving_infant', []);
+            $capaian = $request->input('total_capaian', []);
+
+            foreach ($puskesmasList as $pkm) {
+                $id = $pkm->id;
+                $s = isset($surviving[$id]) && $surviving[$id] !== '' ? (int)$surviving[$id] : null;
+                $c = isset($capaian[$id]) && $capaian[$id] !== '' ? (int)$capaian[$id] : null;
+
+                $persen = null;
+                if ($s !== null && $c !== null && $s > 0) {
+                    $persen = round(($c / $s) * 100, 2);
+                }
+
+                VaksinasiPcv::updateOrCreate(
+                    ['tahun' => $tahun, 'puskesmas_id' => $id],
+                    [
+                        'surviving_infant' => $s,
+                        'total_capaian' => $c,
+                        'persentase_pcv' => $persen,
+                    ]
+                );
+            }
+
+            return redirect()->route('dinkes.faktor_risiko', 'pcv')
+                ->with('success', "Data Persentase Vaksinasi PCV tahun {$tahun} berhasil diperbarui.");
+        }
+
+        if ($tipe === 'asi') {
+            $puskesmasList = Puskesmas::all();
+            $sasaran = $request->input('jumlah_sasaran', []);
+            $capaian = $request->input('total_capaian', []);
+
+            foreach ($puskesmasList as $pkm) {
+                $id = $pkm->id;
+                $s = isset($sasaran[$id]) && $sasaran[$id] !== '' ? (int)$sasaran[$id] : null;
+                $c = isset($capaian[$id]) && $capaian[$id] !== '' ? (int)$capaian[$id] : null;
+
+                $persen = null;
+                if ($s !== null && $c !== null && $s > 0) {
+                    $persen = round(($c / $s) * 100, 2);
+                }
+
+                AsiEksklusif::updateOrCreate(
+                    ['tahun' => $tahun, 'puskesmas_id' => $id],
+                    [
+                        'jumlah_sasaran' => $s,
+                        'total_capaian' => $c,
+                        'persentase_asi' => $persen,
+                    ]
+                );
+            }
+
+            return redirect()->route('dinkes.faktor_risiko', 'asi')
+                ->with('success', "Data Persentase Pemberian ASI Eksklusif tahun {$tahun} berhasil diperbarui.");
+        }
+
+        if ($tipe === 'gizi_buruk') {
+            $puskesmasList = Puskesmas::all();
+            $sasaran = $request->input('jumlah_sasaran', []);
+            $underweight = $request->input('total_underweight', []);
+
+            foreach ($puskesmasList as $pkm) {
+                $id = $pkm->id;
+                $s = isset($sasaran[$id]) && $sasaran[$id] !== '' ? (int)$sasaran[$id] : null;
+                $u = isset($underweight[$id]) && $underweight[$id] !== '' ? (int)$underweight[$id] : null;
+
+                $persen = null;
+                if ($s !== null && $u !== null && $s > 0) {
+                    $persen = round(($u / $s) * 100, 2);
+                }
+
+                BalitaGiziBuruk::updateOrCreate(
+                    ['tahun' => $tahun, 'puskesmas_id' => $id],
+                    [
+                        'jumlah_sasaran' => $s,
+                        'total_underweight' => $u,
+                        'persentase_underweight' => $persen,
+                    ]
+                );
+            }
+
+            return redirect()->route('dinkes.faktor_risiko', 'gizi_buruk')
+                ->with('success', "Data Prevalensi Balita Gizi Buruk (Underweight) tahun {$tahun} berhasil diperbarui.");
+        }
+
+        return redirect()->route('dinkes.faktor_risiko', $tipe)
+            ->with('success', "Data tahun {$tahun} berhasil diperbarui.");
+    }
+
+    public function toggleVerifikasiFaktorRisiko($tipe, $tahun)
+    {
+        $model = $this->getFaktorRisikoModel($tipe);
+
+        $record = $model::where('tahun', $tahun)->get();
+        if ($record->isEmpty()) {
+            return redirect()->back()->withErrors(['error' => 'Data tidak ditemukan.']);
+        }
+
+        $currentState = $record->first()->is_verified;
+        $newState = !$currentState;
+
+        $model::where('tahun', $tahun)->update(['is_verified' => $newState]);
+
+        $statusText = $newState ? 'terverifikasi' : 'batal diverifikasi';
+        return redirect()->route('dinkes.faktor_risiko', $tipe)
+            ->with('success', "Status verifikasi tahun {$tahun} berhasil diubah menjadi {$statusText}.");
+    }
+
+    public function destroyFaktorRisikoTahun($tipe, $tahun)
+    {
+        $model = $this->getFaktorRisikoModel($tipe);
+        $model::where('tahun', $tahun)->delete();
+
+        return redirect()->route('dinkes.faktor_risiko', $tipe)
+            ->with('success', "Data tahun {$tahun} berhasil dihapus.");
+    }
+
+    // Master Data - Artikel & Berita
+    public function artikel()
+    {
+        $artikels = Artikel::orderBy('tanggal', 'desc')->orderBy('id', 'desc')->get();
+
+        return view('dinkes.artikel', compact('artikels'));
+    }
+
+    public function createArtikel()
+    {
+        return view('dinkes.artikel_create');
+    }
+
+    public function storeArtikel(Request $request)
+    {
+        $request->validate([
+            'judul' => 'required|string|max:255',
+            'kategori' => 'required|string',
+            'penulis' => 'required|string|max:255',
+            'tanggal' => 'required|date',
+            'ringkasan' => 'required|string',
+            'konten' => 'nullable|string',
+            'gambar' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
+        ]);
+
+        $slugBase = Str::slug($request->judul);
+        $slug = $slugBase;
+        $counter = 1;
+        while (Artikel::where('slug', $slug)->exists()) {
+            $slug = $slugBase . '-' . $counter;
+            $counter++;
+        }
+
+        $gambarPath = null;
+        if ($request->hasFile('gambar')) {
+            $file = $request->file('gambar');
+            $filename = time() . '_' . Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)) . '.' . $file->getClientOriginalExtension();
+            $file->move(public_path('uploads/artikel'), $filename);
+            $gambarPath = 'uploads/artikel/' . $filename;
+        }
+
+        Artikel::create([
+            'judul' => $request->judul,
+            'slug' => $slug,
+            'kategori' => $request->kategori,
+            'penulis' => $request->penulis,
+            'tanggal' => $request->tanggal,
+            'ringkasan' => $request->ringkasan,
+            'konten' => $request->konten,
+            'gambar' => $gambarPath,
+            'is_published' => $request->has('is_published') ? (bool)$request->is_published : false,
+        ]);
+
+        return redirect()->route('dinkes.artikel')->with('success', 'Artikel & Berita berhasil ditambahkan.');
+    }
+
+    public function editArtikel($id)
+    {
+        $artikel = Artikel::findOrFail($id);
+
+        return view('dinkes.artikel_edit', compact('artikel'));
+    }
+
+    public function updateArtikel(Request $request, $id)
+    {
+        $artikel = Artikel::findOrFail($id);
+
+        $request->validate([
+            'judul' => 'required|string|max:255',
+            'kategori' => 'required|string',
+            'penulis' => 'required|string|max:255',
+            'tanggal' => 'required|date',
+            'ringkasan' => 'required|string',
+            'konten' => 'nullable|string',
+            'gambar' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
+        ]);
+
+        $slugBase = Str::slug($request->judul);
+        $slug = $slugBase;
+        $counter = 1;
+        while (Artikel::where('slug', $slug)->where('id', '!=', $id)->exists()) {
+            $slug = $slugBase . '-' . $counter;
+            $counter++;
+        }
+
+        $data = [
+            'judul' => $request->judul,
+            'slug' => $slug,
+            'kategori' => $request->kategori,
+            'penulis' => $request->penulis,
+            'tanggal' => $request->tanggal,
+            'ringkasan' => $request->ringkasan,
+            'konten' => $request->konten,
+            'is_published' => $request->has('is_published') ? (bool)$request->is_published : false,
+        ];
+
+        if ($request->has('remove_gambar') && $request->remove_gambar) {
+            if ($artikel->gambar && file_exists(public_path($artikel->gambar))) {
+                @unlink(public_path($artikel->gambar));
+            }
+            $data['gambar'] = null;
+        } elseif ($request->hasFile('gambar')) {
+            if ($artikel->gambar && file_exists(public_path($artikel->gambar))) {
+                @unlink(public_path($artikel->gambar));
+            }
+            $file = $request->file('gambar');
+            $filename = time() . '_' . Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)) . '.' . $file->getClientOriginalExtension();
+            $file->move(public_path('uploads/artikel'), $filename);
+            $data['gambar'] = 'uploads/artikel/' . $filename;
+        }
+
+        $artikel->update($data);
+
+        return redirect()->route('dinkes.artikel')->with('success', 'Artikel & Berita berhasil diperbarui.');
+    }
+
+    public function destroyArtikel($id)
+    {
+        $artikel = Artikel::findOrFail($id);
+        $artikel->delete();
+
+        return redirect()->route('dinkes.artikel')->with('success', 'Artikel & Berita berhasil dihapus.');
+    }
+}

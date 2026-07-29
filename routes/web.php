@@ -1,0 +1,88 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\PageController;
+
+Route::get('/', [PageController::class, 'beranda'])->name('beranda');
+Route::get('/pemetaan', [PageController::class, 'pemetaan'])->name('pemetaan');
+Route::get('/grafik', [PageController::class, 'grafik'])->name('grafik');
+Route::get('/artikel', [PageController::class, 'artikel'])->name('artikel');
+Route::get('/artikel/{slug}', [PageController::class, 'artikelDetail'])->name('artikel.detail');
+Route::get('/tentang', [PageController::class, 'tentang'])->name('tentang');
+Route::get('/login', [PageController::class, 'login'])->name('login')->middleware('guest');
+Route::post('/login', [\App\Http\Controllers\AuthController::class, 'authenticate'])->name('login.action');
+Route::post('/logout', [\App\Http\Controllers\AuthController::class, 'logout'])->name('logout');
+Route::get('/logout', [\App\Http\Controllers\AuthController::class, 'logout']);
+
+// Dinkes Routes
+Route::middleware(['auth', 'role:dinkes'])->prefix('dinkes')->name('dinkes.')->group(function () {
+    Route::get('/dashboard', [\App\Http\Controllers\DinkesController::class, 'index'])->name('dashboard');
+    Route::get('/indikator-tahunan', [\App\Http\Controllers\DinkesController::class, 'indikator'])->name('indikator');
+    Route::post('/indikator-tahunan', [\App\Http\Controllers\DinkesController::class, 'storeIndikator'])->name('indikator.store');
+    Route::put('/indikator-tahunan/{id}', [\App\Http\Controllers\DinkesController::class, 'updateIndikator'])->name('indikator.update');
+    Route::delete('/indikator-tahunan/{id}', [\App\Http\Controllers\DinkesController::class, 'destroyIndikator'])->name('indikator.destroy');
+
+    // Master Data - Puskesmas
+    Route::get('/puskesmas', [\App\Http\Controllers\DinkesController::class, 'puskesmas'])->name('puskesmas');
+    Route::post('/puskesmas', [\App\Http\Controllers\DinkesController::class, 'storePuskesmas'])->name('puskesmas.store');
+    Route::put('/puskesmas/{id}', [\App\Http\Controllers\DinkesController::class, 'updatePuskesmas'])->name('puskesmas.update');
+    Route::delete('/puskesmas/{id}', [\App\Http\Controllers\DinkesController::class, 'destroyPuskesmas'])->name('puskesmas.destroy');
+
+    // Master Data - User
+    Route::get('/user', [\App\Http\Controllers\DinkesController::class, 'user'])->name('user');
+    Route::post('/user', [\App\Http\Controllers\DinkesController::class, 'storeUser'])->name('user.store');
+    Route::put('/user/{id}', [\App\Http\Controllers\DinkesController::class, 'updateUser'])->name('user.update');
+    Route::delete('/user/{id}', [\App\Http\Controllers\DinkesController::class, 'destroyUser'])->name('user.destroy');
+
+    // Master Data - Kepadatan Penduduk
+    Route::get('/kepadatan-penduduk', [\App\Http\Controllers\DinkesController::class, 'kepadatan'])->name('kepadatan');
+    Route::post('/kepadatan-penduduk/tahun', [\App\Http\Controllers\DinkesController::class, 'storeTahunKepadatan'])->name('kepadatan.store_tahun');
+    Route::get('/kepadatan-penduduk/{tahun}/edit', [\App\Http\Controllers\DinkesController::class, 'editKepadatan'])->name('kepadatan.edit');
+    Route::put('/kepadatan-penduduk/{tahun}', [\App\Http\Controllers\DinkesController::class, 'updateKepadatan'])->name('kepadatan.update');
+    Route::delete('/kepadatan-penduduk/{tahun}', [\App\Http\Controllers\DinkesController::class, 'destroyKepadatanTahun'])->name('kepadatan.destroy_tahun');
+
+    // Master Data - Artikel & Berita
+    Route::get('/artikel', [\App\Http\Controllers\DinkesController::class, 'artikel'])->name('artikel');
+    Route::get('/artikel/tambah', [\App\Http\Controllers\DinkesController::class, 'createArtikel'])->name('artikel.create');
+    Route::post('/artikel', [\App\Http\Controllers\DinkesController::class, 'storeArtikel'])->name('artikel.store');
+    Route::get('/artikel/{id}/edit', [\App\Http\Controllers\DinkesController::class, 'editArtikel'])->name('artikel.edit');
+    Route::put('/artikel/{id}', [\App\Http\Controllers\DinkesController::class, 'updateArtikel'])->name('artikel.update');
+    Route::delete('/artikel/{id}', [\App\Http\Controllers\DinkesController::class, 'destroyArtikel'])->name('artikel.destroy');
+
+    // Data Kasus - Kasus Pneumonia pada Balita
+    Route::get('/kasus-pneumonia', [\App\Http\Controllers\DinkesController::class, 'kasusPneumonia'])->name('kasus_pneumonia');
+    Route::post('/kasus-pneumonia/tahun', [\App\Http\Controllers\DinkesController::class, 'storeTahunKasusPneumonia'])->name('kasus_pneumonia.store_tahun');
+    Route::get('/kasus-pneumonia/{tahun}', [\App\Http\Controllers\DinkesController::class, 'bulanKasusPneumonia'])->name('kasus_pneumonia.bulan');
+    Route::get('/kasus-pneumonia/{tahun}/edit', function ($tahun) {
+        return redirect()->route('dinkes.kasus_pneumonia.bulan', $tahun);
+    });
+    Route::get('/kasus-pneumonia/{tahun}/{bulan}/edit', [\App\Http\Controllers\DinkesController::class, 'editKasusPneumoniaBulan'])->name('kasus_pneumonia.edit_bulan');
+    Route::put('/kasus-pneumonia/{tahun}/{bulan}', [\App\Http\Controllers\DinkesController::class, 'updateKasusPneumoniaBulan'])->name('kasus_pneumonia.update_bulan');
+    Route::post('/kasus-pneumonia/{tahun}/verifikasi', [\App\Http\Controllers\DinkesController::class, 'toggleVerifikasiKasusPneumonia'])->name('kasus_pneumonia.verifikasi');
+    Route::delete('/kasus-pneumonia/{tahun}', [\App\Http\Controllers\DinkesController::class, 'destroyKasusPneumoniaTahun'])->name('kasus_pneumonia.destroy_tahun');
+
+    // Data Faktor Risiko
+    Route::get('/faktor-risiko/{tipe}', [\App\Http\Controllers\DinkesController::class, 'faktorRisiko'])->name('faktor_risiko');
+    Route::post('/faktor-risiko/{tipe}/tahun', [\App\Http\Controllers\DinkesController::class, 'storeTahunFaktorRisiko'])->name('faktor_risiko.store_tahun');
+    Route::get('/faktor-risiko/{tipe}/{tahun}/edit', [\App\Http\Controllers\DinkesController::class, 'editFaktorRisiko'])->name('faktor_risiko.edit');
+    Route::put('/faktor-risiko/{tipe}/{tahun}', [\App\Http\Controllers\DinkesController::class, 'updateFaktorRisiko'])->name('faktor_risiko.update');
+    Route::post('/faktor-risiko/{tipe}/{tahun}/verifikasi', [\App\Http\Controllers\DinkesController::class, 'toggleVerifikasiFaktorRisiko'])->name('faktor_risiko.verifikasi');
+    Route::delete('/faktor-risiko/{tipe}/{tahun}', [\App\Http\Controllers\DinkesController::class, 'destroyFaktorRisikoTahun'])->name('faktor_risiko.destroy_tahun');
+});
+
+// Puskesmas Routes
+Route::middleware(['auth', 'role:puskesmas'])->prefix('puskesmas')->name('puskesmas.')->group(function () {
+    Route::get('/dashboard', [\App\Http\Controllers\PuskesmasController::class, 'index'])->name('dashboard');
+
+    // Data Kasus - Kasus Pneumonia pada Balita (Puskesmas Scoped)
+    Route::get('/kasus-pneumonia', [\App\Http\Controllers\PuskesmasController::class, 'kasusPneumonia'])->name('kasus_pneumonia');
+    Route::post('/kasus-pneumonia/tahun', [\App\Http\Controllers\PuskesmasController::class, 'storeTahunKasusPneumonia'])->name('kasus_pneumonia.store_tahun');
+    Route::get('/kasus-pneumonia/{tahun}', [\App\Http\Controllers\PuskesmasController::class, 'bulanKasusPneumonia'])->name('kasus_pneumonia.bulan');
+    Route::get('/kasus-pneumonia/{tahun}/{bulan}/edit', [\App\Http\Controllers\PuskesmasController::class, 'editKasusPneumoniaBulan'])->name('kasus_pneumonia.edit_bulan');
+    Route::put('/kasus-pneumonia/{tahun}/{bulan}', [\App\Http\Controllers\PuskesmasController::class, 'updateKasusPneumoniaBulan'])->name('kasus_pneumonia.update_bulan');
+
+    // Data Faktor Risiko (Puskesmas Scoped)
+    Route::get('/faktor-risiko/{tipe}', [\App\Http\Controllers\PuskesmasController::class, 'faktorRisiko'])->name('faktor_risiko');
+    Route::get('/faktor-risiko/{tipe}/{tahun}/edit', [\App\Http\Controllers\PuskesmasController::class, 'editFaktorRisiko'])->name('faktor_risiko.edit');
+    Route::put('/faktor-risiko/{tipe}/{tahun}', [\App\Http\Controllers\PuskesmasController::class, 'updateFaktorRisiko'])->name('faktor_risiko.update');
+});

@@ -1,0 +1,347 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use App\Models\KasusPneumonia;
+use App\Models\Puskesmas;
+use App\Models\ImunisasiDasarLengkap;
+use App\Models\VaksinasiPcv;
+use App\Models\AsiEksklusif;
+use App\Models\BalitaGiziBuruk;
+
+class PuskesmasController extends Controller
+{
+    private function getMonthNames()
+    {
+        return [
+            1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
+            5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
+            9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember'
+        ];
+    }
+
+    private function getFaktorRisikoTitle($tipe)
+    {
+        $titles = [
+            'imunisasi' => 'Persentase Imunisasi Dasar Lengkap',
+            'pcv' => 'Persentase Vaksinasi PCV',
+            'asi' => 'Persentase Pemberian ASI Eksklusif',
+            'gizi_buruk' => 'Prevalensi Balita Gizi Buruk (Underweight)',
+        ];
+
+        return $titles[$tipe] ?? 'Data Faktor Risiko';
+    }
+
+    private function getFaktorRisikoModel($tipe)
+    {
+        switch ($tipe) {
+            case 'imunisasi':
+                return ImunisasiDasarLengkap::class;
+            case 'pcv':
+                return VaksinasiPcv::class;
+            case 'asi':
+                return AsiEksklusif::class;
+            case 'gizi_buruk':
+                return BalitaGiziBuruk::class;
+            default:
+                abort(404);
+        }
+    }
+
+    public function index()
+    {
+        $user = auth()->user();
+        $puskesmas = $user->puskesmas;
+
+        return view('puskesmas.dashboard', compact('user', 'puskesmas'));
+    }
+
+    // Data Kasus - Kasus Pneumonia pada Balita (Tingkat 1: Daftar Tahun)
+    public function kasusPneumonia()
+    {
+        $user = auth()->user();
+        $puskesmasId = $user->puskesmas_id;
+
+        $allYears = KasusPneumonia::select('tahun')->distinct()->orderBy('tahun', 'asc')->pluck('tahun')->toArray();
+
+        $periodeList = [];
+        foreach ($allYears as $y) {
+            $completeMonthsCount = 0;
+            if ($puskesmasId) {
+                for ($b = 1; $b <= 12; $b++) {
+                    $filledInMonth = KasusPneumonia::where('tahun', $y)
+                        ->where('bulan', $b)
+                        ->where('puskesmas_id', $puskesmasId)
+                        ->where(function($q) {
+                            $q->whereNotNull('penemuan_laki')
+                              ->orWhereNotNull('penemuan_perempuan')
+                              ->orWhereNotNull('target_penemuan');
+                        })
+                        ->exists();
+
+                    if ($filledInMonth) {
+                        $completeMonthsCount++;
+                    }
+                }
+            }
+
+            $status = ($completeMonthsCount >= 12) ? 'Lengkap' : 'Belum Lengkap';
+            $isVerified = KasusPneumonia::where('tahun', $y)->where('is_verified', true)->exists();
+
+            $periodeList[] = [
+                'tahun' => $y,
+                'status' => $status,
+                'is_verified' => $isVerified,
+                'complete_months' => $completeMonthsCount,
+            ];
+        }
+
+        return view('puskesmas.kasus_pneumonia', compact('periodeList'));
+    }
+
+    public function storeTahunKasusPneumonia(Request $request)
+    {
+        $request->validate([
+            'tahun' => 'required|integer|min:2000|max:2100',
+        ]);
+
+        $tahun = $request->tahun;
+        $user = auth()->user();
+        $puskesmasId = $user->puskesmas_id;
+
+        if ($puskesmasId) {
+            for ($b = 1; $b <= 12; $b++) {
+                KasusPneumonia::firstOrCreate([
+                    'tahun' => $tahun,
+                    'bulan' => $b,
+                    'puskesmas_id' => $puskesmasId,
+                ]);
+            }
+        }
+
+        return redirect()->route('puskesmas.kasus_pneumonia.bulan', $tahun)
+            ->with('success', "Periode tahun {$tahun} berhasil ditambahkan. Silakan pilih bulan untuk menginput data.");
+    }
+
+    // Data Kasus - Kasus Pneumonia pada Balita (Tingkat 2: Daftar Bulan)
+    public function bulanKasusPneumonia($tahun)
+    {
+        $user = auth()->user();
+        $puskesmasId = $user->puskesmas_id;
+        $monthNames = $this->getMonthNames();
+
+        $bulanList = [];
+        for ($b = 1; $b <= 12; $b++) {
+            $isFilled = false;
+            if ($puskesmasId) {
+                $isFilled = KasusPneumonia::where('tahun', $tahun)
+                    ->where('bulan', $b)
+                    ->where('puskesmas_id', $puskesmasId)
+                    ->where(function($q) {
+                        $q->whereNotNull('penemuan_laki')
+                          ->orWhereNotNull('penemuan_perempuan')
+                          ->orWhereNotNull('target_penemuan');
+                    })
+                    ->exists();
+            }
+
+            $bulanList[] = [
+                'bulan_num' => $b,
+                'bulan_name' => $monthNames[$b],
+                'status' => $isFilled ? 'Lengkap' : 'Belum Lengkap',
+            ];
+        }
+
+        return view('puskesmas.kasus_pneumonia_bulan', compact('tahun', 'bulanList'));
+    }
+
+    // Data Kasus - Kasus Pneumonia pada Balita (Tingkat 3: Form Input Vertikal Khusus Puskesmas)
+    public function editKasusPneumoniaBulan($tahun, $bulan)
+    {
+        $user = auth()->user();
+        $puskesmas = $user->puskesmas;
+
+        if (!$puskesmas) {
+            return redirect()->back()->withErrors(['error' => 'Akun Anda belum terhubung dengan data Puskesmas.']);
+        }
+
+        $monthNames = $this->getMonthNames();
+        $namaBulan = $monthNames[$bulan] ?? "Bulan {$bulan}";
+
+        $record = KasusPneumonia::where('tahun', $tahun)
+            ->where('bulan', $bulan)
+            ->where('puskesmas_id', $puskesmas->id)
+            ->first();
+
+        return view('puskesmas.kasus_pneumonia_edit', compact('tahun', 'bulan', 'namaBulan', 'puskesmas', 'record'));
+    }
+
+    public function updateKasusPneumoniaBulan(Request $request, $tahun, $bulan)
+    {
+        $user = auth()->user();
+        $puskesmas = $user->puskesmas;
+
+        if (!$puskesmas) {
+            return redirect()->back()->withErrors(['error' => 'Akun Anda belum terhubung dengan data Puskesmas.']);
+        }
+
+        $request->validate([
+            'target_penemuan' => 'nullable|integer|min:0',
+            'penemuan_laki' => 'nullable|integer|min:0',
+            'penemuan_perempuan' => 'nullable|integer|min:0',
+            'populasi_balita' => 'nullable|integer|min:0',
+            'jumlah_kematian' => 'nullable|integer|min:0',
+        ]);
+
+        KasusPneumonia::updateOrCreate(
+            [
+                'tahun' => $tahun,
+                'bulan' => $bulan,
+                'puskesmas_id' => $puskesmas->id,
+            ],
+            [
+                'target_penemuan' => $request->filled('target_penemuan') ? $request->target_penemuan : null,
+                'penemuan_laki' => $request->filled('penemuan_laki') ? $request->penemuan_laki : null,
+                'penemuan_perempuan' => $request->filled('penemuan_perempuan') ? $request->penemuan_perempuan : null,
+                'populasi_balita' => $request->filled('populasi_balita') ? $request->populasi_balita : null,
+                'jumlah_kematian' => $request->filled('jumlah_kematian') ? $request->jumlah_kematian : null,
+            ]
+        );
+
+        return redirect()->route('puskesmas.kasus_pneumonia.bulan', $tahun)
+            ->with('success', "Data Kasus Pneumonia pada Balita bulan {$this->getMonthNames()[$bulan]} {$tahun} berhasil disimpan.");
+    }
+
+    // Data Faktor Risiko (Puskesmas Scoped)
+    public function faktorRisiko($tipe)
+    {
+        $title = $this->getFaktorRisikoTitle($tipe);
+        $model = $this->getFaktorRisikoModel($tipe);
+        $user = auth()->user();
+        $puskesmasId = $user->puskesmas_id;
+
+        $allYears = $model::select('tahun')->distinct()->orderBy('tahun', 'asc')->pluck('tahun')->toArray();
+
+        $periodeList = [];
+        foreach ($allYears as $y) {
+            $isFilled = false;
+            if ($puskesmasId) {
+                if ($tipe === 'imunisasi' || $tipe === 'pcv') {
+                    $isFilled = $model::where('tahun', $y)
+                        ->where('puskesmas_id', $puskesmasId)
+                        ->where(function($q) {
+                            $q->whereNotNull('surviving_infant')
+                              ->orWhereNotNull('total_capaian');
+                        })
+                        ->exists();
+                } else if ($tipe === 'asi') {
+                    $isFilled = AsiEksklusif::where('tahun', $y)
+                        ->where('puskesmas_id', $puskesmasId)
+                        ->where(function($q) {
+                            $q->whereNotNull('jumlah_sasaran')
+                              ->orWhereNotNull('total_capaian');
+                        })
+                        ->exists();
+                } else if ($tipe === 'gizi_buruk') {
+                    $isFilled = BalitaGiziBuruk::where('tahun', $y)
+                        ->where('puskesmas_id', $puskesmasId)
+                        ->where(function($q) {
+                            $q->whereNotNull('jumlah_sasaran')
+                              ->orWhereNotNull('total_underweight');
+                        })
+                        ->exists();
+                }
+            }
+
+            $periodeList[] = [
+                'tahun' => $y,
+                'status' => $isFilled ? 'Lengkap' : 'Belum Lengkap',
+            ];
+        }
+
+        return view('puskesmas.faktor_risiko', compact('tipe', 'title', 'periodeList'));
+    }
+
+    public function editFaktorRisiko($tipe, $tahun)
+    {
+        $user = auth()->user();
+        $puskesmas = $user->puskesmas;
+
+        if (!$puskesmas) {
+            return redirect()->back()->withErrors(['error' => 'Akun Anda belum terhubung dengan data Puskesmas.']);
+        }
+
+        $title = $this->getFaktorRisikoTitle($tipe);
+        $model = $this->getFaktorRisikoModel($tipe);
+
+        $record = $model::firstOrCreate([
+            'tahun' => $tahun,
+            'puskesmas_id' => $puskesmas->id,
+        ]);
+
+        return view('puskesmas.faktor_risiko_edit', compact('tipe', 'title', 'tahun', 'puskesmas', 'record'));
+    }
+
+    public function updateFaktorRisiko(Request $request, $tipe, $tahun)
+    {
+        $user = auth()->user();
+        $puskesmas = $user->puskesmas;
+
+        if (!$puskesmas) {
+            return redirect()->back()->withErrors(['error' => 'Akun Anda belum terhubung dengan data Puskesmas.']);
+        }
+
+        $model = $this->getFaktorRisikoModel($tipe);
+
+        if ($tipe === 'imunisasi' || $tipe === 'pcv') {
+            $s = $request->filled('surviving_infant') ? (int)$request->surviving_infant : null;
+            $c = $request->filled('total_capaian') ? (int)$request->total_capaian : null;
+            $persen = ($s !== null && $c !== null && $s > 0) ? round(($c / $s) * 100, 2) : null;
+
+            $data = [
+                'surviving_infant' => $s,
+                'total_capaian' => $c,
+            ];
+            if ($tipe === 'imunisasi') {
+                $data['persentase_idl'] = $persen;
+            } else {
+                $data['persentase_pcv'] = $persen;
+            }
+
+            $model::updateOrCreate(
+                ['tahun' => $tahun, 'puskesmas_id' => $puskesmas->id],
+                $data
+            );
+        } else if ($tipe === 'asi') {
+            $s = $request->filled('jumlah_sasaran') ? (int)$request->jumlah_sasaran : null;
+            $c = $request->filled('total_capaian') ? (int)$request->total_capaian : null;
+            $persen = ($s !== null && $c !== null && $s > 0) ? round(($c / $s) * 100, 2) : null;
+
+            AsiEksklusif::updateOrCreate(
+                ['tahun' => $tahun, 'puskesmas_id' => $puskesmas->id],
+                [
+                    'jumlah_sasaran' => $s,
+                    'total_capaian' => $c,
+                    'persentase_asi' => $persen,
+                ]
+            );
+        } else if ($tipe === 'gizi_buruk') {
+            $s = $request->filled('jumlah_sasaran') ? (int)$request->jumlah_sasaran : null;
+            $u = $request->filled('total_underweight') ? (int)$request->total_underweight : null;
+            $persen = ($s !== null && $u !== null && $s > 0) ? round(($u / $s) * 100, 2) : null;
+
+            BalitaGiziBuruk::updateOrCreate(
+                ['tahun' => $tahun, 'puskesmas_id' => $puskesmas->id],
+                [
+                    'jumlah_sasaran' => $s,
+                    'total_underweight' => $u,
+                    'persentase_underweight' => $persen,
+                ]
+            );
+        }
+
+        return redirect()->route('puskesmas.faktor_risiko', $tipe)
+            ->with('success', "Data {$this->getFaktorRisikoTitle($tipe)} tahun {$tahun} berhasil disimpan.");
+    }
+}
