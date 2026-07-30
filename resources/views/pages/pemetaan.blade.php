@@ -294,6 +294,10 @@
                 <span class="map-legend-color" style="background:#cbd5e1"></span>
                 <span>Belum ada data</span>
             </div>
+            <div class="map-legend-item" style="margin-top: 6px; border-top: 1px dashed #cbd5e1; padding-top: 6px;">
+                <span style="display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: #0284c7; color: white; font-size: 9px; margin-right: 6px;"><i class="fas fa-hospital"></i></span>
+                <span>Lokasi Puskesmas</span>
+            </div>
         `;
         return div;
     };
@@ -385,12 +389,16 @@
                 <span class="map-legend-color" style="background:#cbd5e1"></span>
                 <span>Belum ada data</span>
             </div>
+            <div class="map-legend-item" style="margin-top: 6px; border-top: 1px dashed #cbd5e1; padding-top: 6px;">
+                <span style="display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: #0284c7; color: white; font-size: 9px; margin-right: 6px;"><i class="fas fa-hospital"></i></span>
+                <span>Lokasi Puskesmas</span>
+            </div>
         `;
         return div;
     };
     legendKasus.addTo(mapKasus);
 
-    // ===== PETA 3: Indikator Lainnya =====
+    // ===== PETA 3: Indikator Faktor Risiko =====
     const map = L.map('map', {
         center: [-8.1845, 113.6681],
         zoom: 11,
@@ -403,42 +411,160 @@
         maxZoom: 18,
     }).addTo(map);
 
+    let currentLayerType = 'incidence';
+    let geojsonFaktorRisikoLayer = null;
+    let faktorRisikoGeojsonData = null;
+
+    // Legend control for Map 3
+    const legendFaktorRisiko = L.control({ position: 'bottomright' });
+    legendFaktorRisiko.onAdd = function() {
+        const div = L.DomUtil.create('div', 'map-legend');
+        div.id = 'legendFaktorRisikoContent';
+        return div;
+    };
+    legendFaktorRisiko.addTo(map);
+
+    function updateFaktorRisikoLegend(type) {
+        const div = document.getElementById('legendFaktorRisikoContent');
+        if (!div) return;
+
+        let title = 'Incidence Rate';
+        let item1 = '<span>Tinggi (> 20)</span>';
+        let item2 = '<span>Sedang (10 - 20)</span>';
+        let item3 = '<span>Rendah (< 10)</span>';
+
+        if (type === 'imunisasi') {
+            title = 'Imunisasi Dasar Lengkap';
+            item1 = '<span>Tinggi (≥ 95%)</span>';
+            item2 = '<span>Sedang (80% - 94%)</span>';
+            item3 = '<span>Rendah (< 80%)</span>';
+        } else if (type === 'pcv') {
+            title = 'Vaksinasi PCV';
+            item1 = '<span>Tinggi (≥ 95%)</span>';
+            item2 = '<span>Sedang (80% - 94%)</span>';
+            item3 = '<span>Rendah (< 80%)</span>';
+        } else if (type === 'asi') {
+            title = 'ASI Eksklusif';
+            item1 = '<span>Tinggi (≥ 80%)</span>';
+            item2 = '<span>Sedang (60% - 79%)</span>';
+            item3 = '<span>Rendah (< 60%)</span>';
+        }
+
+        let c1 = '#e74c3c', c2 = '#f1c40f', c3 = '#2ecc71';
+        if (type !== 'incidence') {
+            c1 = '#2ecc71'; c2 = '#f1c40f'; c3 = '#e74c3c';
+        }
+
+        div.innerHTML = `
+            <div class="map-legend-title">${title}</div>
+            <div class="map-legend-item">
+                <span class="map-legend-color" style="background:${c1}"></span>
+                ${item1}
+            </div>
+            <div class="map-legend-item">
+                <span class="map-legend-color" style="background:${c2}"></span>
+                ${item2}
+            </div>
+            <div class="map-legend-item">
+                <span class="map-legend-color" style="background:${c3}"></span>
+                ${item3}
+            </div>
+            <div class="map-legend-item">
+                <span class="map-legend-color" style="background:#cbd5e1"></span>
+                <span>Belum ada data</span>
+            </div>
+            <div class="map-legend-item" style="margin-top: 6px; border-top: 1px dashed #cbd5e1; padding-top: 6px;">
+                <span style="display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: #0284c7; color: white; font-size: 9px; margin-right: 6px;"><i class="fas fa-hospital"></i></span>
+                <span>Lokasi Puskesmas</span>
+            </div>
+        `;
+    }
+
+    function getFaktorRisikoColor(kecData, type) {
+        if (!kecData || !kecData.has_data) return '#cbd5e1';
+
+        if (type === 'incidence') {
+            const val = kecData.incidence_rate || 0;
+            return val > 20 ? '#e74c3c' : (val >= 10 ? '#f1c40f' : '#2ecc71');
+        } else if (type === 'imunisasi') {
+            const val = kecData.imunisasi || 0;
+            return val >= 95 ? '#2ecc71' : (val >= 80 ? '#f1c40f' : '#e74c3c');
+        } else if (type === 'pcv') {
+            const val = kecData.pcv || 0;
+            return val >= 95 ? '#2ecc71' : (val >= 80 ? '#f1c40f' : '#e74c3c');
+        } else if (type === 'asi') {
+            const val = kecData.asi || 0;
+            return val >= 80 ? '#2ecc71' : (val >= 60 ? '#f1c40f' : '#e74c3c');
+        }
+        return '#cbd5e1';
+    }
+
+    function renderFaktorRisikoMap() {
+        if (!faktorRisikoGeojsonData) return;
+
+        if (geojsonFaktorRisikoLayer) {
+            map.removeLayer(geojsonFaktorRisikoLayer);
+        }
+
+        geojsonFaktorRisikoLayer = L.geoJSON(faktorRisikoGeojsonData, {
+            style: function(feature) {
+                const kecName = feature.properties.NAME_3 || feature.properties.name || feature.properties.NAMOBJ || '';
+                const kecData = kecamatanData.find(k => k.nama.toLowerCase() === kecName.toLowerCase());
+
+                return {
+                    fillColor: getFaktorRisikoColor(kecData, currentLayerType),
+                    weight: 2,
+                    opacity: 1,
+                    color: '#000000',
+                    fillOpacity: 0.6,
+                };
+            },
+            onEachFeature: function(feature, layer) {
+                const kecName = feature.properties.NAME_3 || feature.properties.name || feature.properties.NAMOBJ || 'Unknown';
+                const kecData = kecamatanData.find(k => k.nama.toLowerCase() === kecName.toLowerCase());
+
+                let labelText = 'Incidence Rate';
+                let valText = kecData && kecData.has_data ? kecData.incidence_rate : 'Belum ada data';
+
+                if (currentLayerType === 'imunisasi') {
+                    labelText = 'Imunisasi Dasar Lengkap';
+                    valText = kecData && kecData.has_data && kecData.imunisasi !== undefined ? kecData.imunisasi + '%' : 'Belum ada data';
+                } else if (currentLayerType === 'pcv') {
+                    labelText = 'Vaksinasi PCV';
+                    valText = kecData && kecData.has_data && kecData.pcv !== undefined ? kecData.pcv + '%' : 'Belum ada data';
+                } else if (currentLayerType === 'asi') {
+                    labelText = 'ASI Eksklusif';
+                    valText = kecData && kecData.has_data && kecData.asi !== undefined ? kecData.asi + '%' : 'Belum ada data';
+                }
+
+                layer.bindPopup(`
+                    <h4>${kecName}</h4>
+                    <div class="popup-stat">
+                        <span>${labelText}</span>
+                        <strong>${valText}</strong>
+                    </div>
+                `);
+
+                layer.on('mouseover', function() {
+                    this.setStyle({ fillOpacity: 0.8, weight: 3, color: '#000000' });
+                });
+                layer.on('mouseout', function() {
+                    this.setStyle({ fillOpacity: 0.6, weight: 2, color: '#000000' });
+                });
+            }
+        }).addTo(map);
+
+        updateFaktorRisikoLegend(currentLayerType);
+    }
+
     fetch('{{ asset("misc/kecamatan-jember.geojson") }}')
         .then(response => {
             if (!response.ok) throw new Error('GeoJSON not found');
             return response.json();
         })
         .then(data => {
-            L.geoJSON(data, {
-                style: function(feature) {
-                    return {
-                        fillColor: '#cbd5e1', // Default grey for indicators before implementation
-                        weight: 2,
-                        opacity: 1,
-                        color: '#000000',
-                        fillOpacity: 0.6,
-                    };
-                },
-                onEachFeature: function(feature, layer) {
-                    const kecName = feature.properties.NAME_3 || feature.properties.name || feature.properties.NAMOBJ || 'Unknown';
-                    const kecData = kecamatanData.find(k => k.nama.toLowerCase() === kecName.toLowerCase());
-
-                    layer.bindPopup(`
-                        <h4>${kecName}</h4>
-                        <div class="popup-stat">
-                            <span>Incidence Rate</span>
-                            <strong>${kecData ? kecData.incidence_rate : '-'}</strong>
-                        </div>
-                    `);
-
-                    layer.on('mouseover', function() {
-                        this.setStyle({ fillOpacity: 0.8, weight: 3, color: '#000000' });
-                    });
-                    layer.on('mouseout', function() {
-                        this.setStyle({ fillOpacity: 0.6, weight: 2, color: '#000000' });
-                    });
-                }
-            }).addTo(map);
+            faktorRisikoGeojsonData = data;
+            renderFaktorRisikoMap();
         })
         .catch(err => {
             console.log('GeoJSON not loaded:', err.message);
@@ -449,7 +575,12 @@
         option.addEventListener('click', function() {
             document.querySelectorAll('.layer-option').forEach(o => o.classList.remove('active'));
             this.classList.add('active');
-            this.querySelector('input[type="radio"]').checked = true;
+            const radio = this.querySelector('input[type="radio"]');
+            if (radio) {
+                radio.checked = true;
+                currentLayerType = radio.value;
+                renderFaktorRisikoMap();
+            }
         });
     });
     // ===== PETA 4: Prioritas Intervensi =====
