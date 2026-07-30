@@ -450,7 +450,7 @@
             <div class="merged-dashboard-card scroll-animate">
 
                 {{-- Menu Utama Header --}}
-                <div class="merged-stat-header" style="margin-bottom: 1.5rem;">
+                <div class="merged-stat-header scroll-animate" style="margin-bottom: 1.5rem;">
                     <div>
                         <h3 class="merged-stat-title">Menu Utama</h3>
                         <p class="merged-stat-subtitle">Temukan informasi dan fitur utama yang Anda butuhkan</p>
@@ -459,19 +459,19 @@
 
                 {{-- Top 3 Main Navigation Buttons --}}
                 <div class="merged-nav-grid">
-                    <a href="{{ route('pemetaan') }}" class="merged-nav-card nav-blue">
+                    <a href="{{ route('pemetaan') }}" class="merged-nav-card nav-blue scroll-animate">
                         <div class="merged-nav-icon">
                             <i class="fas fa-map-marked-alt"></i>
                         </div>
                         <span class="merged-nav-title">Pemetaan</span>
                     </a>
-                    <a href="{{ route('grafik') }}" class="merged-nav-card nav-purple">
+                    <a href="{{ route('grafik') }}" class="merged-nav-card nav-purple scroll-animate">
                         <div class="merged-nav-icon">
                             <i class="fas fa-chart-bar"></i>
                         </div>
                         <span class="merged-nav-title">Grafik</span>
                     </a>
-                    <a href="{{ route('artikel') }}" class="merged-nav-card nav-cyan">
+                    <a href="{{ route('artikel') }}" class="merged-nav-card nav-cyan scroll-animate">
                         <div class="merged-nav-icon">
                             <i class="fas fa-newspaper"></i>
                         </div>
@@ -480,10 +480,10 @@
                 </div>
 
                 {{-- Divider line --}}
-                <div class="merged-divider"></div>
+                <div class="merged-divider scroll-animate"></div>
 
                 {{-- Statistik Terkini Header & Filter --}}
-                <div class="merged-stat-header">
+                <div class="merged-stat-header scroll-animate">
                     <div>
                         <h3 class="merged-stat-title">Statistik Terkini</h3>
                         <p class="merged-stat-subtitle">Ringkasan indikator data kesehatan balita Kabupaten Jember</p>
@@ -502,7 +502,7 @@
                 {{-- Statistik Cards Grid --}}
                 <div class="merged-stat-grid">
                     @foreach($statistik as $index => $stat)
-                    <div class="merged-stat-card" data-key="{{ $stat['key'] ?? '' }}">
+                    <div class="merged-stat-card scroll-animate" data-key="{{ $stat['key'] ?? '' }}">
                         <div class="merged-stat-card-label">{{ $stat['label'] }}</div>
                         <div class="merged-stat-card-val">{{ $stat['value'] }}</div>
                     </div>
@@ -510,7 +510,7 @@
                 </div>
 
                 {{-- Priority Districts section --}}
-                <div class="merged-prioritas-box">
+                <div class="merged-prioritas-box scroll-animate">
                     <div class="merged-prioritas-title">
                         <i class="fas fa-layer-group" style="color: #5B6ABF;"></i>
                         <span>Daerah Prioritas Intervensi</span>
@@ -519,7 +519,7 @@
                     @if(isset($prioritas_kategori))
                     <div class="merged-prioritas-categories">
                         @foreach($prioritas_kategori as $kat)
-                        <div class="prioritas-cat-card">
+                        <div class="prioritas-cat-card scroll-animate">
                             <div class="prioritas-cat-header" style="background: {{ $kat['badge_bg'] }}; color: {{ $kat['badge_color'] }};">
                                 <i class="fas {{ $kat['icon'] }}"></i>
                                 <span>{{ $kat['label'] }}</span>
