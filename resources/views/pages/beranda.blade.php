@@ -374,45 +374,72 @@
         display: flex;
         align-items: center;
         gap: 10px;
-        font-size: 1.1rem;
+        font-size: 1.15rem;
         font-weight: 700;
         color: #1e293b;
-        margin-bottom: 1.25rem;
+        margin-bottom: 1.5rem;
     }
-    .merged-prioritas-grid {
+    .merged-prioritas-categories {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-        gap: 0.85rem;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 1.25rem;
+    }
+    .prioritas-cat-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .prioritas-cat-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+    }
+    .prioritas-cat-header {
+        padding: 12px 16px;
+        font-weight: 700;
+        font-size: 0.925rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    }
+    .prioritas-cat-list {
+        padding: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
     }
     .merged-prioritas-item {
-        background: #ffffff;
-        border-radius: 10px;
-        padding: 10px 16px;
+        background: #f8fafc;
+        border-radius: 8px;
+        padding: 9px 14px;
         display: flex;
         align-items: center;
         gap: 12px;
-        font-size: 0.925rem;
+        font-size: 0.9rem;
         font-weight: 600;
         color: #334155;
-        border: 1px solid #e2e8f0;
+        border: 1px solid #f1f5f9;
         transition: all 0.2s ease;
     }
     .merged-prioritas-item:hover {
-        background: #eef0ff;
-        border-color: #a8b4ff;
+        background: #ffffff;
+        border-color: #cbd5e1;
         transform: translateX(4px);
     }
     .merged-prioritas-num {
-        background: #6C7FE8;
         color: #ffffff;
-        width: 28px;
-        height: 28px;
+        width: 26px;
+        height: 26px;
         border-radius: 50%;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 0.825rem;
+        font-size: 0.8rem;
         font-weight: 700;
+        flex-shrink: 0;
     }
 </style>
 @endpush
@@ -545,17 +572,30 @@
                 {{-- Priority Districts section --}}
                 <div class="merged-prioritas-box">
                     <div class="merged-prioritas-title">
-                        <i class="fas fa-exclamation-circle" style="color: #f59e0b;"></i>
+                        <i class="fas fa-layer-group" style="color: #5B6ABF;"></i>
                         <span>Daerah Prioritas Intervensi</span>
                     </div>
-                    <div class="merged-prioritas-grid">
-                        @foreach($prioritas as $item)
-                        <div class="merged-prioritas-item">
-                            <span class="merged-prioritas-num">{{ $item['no'] }}</span>
-                            <span>{{ $item['nama'] }}</span>
+
+                    @if(isset($prioritas_kategori))
+                    <div class="merged-prioritas-categories">
+                        @foreach($prioritas_kategori as $kat)
+                        <div class="prioritas-cat-card">
+                            <div class="prioritas-cat-header" style="background: {{ $kat['badge_bg'] }}; color: {{ $kat['badge_color'] }};">
+                                <i class="fas {{ $kat['icon'] }}"></i>
+                                <span>{{ $kat['label'] }}</span>
+                            </div>
+                            <div class="prioritas-cat-list">
+                                @foreach($kat['kecamatan'] as $idx => $kec)
+                                <div class="merged-prioritas-item">
+                                    <span class="merged-prioritas-num" style="background: {{ $kat['badge_color'] }};">{{ $idx + 1 }}</span>
+                                    <span>{{ $kec }}</span>
+                                </div>
+                                @endforeach
+                            </div>
                         </div>
                         @endforeach
                     </div>
+                    @endif
                 </div>
 
             </div>

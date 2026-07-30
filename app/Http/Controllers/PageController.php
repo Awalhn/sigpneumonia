@@ -47,15 +47,31 @@ class PageController extends Controller
                 ['key' => 'kepadatan_penduduk', 'label' => 'Kepadatan Penduduk', 'value' => '1.420 /km²', 'icon' => 'fa-users'],
                 ['key' => 'kecamatan_prioritas', 'label' => 'Daerah Prioritas Intervensi Tinggi', 'value' => $totalKecamatanPrioritas, 'icon' => 'fa-map-marker-alt'],
             ],
-            'prioritas' => [
-                ['no' => 1, 'nama' => 'Puskesmas Patrang'],
-                ['no' => 2, 'nama' => 'Puskesmas Sumbersari'],
-                ['no' => 3, 'nama' => 'Puskesmas Kaliwates'],
-                ['no' => 4, 'nama' => 'Puskesmas Tanggul'],
-                ['no' => 5, 'nama' => 'Puskesmas Puger'],
-                ['no' => 6, 'nama' => 'Puskesmas Ambulu'],
-                ['no' => 7, 'nama' => 'Puskesmas Silo'],
-                ['no' => 8, 'nama' => 'Puskesmas Bangsalsari'],
+            'prioritas_kategori' => [
+                [
+                    'tingkat' => 'Tinggi',
+                    'label' => 'Daerah Prioritas Intervensi Tinggi',
+                    'badge_color' => '#dc2626',
+                    'badge_bg' => '#fee2e2',
+                    'icon' => 'fa-circle-exclamation',
+                    'kecamatan' => ['Kecamatan Patrang', 'Kecamatan Sumbersari', 'Kecamatan Kaliwates']
+                ],
+                [
+                    'tingkat' => 'Sedang',
+                    'label' => 'Daerah Prioritas Intervensi Sedang',
+                    'badge_color' => '#d97706',
+                    'badge_bg' => '#fef3c7',
+                    'icon' => 'fa-triangle-exclamation',
+                    'kecamatan' => ['Kecamatan Tanggul', 'Kecamatan Puger', 'Kecamatan Ambulu']
+                ],
+                [
+                    'tingkat' => 'Rendah',
+                    'label' => 'Daerah Prioritas Intervensi Rendah',
+                    'badge_color' => '#059669',
+                    'badge_bg' => '#d1fae5',
+                    'icon' => 'fa-circle-check',
+                    'kecamatan' => ['Kecamatan Silo', 'Kecamatan Bangsalsari']
+                ],
             ],
         ];
 
