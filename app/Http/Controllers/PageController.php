@@ -157,13 +157,54 @@ class PageController extends Controller
      */
     public function pemetaan()
     {
-        // Data kecamatan untuk peta choropleth (akan diambil dari database)
         $kecamatan = [];
-
-        // Data cakupan penemuan pneumonia per kecamatan (akan diambil dari database)
         $cakupan = [];
 
-        // Data Puskesmas beserta koordinat dari database
+        try {
+            $kasusData = \App\Models\KasusPneumonia::with('puskesmas')
+                ->selectRaw('puskesmas_id, SUM(penemuan_laki + penemuan_perempuan) as kasus, SUM(target_penemuan) as target, SUM(populasi_balita) as populasi')
+                ->groupBy('puskesmas_id')
+                ->get();
+
+            $kecMap = [];
+            foreach ($kasusData as $kd) {
+                if ($kd->puskesmas && $kd->puskesmas->kecamatan) {
+                    $kecName = $kd->puskesmas->kecamatan;
+                    if (!isset($kecMap[$kecName])) {
+                        $kecMap[$kecName] = [
+                            'nama' => $kecName,
+                            'kasus' => 0,
+                            'target' => 0,
+                            'populasi' => 0,
+                        ];
+                    }
+                    $kecMap[$kecName]['kasus'] += $kd->kasus;
+                    $kecMap[$kecName]['target'] += $kd->target;
+                    $kecMap[$kecName]['populasi'] += $kd->populasi;
+                }
+            }
+
+            foreach ($kecMap as $kecName => $val) {
+                $cakupanNilai = $val['target'] > 0 ? round(($val['kasus'] / $val['target']) * 100, 1) : 0;
+                $irNilai = $val['populasi'] > 0 ? round(($val['kasus'] / $val['populasi']) * 1000, 1) : 0;
+
+                $kecamatan[] = [
+                    'nama' => $kecName,
+                    'kasus' => $val['kasus'],
+                    'incidence_rate' => $irNilai,
+                    'has_data' => true,
+                ];
+
+                $cakupan[] = [
+                    'nama' => $kecName,
+                    'nilai' => $cakupanNilai,
+                    'memenuhi_standar' => ($cakupanNilai >= 100),
+                    'total_target' => $val['target'],
+                    'has_data' => true,
+                ];
+            }
+        } catch (\Exception $e) {}
+
         $puskesmasList = Puskesmas::whereNotNull('latitude')->whereNotNull('longitude')->get();
 
         return view('pages.pemetaan', [

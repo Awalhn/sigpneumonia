@@ -229,7 +229,7 @@
 
     function getCakupanColor(kecName) {
         const data = cakupanData.find(c => c.nama.toLowerCase() === kecName.toLowerCase());
-        if (!data) return '#d1d5db'; // abu-abu jika belum ada data
+        if (!data || !data.has_data) return '#cbd5e1'; // abu-abu netral jika belum ada data
         return data.memenuhi_standar ? '#2ecc71' : '#e74c3c';
     }
 
@@ -290,6 +290,10 @@
                 <span class="map-legend-color" style="background:#e74c3c"></span>
                 <span>Tidak Memenuhi Standar</span>
             </div>
+            <div class="map-legend-item">
+                <span class="map-legend-color" style="background:#cbd5e1"></span>
+                <span>Belum ada data</span>
+            </div>
         `;
         return div;
     };
@@ -310,10 +314,11 @@
 
     const kecamatanData = @json($kecamatan);
 
-    function getColorKasus(kasus) {
-        return kasus > 300 ? '#e74c3c' :
-               kasus > 100 ? '#f1c40f' :
-                             '#2ecc71';
+    function getColorKasus(kecData) {
+        if (!kecData || !kecData.has_data) return '#cbd5e1'; // abu-abu netral jika belum ada data
+        return kecData.kasus > 300 ? '#e74c3c' :
+               kecData.kasus > 100 ? '#f1c40f' :
+                                     '#2ecc71';
     }
 
     fetch('{{ asset("misc/kecamatan-jember.geojson") }}')
@@ -326,10 +331,9 @@
                 style: function(feature) {
                     const kecName = feature.properties.NAME_3 || feature.properties.name || feature.properties.NAMOBJ || '';
                     const kecData = kecamatanData.find(k => k.nama.toLowerCase() === kecName.toLowerCase());
-                    const kasus = kecData ? kecData.kasus : 0;
 
                     return {
-                        fillColor: getColorKasus(kasus),
+                        fillColor: getColorKasus(kecData),
                         weight: 2,
                         opacity: 1,
                         color: '#000000',
@@ -344,7 +348,7 @@
                         <h4>${kecName}</h4>
                         <div class="popup-stat">
                             <span>Jumlah Kasus</span>
-                            <strong>${kecData ? kecData.kasus.toLocaleString('id-ID') : '-'}</strong>
+                            <strong>${kecData && kecData.has_data ? kecData.kasus.toLocaleString('id-ID') : 'Belum ada data'}</strong>
                         </div>
                     `);
 
@@ -376,6 +380,10 @@
             <div class="map-legend-item">
                 <span class="map-legend-color" style="background:#2ecc71"></span>
                 <span>Rendah</span>
+            </div>
+            <div class="map-legend-item">
+                <span class="map-legend-color" style="background:#cbd5e1"></span>
+                <span>Belum ada data</span>
             </div>
         `;
         return div;
