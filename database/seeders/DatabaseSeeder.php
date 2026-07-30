@@ -18,5 +18,9 @@ class DatabaseSeeder extends Seeder
         $this->call(UserSeeder::class);
         $this->call(KepadatanPendudukSeeder::class);
         $this->call(KasusPneumoniaSeeder::class);
+        $this->call(ImunisasiDasarLengkapSeeder::class);
+        $this->call(VaksinasiPcvSeeder::class);
+        $this->call(AsiEksklusifSeeder::class);
+        $this->call(BalitaGiziBurukSeeder::class);
     }
 }

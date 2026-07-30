@@ -585,12 +585,14 @@
                                 <span>{{ $kat['label'] }}</span>
                             </div>
                             <div class="prioritas-cat-list">
-                                @foreach($kat['kecamatan'] as $idx => $kec)
+                                @forelse($kat['kecamatan'] as $idx => $kec)
                                 <div class="merged-prioritas-item">
                                     <span class="merged-prioritas-num" style="background: {{ $kat['badge_color'] }};">{{ $idx + 1 }}</span>
                                     <span>{{ $kec }}</span>
                                 </div>
-                                @endforeach
+                                @empty
+                                <div style="color: #94a3b8; font-size: 0.85rem; font-style: italic; padding: 6px 4px;">Belum ada data</div>
+                                @endforelse
                             </div>
                         </div>
                         @endforeach

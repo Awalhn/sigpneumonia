@@ -15,23 +15,122 @@ class PageController extends Controller
     {
         $latestArtikels = Artikel::where('is_published', true)->orderBy('tanggal', 'desc')->take(9)->get();
 
-        // Count total cases from KasusPneumonia table if present
+        // 1. Kasus Pneumonia Data
         $totalKasusCount = 0;
+        $totalPenemuan = 0;
+        $totalTarget = 0;
+        $totalPopulasi = 0;
         try {
             $totalKasusCount = \App\Models\KasusPneumonia::selectRaw('SUM(penemuan_laki + penemuan_perempuan) as total')->value('total') ?? 0;
+            $totalPenemuan = $totalKasusCount;
+            $totalTarget = \App\Models\KasusPneumonia::sum('target_penemuan') ?? 0;
+            $totalPopulasi = \App\Models\KasusPneumonia::sum('populasi_balita') ?? 0;
         } catch (\Exception $e) {
-            $totalKasusCount = 152;
-        }
-        if ($totalKasusCount == 0) {
-            $totalKasusCount = 152; // Fallback example count matching user design demo
+            $totalKasusCount = 0;
         }
 
-        $totalKecamatanPrioritas = 8;
+        $cakupanVal = ($totalTarget > 0) ? round(($totalPenemuan / $totalTarget) * 100, 1) . '%' : '0%';
+        $irVal = ($totalPopulasi > 0) ? (string)round(($totalPenemuan / $totalPopulasi) * 1000, 1) : '0';
+
+        // 2. Imunisasi Dasar Lengkap
+        $idlVal = '0%';
         try {
-            $totalKecamatanPrioritas = Puskesmas::count() > 0 ? Puskesmas::count() : 8;
-        } catch (\Exception $e) {
-            $totalKecamatanPrioritas = 8;
-        }
+            $idlAvg = \App\Models\ImunisasiDasarLengkap::avg('persentase_idl');
+            if ($idlAvg !== null && $idlAvg > 0) {
+                $idlVal = round($idlAvg, 1) . '%';
+            }
+        } catch (\Exception $e) {}
+
+        // 3. Vaksinasi PCV
+        $pcvVal = '0%';
+        try {
+            $pcvAvg = \App\Models\VaksinasiPcv::avg('persentase_pcv');
+            if ($pcvAvg !== null && $pcvAvg > 0) {
+                $pcvVal = round($pcvAvg, 1) . '%';
+            }
+        } catch (\Exception $e) {}
+
+        // 4. ASI Eksklusif
+        $asiVal = '0%';
+        try {
+            $asiAvg = \App\Models\AsiEksklusif::avg('persentase_asi');
+            if ($asiAvg !== null && $asiAvg > 0) {
+                $asiVal = round($asiAvg, 1) . '%';
+            }
+        } catch (\Exception $e) {}
+
+        // 5. Kepadatan Penduduk
+        $kepadatanVal = '0 /km²';
+        try {
+            $kepadatanAvg = \App\Models\KepadatanPenduduk::avg('kepadatan_penduduk');
+            if ($kepadatanAvg !== null && $kepadatanAvg > 0) {
+                $kepadatanVal = number_format(round($kepadatanAvg), 0, ',', '.') . ' /km²';
+            }
+        } catch (\Exception $e) {}
+
+        // 6. Daerah Prioritas Intervensi Categories
+        $prioritasKategori = [
+            [
+                'tingkat' => 'Tinggi',
+                'label' => 'Daerah Prioritas Intervensi Tinggi',
+                'badge_color' => '#dc2626',
+                'badge_bg' => '#fee2e2',
+                'icon' => 'fa-circle-exclamation',
+                'kecamatan' => []
+            ],
+            [
+                'tingkat' => 'Sedang',
+                'label' => 'Daerah Prioritas Intervensi Sedang',
+                'badge_color' => '#d97706',
+                'badge_bg' => '#fef3c7',
+                'icon' => 'fa-triangle-exclamation',
+                'kecamatan' => []
+            ],
+            [
+                'tingkat' => 'Rendah',
+                'label' => 'Daerah Prioritas Intervensi Rendah',
+                'badge_color' => '#059669',
+                'badge_bg' => '#d1fae5',
+                'icon' => 'fa-circle-check',
+                'kecamatan' => []
+            ],
+        ];
+
+        try {
+            $kasusPerKecamatan = \App\Models\KasusPneumonia::with('puskesmas')
+                ->selectRaw('puskesmas_id, SUM(penemuan_laki + penemuan_perempuan) as total_penemuan')
+                ->groupBy('puskesmas_id')
+                ->get();
+
+            $kecamatanKasus = [];
+            foreach ($kasusPerKecamatan as $kasus) {
+                if ($kasus->puskesmas && $kasus->puskesmas->kecamatan) {
+                    $kec = 'Kecamatan ' . $kasus->puskesmas->kecamatan;
+                    $kecamatanKasus[$kec] = ($kecamatanKasus[$kec] ?? 0) + $kasus->total_penemuan;
+                }
+            }
+
+            if (!empty($kecamatanKasus)) {
+                arsort($kecamatanKasus);
+                $totalKec = count($kecamatanKasus);
+                $highCount = ceil($totalKec / 3);
+                $medCount = ceil($totalKec / 3);
+
+                $i = 0;
+                foreach ($kecamatanKasus as $namaKec => $val) {
+                    if ($i < $highCount) {
+                        $prioritasKategori[0]['kecamatan'][] = $namaKec;
+                    } elseif ($i < ($highCount + $medCount)) {
+                        $prioritasKategori[1]['kecamatan'][] = $namaKec;
+                    } else {
+                        $prioritasKategori[2]['kecamatan'][] = $namaKec;
+                    }
+                    $i++;
+                }
+            }
+        } catch (\Exception $e) {}
+
+        $totalPrioritasTinggi = count($prioritasKategori[0]['kecamatan']);
 
         $data = [
             'tahun' => date('Y'),
@@ -39,40 +138,15 @@ class PageController extends Controller
             'latestArtikels' => $latestArtikels,
             'statistik' => [
                 ['key' => 'kasus_pneumonia', 'label' => 'Kasus Pneumonia', 'value' => number_format($totalKasusCount, 0, ',', '.'), 'icon' => 'fa-virus'],
-                ['key' => 'cakupan_penemuan', 'label' => 'Cakupan Penemuan Pneumonia', 'value' => '78.4%', 'icon' => 'fa-magnifying-glass-chart'],
-                ['key' => 'incidence_rate', 'label' => 'Incidence Rate', 'value' => '12.5', 'icon' => 'fa-chart-line'],
-                ['key' => 'imunisasi_dasar', 'label' => 'Imunisasi Dasar Lengkap', 'value' => '85.2%', 'icon' => 'fa-syringe'],
-                ['key' => 'vaksinasi_pcv', 'label' => 'Vaksinasi PCV', 'value' => '90.1%', 'icon' => 'fa-shield-virus'],
-                ['key' => 'asi_eksklusif', 'label' => 'Pemberian ASI Eksklusif', 'value' => '68.7%', 'icon' => 'fa-baby'],
-                ['key' => 'kepadatan_penduduk', 'label' => 'Kepadatan Penduduk', 'value' => '1.420 /km²', 'icon' => 'fa-users'],
-                ['key' => 'kecamatan_prioritas', 'label' => 'Daerah Prioritas Intervensi Tinggi', 'value' => $totalKecamatanPrioritas, 'icon' => 'fa-map-marker-alt'],
+                ['key' => 'cakupan_penemuan', 'label' => 'Cakupan Penemuan Pneumonia', 'value' => $cakupanVal, 'icon' => 'fa-magnifying-glass-chart'],
+                ['key' => 'incidence_rate', 'label' => 'Incidence Rate', 'value' => $irVal, 'icon' => 'fa-chart-line'],
+                ['key' => 'imunisasi_dasar', 'label' => 'Imunisasi Dasar Lengkap', 'value' => $idlVal, 'icon' => 'fa-syringe'],
+                ['key' => 'vaksinasi_pcv', 'label' => 'Vaksinasi PCV', 'value' => $pcvVal, 'icon' => 'fa-shield-virus'],
+                ['key' => 'asi_eksklusif', 'label' => 'Pemberian ASI Eksklusif', 'value' => $asiVal, 'icon' => 'fa-baby'],
+                ['key' => 'kepadatan_penduduk', 'label' => 'Kepadatan Penduduk', 'value' => $kepadatanVal, 'icon' => 'fa-users'],
+                ['key' => 'kecamatan_prioritas', 'label' => 'Daerah Prioritas Intervensi Tinggi', 'value' => $totalPrioritasTinggi, 'icon' => 'fa-map-marker-alt'],
             ],
-            'prioritas_kategori' => [
-                [
-                    'tingkat' => 'Tinggi',
-                    'label' => 'Daerah Prioritas Intervensi Tinggi',
-                    'badge_color' => '#dc2626',
-                    'badge_bg' => '#fee2e2',
-                    'icon' => 'fa-circle-exclamation',
-                    'kecamatan' => ['Kecamatan Patrang', 'Kecamatan Sumbersari', 'Kecamatan Kaliwates']
-                ],
-                [
-                    'tingkat' => 'Sedang',
-                    'label' => 'Daerah Prioritas Intervensi Sedang',
-                    'badge_color' => '#d97706',
-                    'badge_bg' => '#fef3c7',
-                    'icon' => 'fa-triangle-exclamation',
-                    'kecamatan' => ['Kecamatan Tanggul', 'Kecamatan Puger', 'Kecamatan Ambulu']
-                ],
-                [
-                    'tingkat' => 'Rendah',
-                    'label' => 'Daerah Prioritas Intervensi Rendah',
-                    'badge_color' => '#059669',
-                    'badge_bg' => '#d1fae5',
-                    'icon' => 'fa-circle-check',
-                    'kecamatan' => ['Kecamatan Silo', 'Kecamatan Bangsalsari']
-                ],
-            ],
+            'prioritas_kategori' => $prioritasKategori,
         ];
 
         return view('pages.beranda', $data);
