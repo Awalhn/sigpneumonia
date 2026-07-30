@@ -516,7 +516,15 @@
     <section class="section" style="padding-top: 1.5rem; padding-bottom: 3rem;">
         <div class="container">
             <div class="merged-dashboard-card scroll-animate">
-                
+
+                {{-- Menu Utama Header --}}
+                <div class="merged-stat-header" style="margin-bottom: 1.5rem;">
+                    <div>
+                        <h3 class="merged-stat-title">Menu Utama</h3>
+                        <p class="merged-stat-subtitle">Temukan informasi dan fitur utama yang Anda butuhkan</p>
+                    </div>
+                </div>
+
                 {{-- Top 3 Main Navigation Buttons --}}
                 <div class="merged-nav-grid">
                     <a href="{{ route('pemetaan') }}" class="merged-nav-card nav-blue">
