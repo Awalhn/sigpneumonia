@@ -69,67 +69,7 @@ class PageController extends Controller
         } catch (\Exception $e) {}
 
         // 6. Daerah Prioritas Intervensi Categories
-        $prioritasKategori = [
-            [
-                'tingkat' => 'Tinggi',
-                'label' => 'Daerah Prioritas Intervensi Tinggi',
-                'badge_color' => '#dc2626',
-                'badge_bg' => '#fee2e2',
-                'icon' => 'fa-circle-exclamation',
-                'kecamatan' => []
-            ],
-            [
-                'tingkat' => 'Sedang',
-                'label' => 'Daerah Prioritas Intervensi Sedang',
-                'badge_color' => '#d97706',
-                'badge_bg' => '#fef3c7',
-                'icon' => 'fa-triangle-exclamation',
-                'kecamatan' => []
-            ],
-            [
-                'tingkat' => 'Rendah',
-                'label' => 'Daerah Prioritas Intervensi Rendah',
-                'badge_color' => '#059669',
-                'badge_bg' => '#d1fae5',
-                'icon' => 'fa-circle-check',
-                'kecamatan' => []
-            ],
-        ];
-
-        try {
-            $kasusPerKecamatan = \App\Models\KasusPneumonia::with('puskesmas')
-                ->selectRaw('puskesmas_id, SUM(penemuan_laki + penemuan_perempuan) as total_penemuan')
-                ->groupBy('puskesmas_id')
-                ->get();
-
-            $kecamatanKasus = [];
-            foreach ($kasusPerKecamatan as $kasus) {
-                if ($kasus->puskesmas && $kasus->puskesmas->kecamatan) {
-                    $kec = 'Kecamatan ' . $kasus->puskesmas->kecamatan;
-                    $kecamatanKasus[$kec] = ($kecamatanKasus[$kec] ?? 0) + $kasus->total_penemuan;
-                }
-            }
-
-            if (!empty($kecamatanKasus)) {
-                arsort($kecamatanKasus);
-                $totalKec = count($kecamatanKasus);
-                $highCount = ceil($totalKec / 3);
-                $medCount = ceil($totalKec / 3);
-
-                $i = 0;
-                foreach ($kecamatanKasus as $namaKec => $val) {
-                    if ($i < $highCount) {
-                        $prioritasKategori[0]['kecamatan'][] = $namaKec;
-                    } elseif ($i < ($highCount + $medCount)) {
-                        $prioritasKategori[1]['kecamatan'][] = $namaKec;
-                    } else {
-                        $prioritasKategori[2]['kecamatan'][] = $namaKec;
-                    }
-                    $i++;
-                }
-            }
-        } catch (\Exception $e) {}
-
+        $prioritasKategori = $this->kalkulasiDaerahPrioritas();
         $totalPrioritasTinggi = count($prioritasKategori[0]['kecamatan']);
 
         $data = [
@@ -309,5 +249,54 @@ class PageController extends Controller
     public function login()
     {
         return view('pages.login');
+    }
+
+    /**
+     * Helper Metode Kalkulasi Daerah Prioritas Intervensi
+     * (Tempat terstruktur untuk menerapkan metode kalkulasi khusus sesuai kebutuhan analisis pengguna).
+     */
+    private function kalkulasiDaerahPrioritas()
+    {
+        $prioritasKategori = [
+            [
+                'tingkat' => 'Tinggi',
+                'label' => 'Daerah Prioritas Intervensi Tinggi',
+                'badge_color' => '#dc2626',
+                'badge_bg' => '#fee2e2',
+                'icon' => 'fa-circle-exclamation',
+                'kecamatan' => [] // Kosong secara default; diisi sesuai metode kalkulasi pengguna
+            ],
+            [
+                'tingkat' => 'Sedang',
+                'label' => 'Daerah Prioritas Intervensi Sedang',
+                'badge_color' => '#d97706',
+                'badge_bg' => '#fef3c7',
+                'icon' => 'fa-triangle-exclamation',
+                'kecamatan' => [] // Kosong secara default; diisi sesuai metode kalkulasi pengguna
+            ],
+            [
+                'tingkat' => 'Rendah',
+                'label' => 'Daerah Prioritas Intervensi Rendah',
+                'badge_color' => '#059669',
+                'badge_bg' => '#d1fae5',
+                'icon' => 'fa-circle-check',
+                'kecamatan' => [] // Kosong secara default; diisi sesuai metode kalkulasi pengguna
+            ],
+        ];
+
+        /*
+        |--------------------------------------------------------------------------
+        | PLACEHOLDER LOGIKA KALKULASI PENGGUNA
+        |--------------------------------------------------------------------------
+        | Silakan masukkan algoritma / rumus kalkulasi penentuan daerah prioritas
+        | (misalnya: TOPSIS, SAW, K-Means, Spasial Risiko, AHP, dsb.) di sini.
+        |
+        | Contoh Hasil Akhir:
+        | $prioritasKategori[0]['kecamatan'] = ['Kecamatan Kencong', 'Kecamatan Puger'];
+        | $prioritasKategori[1]['kecamatan'] = ['Kecamatan Balung', 'Kecamatan Wuluhan'];
+        | $prioritasKategori[2]['kecamatan'] = ['Kecamatan Pakusari', 'Kecamatan Kalisat'];
+        */
+
+        return $prioritasKategori;
     }
 }
