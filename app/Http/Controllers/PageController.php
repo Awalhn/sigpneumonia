@@ -39,13 +39,13 @@ class PageController extends Controller
             'latestArtikels' => $latestArtikels,
             'statistik' => [
                 ['key' => 'kasus_pneumonia', 'label' => 'Kasus Pneumonia', 'value' => number_format($totalKasusCount, 0, ',', '.'), 'icon' => 'fa-virus'],
-                ['key' => 'kecamatan_prioritas', 'label' => 'Kecamatan Prioritas', 'value' => $totalKecamatanPrioritas, 'icon' => 'fa-map-marker-alt'],
                 ['key' => 'cakupan_penemuan', 'label' => 'Cakupan Penemuan Pneumonia', 'value' => '78.4%', 'icon' => 'fa-magnifying-glass-chart'],
                 ['key' => 'incidence_rate', 'label' => 'Incidence Rate', 'value' => '12.5', 'icon' => 'fa-chart-line'],
                 ['key' => 'imunisasi_dasar', 'label' => 'Imunisasi Dasar Lengkap', 'value' => '85.2%', 'icon' => 'fa-syringe'],
                 ['key' => 'vaksinasi_pcv', 'label' => 'Vaksinasi PCV', 'value' => '90.1%', 'icon' => 'fa-shield-virus'],
                 ['key' => 'asi_eksklusif', 'label' => 'Pemberian ASI Eksklusif', 'value' => '68.7%', 'icon' => 'fa-baby'],
                 ['key' => 'kepadatan_penduduk', 'label' => 'Kepadatan Penduduk', 'value' => '1.420 /km²', 'icon' => 'fa-users'],
+                ['key' => 'kecamatan_prioritas', 'label' => 'Daerah Prioritas Intervensi Tinggi', 'value' => $totalKecamatanPrioritas, 'icon' => 'fa-map-marker-alt'],
             ],
             'prioritas' => [
                 ['no' => 1, 'nama' => 'Puskesmas Patrang'],
