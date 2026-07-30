@@ -444,76 +444,8 @@
 </style>
 @endpush
 
-    {{-- Artikel & Berita Terkini Section --}}
-    @if(isset($latestArtikels) && $latestArtikels->count() > 0)
-    <section class="section" style="padding-top: 2.5rem; padding-bottom: 1.25rem;">
-        <div class="container">
-            <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 1.75rem; flex-wrap: wrap; gap: 1rem;">
-                <div>
-                    <h2 class="section-title scroll-animate" style="color: #1e293b; text-align: left; margin: 0;">Artikel & Berita Terkini</h2>
-                    <p class="section-subtitle scroll-animate" style="color: #475569; text-align: left; margin: 0.25rem 0 0 0;">Edukasi dan Informasi Terkini Seputar Pneumonia Balita</p>
-                </div>
-                <div style="display: flex; align-items: center; gap: 0.85rem;">
-                    @if($latestArtikels->count() > 3)
-                    <div style="display: flex; gap: 0.4rem;">
-                        <button type="button" class="slider-nav-btn" id="btnPrevArtikel" title="Artikel Sebelumnya">
-                            <i class="fas fa-chevron-left"></i>
-                        </button>
-                        <button type="button" class="slider-nav-btn" id="btnNextArtikel" title="Artikel Selanjutnya">
-                            <i class="fas fa-chevron-right"></i>
-                        </button>
-                    </div>
-                    @endif
-                    <a href="{{ route('artikel') }}" class="btn custom-btn" style="text-decoration: none; display: inline-flex; align-items: center; gap: 8px;">
-                        Lihat Semua Artikel <i class="fas fa-arrow-right"></i>
-                    </a>
-                </div>
-            </div>
-
-            {{-- Slider Wrapper --}}
-            <div class="artikel-slider-wrapper" id="artikelSliderWrapper">
-                <div class="artikel-slider-track" id="artikelSliderTrack">
-                    @foreach($latestArtikels as $index => $art)
-                    <div class="artikel-slide">
-                        <a href="{{ route('artikel.detail', $art->slug) }}" style="text-decoration: none; color: inherit; display: block; height: 100%;">
-                            <article class="artikel-card scroll-animate" style="height: 100%; cursor: pointer;">
-                                @if($art->gambar)
-                                    <div class="artikel-card-image" style="background-image: url('{{ asset($art->gambar) }}'); background-size: cover; background-position: center; min-height: 180px;"></div>
-                                @else
-                                    <div class="artikel-card-image" style="background: linear-gradient(135deg, #3b82f6, #1d4ed8); display: flex; align-items: center; justify-content: center; min-height: 180px;">
-                                        <i class="fas fa-newspaper" style="font-size: 3rem; color: rgba(255,255,255,0.4);"></i>
-                                    </div>
-                                @endif
-                                <div class="artikel-card-body">
-                                    <span class="artikel-card-category">{{ $art->kategori }}</span>
-                                    <h3 class="artikel-card-title" style="color: #0f172a; font-size: 1.1rem; line-height: 1.4;">{{ $art->judul }}</h3>
-                                    <p class="artikel-card-excerpt" style="color: #475569;">{{ Str::limit($art->ringkasan, 110) }}</p>
-                                    <div class="artikel-card-meta">
-                                        <span><i class="fas fa-calendar"></i> {{ \Carbon\Carbon::parse($art->tanggal)->translatedFormat('d M Y') }}</span>
-                                        <span><i class="fas fa-user"></i> {{ $art->penulis }}</span>
-                                    </div>
-                                    <div style="margin-top: 1rem; font-size: 0.875rem; font-weight: 700; color: #2563eb; display: flex; align-items: center; gap: 6px;">
-                                        <span>Baca Selengkapnya</span>
-                                        <i class="fas fa-arrow-right" style="font-size: 0.8rem;"></i>
-                                    </div>
-                                </div>
-                            </article>
-                        </a>
-                    </div>
-                    @endforeach
-                </div>
-            </div>
-
-            {{-- Slider Dots --}}
-            @if($latestArtikels->count() > 3)
-            <div class="artikel-slider-dots" id="artikelSliderDots"></div>
-            @endif
-        </div>
-    </section>
-    @endif
-
     {{-- Combined Menu Utama & Statistik Terkini Section --}}
-    <section class="section" style="padding-top: 1.5rem; padding-bottom: 3rem;">
+    <section class="section" style="padding-top: 1.5rem; padding-bottom: 2rem;">
         <div class="container">
             <div class="merged-dashboard-card scroll-animate">
 
@@ -611,6 +543,74 @@
             </div>
         </div>
     </section>
+
+    {{-- Artikel & Berita Terkini Section --}}
+    @if(isset($latestArtikels) && $latestArtikels->count() > 0)
+    <section class="section" style="padding-top: 1rem; padding-bottom: 3.5rem;">
+        <div class="container">
+            <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 1.75rem; flex-wrap: wrap; gap: 1rem;">
+                <div>
+                    <h2 class="section-title scroll-animate" style="color: #1e293b; text-align: left; margin: 0;">Artikel & Berita Terkini</h2>
+                    <p class="section-subtitle scroll-animate" style="color: #475569; text-align: left; margin: 0.25rem 0 0 0;">Edukasi dan Informasi Terkini Seputar Pneumonia Balita</p>
+                </div>
+                <div style="display: flex; align-items: center; gap: 0.85rem;">
+                    @if($latestArtikels->count() > 3)
+                    <div style="display: flex; gap: 0.4rem;">
+                        <button type="button" class="slider-nav-btn" id="btnPrevArtikel" title="Artikel Sebelumnya">
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        <button type="button" class="slider-nav-btn" id="btnNextArtikel" title="Artikel Selanjutnya">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                    @endif
+                    <a href="{{ route('artikel') }}" class="btn custom-btn" style="text-decoration: none; display: inline-flex; align-items: center; gap: 8px;">
+                        Lihat Semua Artikel <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+
+            {{-- Slider Wrapper --}}
+            <div class="artikel-slider-wrapper" id="artikelSliderWrapper">
+                <div class="artikel-slider-track" id="artikelSliderTrack">
+                    @foreach($latestArtikels as $index => $art)
+                    <div class="artikel-slide">
+                        <a href="{{ route('artikel.detail', $art->slug) }}" style="text-decoration: none; color: inherit; display: block; height: 100%;">
+                            <article class="artikel-card scroll-animate" style="height: 100%; cursor: pointer;">
+                                @if($art->gambar)
+                                    <div class="artikel-card-image" style="background-image: url('{{ asset($art->gambar) }}'); background-size: cover; background-position: center; min-height: 180px;"></div>
+                                @else
+                                    <div class="artikel-card-image" style="background: linear-gradient(135deg, #3b82f6, #1d4ed8); display: flex; align-items: center; justify-content: center; min-height: 180px;">
+                                        <i class="fas fa-newspaper" style="font-size: 3rem; color: rgba(255,255,255,0.4);"></i>
+                                    </div>
+                                @endif
+                                <div class="artikel-card-body">
+                                    <span class="artikel-card-category">{{ $art->kategori }}</span>
+                                    <h3 class="artikel-card-title" style="color: #0f172a; font-size: 1.1rem; line-height: 1.4;">{{ $art->judul }}</h3>
+                                    <p class="artikel-card-excerpt" style="color: #475569;">{{ Str::limit($art->ringkasan, 110) }}</p>
+                                    <div class="artikel-card-meta">
+                                        <span><i class="fas fa-calendar"></i> {{ \Carbon\Carbon::parse($art->tanggal)->translatedFormat('d M Y') }}</span>
+                                        <span><i class="fas fa-user"></i> {{ $art->penulis }}</span>
+                                    </div>
+                                    <div style="margin-top: 1rem; font-size: 0.875rem; font-weight: 700; color: #2563eb; display: flex; align-items: center; gap: 6px;">
+                                        <span>Baca Selengkapnya</span>
+                                        <i class="fas fa-arrow-right" style="font-size: 0.8rem;"></i>
+                                    </div>
+                                </div>
+                            </article>
+                        </a>
+                    </div>
+                    @endforeach
+                </div>
+            </div>
+
+            {{-- Slider Dots --}}
+            @if($latestArtikels->count() > 3)
+            <div class="artikel-slider-dots" id="artikelSliderDots"></div>
+            @endif
+        </div>
+    </section>
+    @endif
 
 @push('scripts')
 <script>
