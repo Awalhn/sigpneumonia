@@ -215,9 +215,204 @@
         cursor: pointer;
         transition: all 0.3s ease;
     }
-    .slider-dot.active {
-        width: 26px;
+    /* Merged Dashboard Styling (Light / Adaptive Background) */
+    .merged-dashboard-card {
+        background: #ffffff;
+        border-radius: 20px;
+        padding: 2.25rem;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        border: 1px solid #e2e8f0;
+        color: #1e293b;
+    }
+    .merged-nav-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1.25rem;
+    }
+    @media (max-width: 768px) {
+        .merged-nav-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+    .merged-nav-card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 1.85rem 1rem;
+        border-radius: 14px;
+        color: #ffffff !important;
+        text-decoration: none !important;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+    }
+    .merged-nav-card:hover {
+        transform: translateY(-4px) scale(1.02);
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.15);
+    }
+    .merged-nav-card.nav-blue {
+        background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+    }
+    .merged-nav-card.nav-purple {
+        background: linear-gradient(135deg, #a855f7 0%, #7c3aed 100%);
+    }
+    .merged-nav-card.nav-cyan {
+        background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%);
+    }
+    .merged-nav-icon {
+        font-size: 1.75rem;
+        margin-bottom: 0.6rem;
+    }
+    .merged-nav-title {
+        font-size: 1.2rem;
+        font-weight: 700;
+        letter-spacing: 0.3px;
+    }
+
+    .merged-divider {
+        height: 1px;
+        background: #e2e8f0;
+        margin: 2rem 0;
+    }
+
+    .merged-stat-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+    .merged-stat-title {
+        font-size: 1.4rem;
+        font-weight: 700;
+        margin: 0;
+        color: #0f172a;
+    }
+    .merged-stat-subtitle {
+        font-size: 0.875rem;
+        color: #64748b;
+        margin: 0.25rem 0 0 0;
+    }
+    .merged-filter-group {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: #f8fafc;
+        padding: 6px 14px;
+        border-radius: 10px;
+        border: 1px solid #cbd5e1;
+        font-size: 0.875rem;
+        color: #334155;
+    }
+    .merged-filter-select {
+        background: transparent;
+        color: #0f172a;
+        border: none;
+        outline: none;
+        font-weight: 600;
+        cursor: pointer;
+    }
+    .merged-filter-select option {
+        background: #ffffff;
+        color: #0f172a;
+    }
+
+    .merged-stat-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+        gap: 1.25rem;
+        margin-bottom: 2rem;
+    }
+    .merged-stat-card {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 1.25rem 1.5rem;
+        cursor: default;
+        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.3s ease, background-color 0.3s ease;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        min-height: 105px;
+    }
+    .merged-stat-card:hover {
+        background: #ffffff;
+        border-color: #6C7FE8;
+        transform: translateY(-5px);
+        box-shadow: 0 10px 24px rgba(108, 127, 232, 0.15);
+    }
+    .merged-stat-card-label {
+        font-size: 0.875rem;
+        color: #64748b;
+        font-weight: 600;
+        line-height: 1.3;
+        margin-bottom: 0.75rem;
+        transition: color 0.3s ease;
+    }
+    .merged-stat-card:hover .merged-stat-card-label {
+        color: #4f5aa8;
+    }
+    .merged-stat-card-val {
+        font-size: 1.85rem;
+        font-weight: 800;
+        color: #0f172a;
+        letter-spacing: -0.5px;
+        transition: color 0.3s ease;
+    }
+    .merged-stat-card:hover .merged-stat-card-val {
+        color: #5B6ABF;
+    }
+
+    .merged-prioritas-box {
+        background: #f8fafc;
+        border-radius: 14px;
+        padding: 1.5rem;
+        border: 1px solid #e2e8f0;
+    }
+    .merged-prioritas-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 1.25rem;
+    }
+    .merged-prioritas-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 0.85rem;
+    }
+    .merged-prioritas-item {
+        background: #ffffff;
+        border-radius: 10px;
+        padding: 10px 16px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 0.925rem;
+        font-weight: 600;
+        color: #334155;
+        border: 1px solid #e2e8f0;
+        transition: all 0.2s ease;
+    }
+    .merged-prioritas-item:hover {
+        background: #eef0ff;
+        border-color: #a8b4ff;
+        transform: translateX(4px);
+    }
+    .merged-prioritas-num {
         background: #6C7FE8;
+        color: #ffffff;
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.825rem;
+        font-weight: 700;
     }
 </style>
 @endpush
@@ -290,95 +485,79 @@
     </section>
     @endif
 
-    {{-- Menu Utama --}}
-    <section class="section" style="padding-top: 1.25rem; padding-bottom: 1.25rem;">
+    {{-- Combined Menu Utama & Statistik Terkini Section --}}
+    <section class="section" style="padding-top: 1.5rem; padding-bottom: 3rem;">
         <div class="container">
-            <h2 class="section-title scroll-animate" style="color: #1e293b;">Menu Utama</h2>
-            <p class="section-subtitle scroll-animate" style="color: #475569;">Temukan Informasi yang Anda Butuhkan</p>
-
-            <div class="scroll-animate" style="background: var(--white); padding: var(--space-6); border-radius: var(--radius-xl); box-shadow: 0 4px 12px rgba(0,0,0,0.05); border: 1px solid var(--gray-200); max-width: 600px; margin: 0 auto;">
-                <div class="menu-grid">
-                    <a href="{{ route('pemetaan') }}" class="menu-card custom-card">
-                        <div class="menu-card-icon">
+            <div class="merged-dashboard-card scroll-animate">
+                
+                {{-- Top 3 Main Navigation Buttons --}}
+                <div class="merged-nav-grid">
+                    <a href="{{ route('pemetaan') }}" class="merged-nav-card nav-blue">
+                        <div class="merged-nav-icon">
                             <i class="fas fa-map-marked-alt"></i>
                         </div>
-                        <span class="menu-card-label">Pemetaan</span>
+                        <span class="merged-nav-title">Pemetaan</span>
                     </a>
-                    <a href="{{ route('grafik') }}" class="menu-card custom-card">
-                        <div class="menu-card-icon">
+                    <a href="{{ route('grafik') }}" class="merged-nav-card nav-purple">
+                        <div class="merged-nav-icon">
                             <i class="fas fa-chart-bar"></i>
                         </div>
-                        <span class="menu-card-label">Grafik</span>
+                        <span class="merged-nav-title">Grafik</span>
                     </a>
-                    <a href="{{ route('artikel') }}" class="menu-card custom-card">
-                        <div class="menu-card-icon">
+                    <a href="{{ route('artikel') }}" class="merged-nav-card nav-cyan">
+                        <div class="merged-nav-icon">
                             <i class="fas fa-newspaper"></i>
                         </div>
-                        <span class="menu-card-label">Artikel & Berita</span>
+                        <span class="merged-nav-title">Artikel</span>
                     </a>
                 </div>
-            </div>
-        </div>
-    </section>
 
-    {{-- Ringkasan Data --}}
-    <section class="section" style="padding-top: 1.25rem; padding-bottom: 3rem; background: var(--gray-50);">
-        <div class="container">
-            <h2 class="section-title scroll-animate" style="color: #1e293b; margin-bottom: 1.5rem;">Ringkasan Data</h2>
+                {{-- Divider line --}}
+                <div class="merged-divider"></div>
 
-            <div class="scroll-animate" style="background: var(--white); padding: var(--space-6); border-radius: var(--radius-xl); box-shadow: 0 4px 12px rgba(0,0,0,0.05); border: 1px solid var(--gray-200);">
-                
-                {{-- Filter --}}
-                <div class="ringkasan-header" style="align-items: flex-end; border-bottom: 1px solid var(--gray-100); padding-bottom: 1rem; margin-bottom: 2rem;">
-                    <div class="filter-group" style="flex-direction: column; align-items: flex-start; gap: 8px;">
-                        <label for="filterTahun" class="filter-label" style="font-weight: 600; color: #475569; font-size: 13px;">Periode</label>
-                        <select class="filter-select" id="filterTahun" style="border: 1px solid #a8b4ff; color: #1e293b; padding: 6px 16px; border-radius: 8px; background: white; outline: none; min-width: 120px; font-weight: 600;">
+                {{-- Statistik Terkini Header & Filter --}}
+                <div class="merged-stat-header">
+                    <div>
+                        <h3 class="merged-stat-title">Statistik Terkini</h3>
+                        <p class="merged-stat-subtitle">Ringkasan indikator data kesehatan balita Kabupaten Jember</p>
+                    </div>
+                    <div class="merged-filter-group">
+                        <label for="filterTahun">Periode:</label>
+                        <select id="filterTahun" class="merged-filter-select">
                             <option value="2025" selected>2025</option>
                             <option value="2024">2024</option>
                             <option value="2023">2023</option>
                             <option value="2022">2022</option>
                         </select>
                     </div>
-                    <div class="filter-actions" style="gap: 12px;">
-                        <button class="btn custom-btn" id="btnFilter">Filter</button>
-                        <button class="btn custom-btn" id="btnReset">Reset</button>
-                    </div>
                 </div>
 
-                {{-- Statistik Cards --}}
-                <div class="stats-grid" style="margin-bottom: 2rem;">
+                {{-- Statistik Cards Grid --}}
+                <div class="merged-stat-grid">
                     @foreach($statistik as $index => $stat)
-                    <div class="stat-card custom-card scroll-animate">
-                        <div class="stat-icon">
-                            <i class="fas {{ $stat['icon'] }}"></i>
+                    <div class="merged-stat-card" data-key="{{ $stat['key'] ?? '' }}">
+                        <div class="merged-stat-card-label">{{ $stat['label'] }}</div>
+                        <div class="merged-stat-card-val">{{ $stat['value'] }}</div>
+                    </div>
+                    @endforeach
+                </div>
+
+                {{-- Priority Districts section --}}
+                <div class="merged-prioritas-box">
+                    <div class="merged-prioritas-title">
+                        <i class="fas fa-exclamation-circle" style="color: #f59e0b;"></i>
+                        <span>Daerah Prioritas Intervensi</span>
+                    </div>
+                    <div class="merged-prioritas-grid">
+                        @foreach($prioritas as $item)
+                        <div class="merged-prioritas-item">
+                            <span class="merged-prioritas-num">{{ $item['no'] }}</span>
+                            <span>{{ $item['nama'] }}</span>
                         </div>
-                        <span class="stat-label">{{ $stat['label'] }}</span>
+                        @endforeach
                     </div>
-                    @endforeach
                 </div>
 
-                {{-- Total Kasus Banner --}}
-                <div class="kasus-banner scroll-animate" style="background: #6C7FE8; border-radius: 8px; margin-bottom: 0; padding: 1.25rem; box-shadow: none;">
-                    <span style="font-size: 1.25rem; font-weight: 600;">{{ number_format($total_kasus, 0, ',', '.') }} Kasus</span>
-                </div>
-
-            {{-- Daerah Prioritas Intervensi --}}
-            <div class="prioritas-section scroll-animate">
-                <div class="prioritas-badge" style="display: flex; align-items: center; justify-content: center; margin-top: 3rem; margin-bottom: 3rem;">
-                    <div class="prioritas-icon" style="background: #eef0ff; color: #5B6ABF; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 12px;">
-                        <i class="fas fa-exclamation-circle"></i>
-                    </div>
-                    <span class="prioritas-title" style="font-weight: 700; color: #334155; font-size: 1.15rem;">Daerah Prioritas Intervensi</span>
-                </div>
-
-                <div class="prioritas-grid" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px;">
-                    @foreach($prioritas as $item)
-                    <div class="prioritas-item custom-prioritas-item scroll-animate">
-                        <span class="prioritas-number custom-prioritas-number">{{ $item['no'] }}</span>
-                        <span style="font-weight: 600; letter-spacing: 0.3px;">{{ $item['nama'] }}</span>
-                    </div>
-                    @endforeach
-                </div>
             </div>
         </div>
     </section>
@@ -412,13 +591,6 @@
             el.classList.add('scroll-hidden');
             el.style.transitionDelay = `${(index % 8) * 40}ms`; 
             observer.observe(el);
-        });
-
-        const animateElementsLeft = document.querySelectorAll('.scroll-animate-left');
-        animateElementsLeft.forEach((el, index) => {
-            el.classList.add('scroll-hidden-left');
-            el.style.transitionDelay = `${index * 150}ms`; 
-            observerLeft.observe(el);
         });
 
         // Artikel Auto-Slider Controller
