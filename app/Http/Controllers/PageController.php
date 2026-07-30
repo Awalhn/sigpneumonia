@@ -166,21 +166,49 @@ class PageController extends Controller
                 ->groupBy('puskesmas_id')
                 ->get();
 
+            $idlData = \App\Models\ImunisasiDasarLengkap::with('puskesmas')->get()->keyBy('puskesmas_id');
+            $pcvData = \App\Models\VaksinasiPcv::with('puskesmas')->get()->keyBy('puskesmas_id');
+            $asiData = \App\Models\AsiEksklusif::with('puskesmas')->get()->keyBy('puskesmas_id');
+            $giziData = \App\Models\BalitaGiziBuruk::with('puskesmas')->get()->keyBy('puskesmas_id');
+
             $kecMap = [];
             foreach ($kasusData as $kd) {
                 if ($kd->puskesmas && $kd->puskesmas->kecamatan) {
                     $kecName = $kd->puskesmas->kecamatan;
+                    $pkmId = $kd->puskesmas_id;
+
                     if (!isset($kecMap[$kecName])) {
                         $kecMap[$kecName] = [
                             'nama' => $kecName,
                             'kasus' => 0,
                             'target' => 0,
                             'populasi' => 0,
+                            'imunisasi_sum' => 0, 'imunisasi_count' => 0,
+                            'pcv_sum' => 0, 'pcv_count' => 0,
+                            'asi_sum' => 0, 'asi_count' => 0,
+                            'gizi_sum' => 0, 'gizi_count' => 0,
                         ];
                     }
                     $kecMap[$kecName]['kasus'] += $kd->kasus;
                     $kecMap[$kecName]['target'] += $kd->target;
                     $kecMap[$kecName]['populasi'] += $kd->populasi;
+
+                    if (isset($idlData[$pkmId])) {
+                        $kecMap[$kecName]['imunisasi_sum'] += $idlData[$pkmId]->persentase_idl;
+                        $kecMap[$kecName]['imunisasi_count']++;
+                    }
+                    if (isset($pcvData[$pkmId])) {
+                        $kecMap[$kecName]['pcv_sum'] += $pcvData[$pkmId]->persentase_pcv;
+                        $kecMap[$kecName]['pcv_count']++;
+                    }
+                    if (isset($asiData[$pkmId])) {
+                        $kecMap[$kecName]['asi_sum'] += $asiData[$pkmId]->persentase_asi;
+                        $kecMap[$kecName]['asi_count']++;
+                    }
+                    if (isset($giziData[$pkmId])) {
+                        $kecMap[$kecName]['gizi_sum'] += $giziData[$pkmId]->persentase_underweight;
+                        $kecMap[$kecName]['gizi_count']++;
+                    }
                 }
             }
 
@@ -188,10 +216,19 @@ class PageController extends Controller
                 $cakupanNilai = $val['target'] > 0 ? round(($val['kasus'] / $val['target']) * 100, 1) : 0;
                 $irNilai = $val['populasi'] > 0 ? round(($val['kasus'] / $val['populasi']) * 1000, 1) : 0;
 
+                $imunisasiVal = $val['imunisasi_count'] > 0 ? round($val['imunisasi_sum'] / $val['imunisasi_count'], 1) : 0;
+                $pcvVal = $val['pcv_count'] > 0 ? round($val['pcv_sum'] / $val['pcv_count'], 1) : 0;
+                $asiVal = $val['asi_count'] > 0 ? round($val['asi_sum'] / $val['asi_count'], 1) : 0;
+                $giziVal = $val['gizi_count'] > 0 ? round($val['gizi_sum'] / $val['gizi_count'], 1) : 0;
+
                 $kecamatan[] = [
                     'nama' => $kecName,
                     'kasus' => $val['kasus'],
                     'incidence_rate' => $irNilai,
+                    'imunisasi' => $imunisasiVal,
+                    'pcv' => $pcvVal,
+                    'asi' => $asiVal,
+                    'gizi_buruk' => $giziVal,
                     'has_data' => true,
                 ];
 

@@ -149,23 +149,11 @@
                     </div>
                     <div class="layer-option" data-layer="asi">
                         <input type="radio" name="layer" id="layerASI" value="asi">
-                        <label for="layerASI">ASI Eksklusif</label>
+                        <label for="layerASI">Pemberian ASI Eksklusif</label>
                     </div>
-
-                    <hr style="margin: 1rem 0; border: none; border-top: 1px solid var(--gray-200);">
-
-                    <h3 class="map-sidebar-title" style="margin-top: 0.5rem;"><i class="fas fa-list-ol"></i> Peringkat Kasus</h3>
-
-                    <div style="max-height: 250px; overflow-y: auto;">
-                        @foreach(collect($kecamatan)->sortByDesc('kasus')->take(10) as $index => $kec)
-                        <div style="display: flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0.5rem; border-radius: 6px; margin-bottom: 0.25rem; {{ $index < 3 ? 'background: var(--primary-50);' : '' }}">
-                            <span style="width: 22px; height: 22px; border-radius: 50%; background: {{ $index < 3 ? 'var(--primary-500)' : 'var(--gray-200)' }}; color: {{ $index < 3 ? 'white' : 'var(--gray-600)' }}; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; flex-shrink: 0;">
-                                {{ $loop->iteration }}
-                            </span>
-                            <span style="font-size: 12px; font-weight: 500; color: var(--gray-700); flex: 1;">{{ $kec['nama'] }}</span>
-                            <span style="font-size: 11px; font-weight: 700; color: var(--primary-500);">{{ $kec['kasus'] }}</span>
-                        </div>
-                        @endforeach
+                    <div class="layer-option" data-layer="gizi_buruk">
+                        <input type="radio" name="layer" id="layerGiziBuruk" value="gizi_buruk">
+                        <label for="layerGiziBuruk">Balita Gizi Buruk (Underweight)</label>
                     </div>
                 </aside>
 
@@ -444,14 +432,19 @@
             item2 = '<span>Sedang (80% - 94%)</span>';
             item3 = '<span>Rendah (< 80%)</span>';
         } else if (type === 'asi') {
-            title = 'ASI Eksklusif';
+            title = 'Pemberian ASI Eksklusif';
             item1 = '<span>Tinggi (≥ 80%)</span>';
             item2 = '<span>Sedang (60% - 79%)</span>';
             item3 = '<span>Rendah (< 60%)</span>';
+        } else if (type === 'gizi_buruk') {
+            title = 'Balita Gizi Buruk (Underweight)';
+            item1 = '<span>Tinggi (> 5%)</span>';
+            item2 = '<span>Sedang (2% - 5%)</span>';
+            item3 = '<span>Rendah (< 2%)</span>';
         }
 
         let c1 = '#e74c3c', c2 = '#f1c40f', c3 = '#2ecc71';
-        if (type !== 'incidence') {
+        if (type !== 'incidence' && type !== 'gizi_buruk') {
             c1 = '#2ecc71'; c2 = '#f1c40f'; c3 = '#e74c3c';
         }
 
@@ -495,6 +488,9 @@
         } else if (type === 'asi') {
             const val = kecData.asi || 0;
             return val >= 80 ? '#2ecc71' : (val >= 60 ? '#f1c40f' : '#e74c3c');
+        } else if (type === 'gizi_buruk') {
+            const val = kecData.gizi_buruk || 0;
+            return val > 5 ? '#e74c3c' : (val >= 2 ? '#f1c40f' : '#2ecc71');
         }
         return '#cbd5e1';
     }
@@ -533,8 +529,11 @@
                     labelText = 'Vaksinasi PCV';
                     valText = kecData && kecData.has_data && kecData.pcv !== undefined ? kecData.pcv + '%' : 'Belum ada data';
                 } else if (currentLayerType === 'asi') {
-                    labelText = 'ASI Eksklusif';
+                    labelText = 'Pemberian ASI Eksklusif';
                     valText = kecData && kecData.has_data && kecData.asi !== undefined ? kecData.asi + '%' : 'Belum ada data';
+                } else if (currentLayerType === 'gizi_buruk') {
+                    labelText = 'Balita Gizi Buruk (Underweight)';
+                    valText = kecData && kecData.has_data && kecData.gizi_buruk !== undefined ? kecData.gizi_buruk + '%' : 'Belum ada data';
                 }
 
                 layer.bindPopup(`
