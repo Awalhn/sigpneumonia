@@ -216,9 +216,8 @@
     const cakupanData = @json($cakupan ?? []);
 
     function getCakupanColor(kecName) {
-        const data = cakupanData.find(c => c.nama.toLowerCase() === kecName.toLowerCase());
-        if (!data || !data.has_data) return '#cbd5e1'; // abu-abu netral jika belum ada data
-        return data.memenuhi_standar ? '#2ecc71' : '#e74c3c';
+        // Logika pewarnaan dikosongkan sementara
+        return '#cbd5e1';
     }
 
     fetch('{{ asset("misc/kecamatan-jember.geojson") }}')
@@ -307,10 +306,8 @@
     const kecamatanData = @json($kecamatan);
 
     function getColorKasus(kecData) {
-        if (!kecData || !kecData.has_data) return '#cbd5e1'; // abu-abu netral jika belum ada data
-        return kecData.kasus > 300 ? '#e74c3c' :
-               kecData.kasus > 100 ? '#f1c40f' :
-                                     '#2ecc71';
+        // Logika pewarnaan dikosongkan sementara
+        return '#cbd5e1';
     }
 
     fetch('{{ asset("misc/kecamatan-jember.geojson") }}')
@@ -417,30 +414,14 @@
         if (!div) return;
 
         let title = 'Incidence Rate';
-        let item1 = '<span>Tinggi (> 20)</span>';
-        let item2 = '<span>Sedang (10 - 20)</span>';
-        let item3 = '<span>Rendah (< 10)</span>';
-
         if (type === 'imunisasi') {
             title = 'Imunisasi Dasar Lengkap';
-            item1 = '<span>Tinggi (≥ 95%)</span>';
-            item2 = '<span>Sedang (80% - 94%)</span>';
-            item3 = '<span>Rendah (< 80%)</span>';
         } else if (type === 'pcv') {
             title = 'Vaksinasi PCV';
-            item1 = '<span>Tinggi (≥ 95%)</span>';
-            item2 = '<span>Sedang (80% - 94%)</span>';
-            item3 = '<span>Rendah (< 80%)</span>';
         } else if (type === 'asi') {
             title = 'Pemberian ASI Eksklusif';
-            item1 = '<span>Tinggi (≥ 80%)</span>';
-            item2 = '<span>Sedang (60% - 79%)</span>';
-            item3 = '<span>Rendah (< 60%)</span>';
         } else if (type === 'gizi_buruk') {
             title = 'Balita Gizi Buruk (Underweight)';
-            item1 = '<span>Tinggi (> 5%)</span>';
-            item2 = '<span>Sedang (2% - 5%)</span>';
-            item3 = '<span>Rendah (< 2%)</span>';
         }
 
         let c1 = '#e74c3c', c2 = '#f1c40f', c3 = '#2ecc71';
@@ -452,15 +433,15 @@
             <div class="map-legend-title">${title}</div>
             <div class="map-legend-item">
                 <span class="map-legend-color" style="background:${c1}"></span>
-                ${item1}
+                <span>Tinggi</span>
             </div>
             <div class="map-legend-item">
                 <span class="map-legend-color" style="background:${c2}"></span>
-                ${item2}
+                <span>Sedang</span>
             </div>
             <div class="map-legend-item">
                 <span class="map-legend-color" style="background:${c3}"></span>
-                ${item3}
+                <span>Rendah</span>
             </div>
             <div class="map-legend-item">
                 <span class="map-legend-color" style="background:#cbd5e1"></span>
@@ -474,24 +455,7 @@
     }
 
     function getFaktorRisikoColor(kecData, type) {
-        if (!kecData || !kecData.has_data) return '#cbd5e1';
-
-        if (type === 'incidence') {
-            const val = kecData.incidence_rate || 0;
-            return val > 20 ? '#e74c3c' : (val >= 10 ? '#f1c40f' : '#2ecc71');
-        } else if (type === 'imunisasi') {
-            const val = kecData.imunisasi || 0;
-            return val >= 95 ? '#2ecc71' : (val >= 80 ? '#f1c40f' : '#e74c3c');
-        } else if (type === 'pcv') {
-            const val = kecData.pcv || 0;
-            return val >= 95 ? '#2ecc71' : (val >= 80 ? '#f1c40f' : '#e74c3c');
-        } else if (type === 'asi') {
-            const val = kecData.asi || 0;
-            return val >= 80 ? '#2ecc71' : (val >= 60 ? '#f1c40f' : '#e74c3c');
-        } else if (type === 'gizi_buruk') {
-            const val = kecData.gizi_buruk || 0;
-            return val > 5 ? '#e74c3c' : (val >= 2 ? '#f1c40f' : '#2ecc71');
-        }
+        // Logika pewarnaan dikosongkan sementara
         return '#cbd5e1';
     }
 
