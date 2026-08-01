@@ -17,8 +17,19 @@ return new class extends Migration
             $table->integer('bulan'); // 1 = Januari, ..., 12 = Desember
             $table->foreignId('puskesmas_id')->constrained('puskesmases')->onDelete('cascade');
             $table->integer('target_penemuan_kasus_pneumonia')->nullable();
-            $table->integer('penemuan_laki')->nullable();
-            $table->integer('penemuan_perempuan')->nullable();
+            
+            // Pneumonia
+            $table->integer('pneumonia_kurang_1_l')->nullable();
+            $table->integer('pneumonia_kurang_1_p')->nullable();
+            $table->integer('pneumonia_1_5_l')->nullable();
+            $table->integer('pneumonia_1_5_p')->nullable();
+
+            // Pneumonia Berat
+            $table->integer('pneumonia_berat_kurang_1_l')->nullable();
+            $table->integer('pneumonia_berat_kurang_1_p')->nullable();
+            $table->integer('pneumonia_berat_1_5_l')->nullable();
+            $table->integer('pneumonia_berat_1_5_p')->nullable();
+
             $table->integer('populasi_balita')->nullable();
             $table->integer('jumlah_kematian')->nullable();
             $table->boolean('is_verified')->default(false);

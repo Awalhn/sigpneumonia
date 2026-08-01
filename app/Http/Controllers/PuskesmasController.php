@@ -74,8 +74,14 @@ class PuskesmasController extends Controller
                         ->where('bulan', $b)
                         ->where('puskesmas_id', $puskesmasId)
                         ->where(function($q) {
-                            $q->whereNotNull('penemuan_laki')
-                              ->orWhereNotNull('penemuan_perempuan')
+                            $q->whereNotNull('pneumonia_kurang_1_l')
+                              ->orWhereNotNull('pneumonia_kurang_1_p')
+                              ->orWhereNotNull('pneumonia_1_5_l')
+                              ->orWhereNotNull('pneumonia_1_5_p')
+                              ->orWhereNotNull('pneumonia_berat_kurang_1_l')
+                              ->orWhereNotNull('pneumonia_berat_kurang_1_p')
+                              ->orWhereNotNull('pneumonia_berat_1_5_l')
+                              ->orWhereNotNull('pneumonia_berat_1_5_p')
                               ->orWhereNotNull('target_penemuan_kasus_pneumonia');
                         })
                         ->exists();
@@ -139,8 +145,14 @@ class PuskesmasController extends Controller
                     ->where('bulan', $b)
                     ->where('puskesmas_id', $puskesmasId)
                     ->where(function($q) {
-                        $q->whereNotNull('penemuan_laki')
-                          ->orWhereNotNull('penemuan_perempuan')
+                        $q->whereNotNull('pneumonia_kurang_1_l')
+                          ->orWhereNotNull('pneumonia_kurang_1_p')
+                          ->orWhereNotNull('pneumonia_1_5_l')
+                          ->orWhereNotNull('pneumonia_1_5_p')
+                          ->orWhereNotNull('pneumonia_berat_kurang_1_l')
+                          ->orWhereNotNull('pneumonia_berat_kurang_1_p')
+                          ->orWhereNotNull('pneumonia_berat_1_5_l')
+                          ->orWhereNotNull('pneumonia_berat_1_5_p')
                           ->orWhereNotNull('target_penemuan_kasus_pneumonia');
                     })
                     ->exists();
@@ -188,8 +200,14 @@ class PuskesmasController extends Controller
 
         $request->validate([
             'target_penemuan_kasus_pneumonia' => 'nullable|integer|min:0',
-            'penemuan_laki' => 'nullable|integer|min:0',
-            'penemuan_perempuan' => 'nullable|integer|min:0',
+            'pneumonia_kurang_1_l' => 'nullable|integer|min:0',
+            'pneumonia_kurang_1_p' => 'nullable|integer|min:0',
+            'pneumonia_1_5_l' => 'nullable|integer|min:0',
+            'pneumonia_1_5_p' => 'nullable|integer|min:0',
+            'pneumonia_berat_kurang_1_l' => 'nullable|integer|min:0',
+            'pneumonia_berat_kurang_1_p' => 'nullable|integer|min:0',
+            'pneumonia_berat_1_5_l' => 'nullable|integer|min:0',
+            'pneumonia_berat_1_5_p' => 'nullable|integer|min:0',
             'populasi_balita' => 'nullable|integer|min:0',
             'jumlah_kematian' => 'nullable|integer|min:0',
         ]);
@@ -202,8 +220,14 @@ class PuskesmasController extends Controller
             ],
             [
                 'target_penemuan_kasus_pneumonia' => $request->filled('target_penemuan_kasus_pneumonia') ? $request->target_penemuan_kasus_pneumonia : null,
-                'penemuan_laki' => $request->filled('penemuan_laki') ? $request->penemuan_laki : null,
-                'penemuan_perempuan' => $request->filled('penemuan_perempuan') ? $request->penemuan_perempuan : null,
+                'pneumonia_kurang_1_l' => $request->filled('pneumonia_kurang_1_l') ? $request->pneumonia_kurang_1_l : null,
+                'pneumonia_kurang_1_p' => $request->filled('pneumonia_kurang_1_p') ? $request->pneumonia_kurang_1_p : null,
+                'pneumonia_1_5_l' => $request->filled('pneumonia_1_5_l') ? $request->pneumonia_1_5_l : null,
+                'pneumonia_1_5_p' => $request->filled('pneumonia_1_5_p') ? $request->pneumonia_1_5_p : null,
+                'pneumonia_berat_kurang_1_l' => $request->filled('pneumonia_berat_kurang_1_l') ? $request->pneumonia_berat_kurang_1_l : null,
+                'pneumonia_berat_kurang_1_p' => $request->filled('pneumonia_berat_kurang_1_p') ? $request->pneumonia_berat_kurang_1_p : null,
+                'pneumonia_berat_1_5_l' => $request->filled('pneumonia_berat_1_5_l') ? $request->pneumonia_berat_1_5_l : null,
+                'pneumonia_berat_1_5_p' => $request->filled('pneumonia_berat_1_5_p') ? $request->pneumonia_berat_1_5_p : null,
                 'populasi_balita' => $request->filled('populasi_balita') ? $request->populasi_balita : null,
                 'jumlah_kematian' => $request->filled('jumlah_kematian') ? $request->jumlah_kematian : null,
             ]

@@ -16,12 +16,30 @@ class KasusPneumonia extends Model
         'bulan',
         'puskesmas_id',
         'target_penemuan_kasus_pneumonia',
-        'penemuan_laki',
-        'penemuan_perempuan',
+        'pneumonia_kurang_1_l',
+        'pneumonia_kurang_1_p',
+        'pneumonia_1_5_l',
+        'pneumonia_1_5_p',
+        'pneumonia_berat_kurang_1_l',
+        'pneumonia_berat_kurang_1_p',
+        'pneumonia_berat_1_5_l',
+        'pneumonia_berat_1_5_p',
         'populasi_balita',
         'jumlah_kematian',
         'is_verified',
     ];
+
+    public function getTotalPneumoniaAttribute()
+    {
+        return ($this->pneumonia_kurang_1_l ?? 0) +
+               ($this->pneumonia_kurang_1_p ?? 0) +
+               ($this->pneumonia_1_5_l ?? 0) +
+               ($this->pneumonia_1_5_p ?? 0) +
+               ($this->pneumonia_berat_kurang_1_l ?? 0) +
+               ($this->pneumonia_berat_kurang_1_p ?? 0) +
+               ($this->pneumonia_berat_1_5_l ?? 0) +
+               ($this->pneumonia_berat_1_5_p ?? 0);
+    }
 
     public function puskesmas()
     {

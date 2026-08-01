@@ -377,8 +377,14 @@ class DinkesController extends Controller
                     $filledInMonth = KasusPneumonia::where('tahun', $y)
                         ->where('bulan', $b)
                         ->where(function($q) {
-                            $q->whereNotNull('penemuan_laki')
-                              ->orWhereNotNull('penemuan_perempuan')
+                            $q->whereNotNull('pneumonia_kurang_1_l')
+                              ->orWhereNotNull('pneumonia_kurang_1_p')
+                              ->orWhereNotNull('pneumonia_1_5_l')
+                              ->orWhereNotNull('pneumonia_1_5_p')
+                              ->orWhereNotNull('pneumonia_berat_kurang_1_l')
+                              ->orWhereNotNull('pneumonia_berat_kurang_1_p')
+                              ->orWhereNotNull('pneumonia_berat_1_5_l')
+                              ->orWhereNotNull('pneumonia_berat_1_5_p')
                               ->orWhereNotNull('target_penemuan_kasus_pneumonia');
                         })
                         ->count();
@@ -437,8 +443,14 @@ class DinkesController extends Controller
             $filledCount = KasusPneumonia::where('tahun', $tahun)
                 ->where('bulan', $b)
                 ->where(function($q) {
-                    $q->whereNotNull('penemuan_laki')
-                      ->orWhereNotNull('penemuan_perempuan')
+                    $q->whereNotNull('pneumonia_kurang_1_l')
+                      ->orWhereNotNull('pneumonia_kurang_1_p')
+                      ->orWhereNotNull('pneumonia_1_5_l')
+                      ->orWhereNotNull('pneumonia_1_5_p')
+                      ->orWhereNotNull('pneumonia_berat_kurang_1_l')
+                      ->orWhereNotNull('pneumonia_berat_kurang_1_p')
+                      ->orWhereNotNull('pneumonia_berat_1_5_l')
+                      ->orWhereNotNull('pneumonia_berat_1_5_p')
                       ->orWhereNotNull('target_penemuan_kasus_pneumonia');
                 })
                 ->count();
@@ -478,18 +490,22 @@ class DinkesController extends Controller
         $puskesmasList = Puskesmas::all();
 
         $targetPenemuan = $request->input('target_penemuan_kasus_pneumonia', []);
-        $penemuanLaki = $request->input('penemuan_laki', []);
-        $penemuanPerempuan = $request->input('penemuan_perempuan', []);
+        $pneumoniaKurang1L = $request->input('pneumonia_kurang_1_l', []);
+        $pneumoniaKurang1P = $request->input('pneumonia_kurang_1_p', []);
+        $pneumonia15L = $request->input('pneumonia_1_5_l', []);
+        $pneumonia15P = $request->input('pneumonia_1_5_p', []);
+        $pneumoniaBeratKurang1L = $request->input('pneumonia_berat_kurang_1_l', []);
+        $pneumoniaBeratKurang1P = $request->input('pneumonia_berat_kurang_1_p', []);
+        $pneumoniaBerat15L = $request->input('pneumonia_berat_1_5_l', []);
+        $pneumoniaBerat15P = $request->input('pneumonia_berat_1_5_p', []);
         $populasiBalita = $request->input('populasi_balita', []);
         $jumlahKematian = $request->input('jumlah_kematian', []);
 
         foreach ($puskesmasList as $pkm) {
             $id = $pkm->id;
-            $t = isset($targetPenemuan[$id]) && $targetPenemuan[$id] !== '' ? $targetPenemuan[$id] : null;
-            $l = isset($penemuanLaki[$id]) && $penemuanLaki[$id] !== '' ? $penemuanLaki[$id] : null;
-            $p = isset($penemuanPerempuan[$id]) && $penemuanPerempuan[$id] !== '' ? $penemuanPerempuan[$id] : null;
-            $pop = isset($populasiBalita[$id]) && $populasiBalita[$id] !== '' ? $populasiBalita[$id] : null;
-            $kem = isset($jumlahKematian[$id]) && $jumlahKematian[$id] !== '' ? $jumlahKematian[$id] : null;
+            $getVal = function($arr, $key) {
+                return isset($arr[$key]) && $arr[$key] !== '' ? $arr[$key] : null;
+            };
 
             KasusPneumonia::updateOrCreate(
                 [
@@ -498,11 +514,17 @@ class DinkesController extends Controller
                     'puskesmas_id' => $id,
                 ],
                 [
-                    'target_penemuan_kasus_pneumonia' => $t,
-                    'penemuan_laki' => $l,
-                    'penemuan_perempuan' => $p,
-                    'populasi_balita' => $pop,
-                    'jumlah_kematian' => $kem,
+                    'target_penemuan_kasus_pneumonia' => $getVal($targetPenemuan, $id),
+                    'pneumonia_kurang_1_l' => $getVal($pneumoniaKurang1L, $id),
+                    'pneumonia_kurang_1_p' => $getVal($pneumoniaKurang1P, $id),
+                    'pneumonia_1_5_l' => $getVal($pneumonia15L, $id),
+                    'pneumonia_1_5_p' => $getVal($pneumonia15P, $id),
+                    'pneumonia_berat_kurang_1_l' => $getVal($pneumoniaBeratKurang1L, $id),
+                    'pneumonia_berat_kurang_1_p' => $getVal($pneumoniaBeratKurang1P, $id),
+                    'pneumonia_berat_1_5_l' => $getVal($pneumoniaBerat15L, $id),
+                    'pneumonia_berat_1_5_p' => $getVal($pneumoniaBerat15P, $id),
+                    'populasi_balita' => $getVal($populasiBalita, $id),
+                    'jumlah_kematian' => $getVal($jumlahKematian, $id),
                 ]
             );
         }

@@ -21,7 +21,7 @@ class PageController extends Controller
         $totalTarget = 0;
         $totalPopulasi = 0;
         try {
-            $totalKasusCount = \App\Models\KasusPneumonia::selectRaw('SUM(penemuan_laki + penemuan_perempuan) as total')->value('total') ?? 0;
+            $totalKasusCount = \App\Models\KasusPneumonia::selectRaw('SUM(COALESCE(pneumonia_kurang_1_l,0) + COALESCE(pneumonia_kurang_1_p,0) + COALESCE(pneumonia_1_5_l,0) + COALESCE(pneumonia_1_5_p,0) + COALESCE(pneumonia_berat_kurang_1_l,0) + COALESCE(pneumonia_berat_kurang_1_p,0) + COALESCE(pneumonia_berat_1_5_l,0) + COALESCE(pneumonia_berat_1_5_p,0)) as total')->value('total') ?? 0;
             $totalPenemuan = $totalKasusCount;
             $totalTarget = \App\Models\KasusPneumonia::sum('target_penemuan_kasus_pneumonia') ?? 0;
             $totalPopulasi = \App\Models\KasusPneumonia::sum('populasi_balita') ?? 0;
@@ -102,7 +102,7 @@ class PageController extends Controller
 
         try {
             $kasusData = \App\Models\KasusPneumonia::with('puskesmas')
-                ->selectRaw('puskesmas_id, SUM(penemuan_laki + penemuan_perempuan) as kasus, SUM(target_penemuan_kasus_pneumonia) as target, SUM(populasi_balita) as populasi')
+                ->selectRaw('puskesmas_id, SUM(COALESCE(pneumonia_kurang_1_l,0) + COALESCE(pneumonia_kurang_1_p,0) + COALESCE(pneumonia_1_5_l,0) + COALESCE(pneumonia_1_5_p,0) + COALESCE(pneumonia_berat_kurang_1_l,0) + COALESCE(pneumonia_berat_kurang_1_p,0) + COALESCE(pneumonia_berat_1_5_l,0) + COALESCE(pneumonia_berat_1_5_p,0)) as kasus, SUM(target_penemuan_kasus_pneumonia) as target, SUM(populasi_balita) as populasi')
                 ->groupBy('puskesmas_id')
                 ->get();
 

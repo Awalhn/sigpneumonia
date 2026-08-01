@@ -44,57 +44,122 @@
         </div>
 
         <div style="overflow-x: auto;">
-            <table class="admin-table" id="kasusTable">
+            <table class="admin-table" id="kasusTable" style="min-width: 1700px;">
                 <thead>
                     <tr>
-                        <th rowspan="2" width="4%" style="vertical-align: middle; text-align: center;">No</th>
-                        <th rowspan="2" width="16%" style="vertical-align: middle;">Puskesmas</th>
-                        <th rowspan="2" width="12%" style="vertical-align: middle; text-align: center;">Populasi Balita</th>
-                        <th rowspan="2" width="12%" style="vertical-align: middle; text-align: center;">Target Penemuan Kasus Pneumonia</th>
-                        <th colspan="2" width="22%" style="text-align: center;">Total Penemuan</th>
-                        <th rowspan="2" width="10%" style="vertical-align: middle; text-align: center;">Jumlah Kematian</th>
-                        <th rowspan="2" width="12%" style="vertical-align: middle; text-align: center;">Incidence Rate</th>
-                        <th rowspan="2" width="12%" style="vertical-align: middle; text-align: center;">Cakupan Penemuan</th>
+                        <th rowspan="4" style="vertical-align: middle; text-align: center; width: 40px;">No</th>
+                        <th rowspan="4" style="vertical-align: middle; text-align: center; min-width: 150px;">Puskesmas</th>
+                        <th rowspan="4" style="vertical-align: middle; text-align: center; width: 110px;">Populasi Balita</th>
+                        <th rowspan="4" style="vertical-align: middle; text-align: center; width: 120px;">Target Penemuan Kasus Pneumonia</th>
+                        <th colspan="15" style="text-align: center; background-color: #0284c7; color: white;">Total Penemuan (0-59 bln)</th>
+                        <th rowspan="4" style="vertical-align: middle; text-align: center; width: 90px;">Jumlah Kematian</th>
+                        <th rowspan="4" style="vertical-align: middle; text-align: center; width: 100px;">Incidence Rate</th>
+                        <th rowspan="4" style="vertical-align: middle; text-align: center; width: 100px;">Cakupan Penemuan</th>
                     </tr>
                     <tr>
-                        <th width="11%" style="text-align: center; background-color: #0284c7; color: white; border-radius: 0;">Laki-laki (L)</th>
-                        <th width="11%" style="text-align: center; background-color: #0284c7; color: white; border-radius: 0;">Perempuan (P)</th>
+                        <th colspan="4" style="text-align: center; background-color: #0284c7; color: white;">Pneumonia</th>
+                        <th colspan="4" style="text-align: center; background-color: #0284c7; color: white;">Pneumonia Berat</th>
+                        <th colspan="6" style="text-align: center; background-color: #0284c7; color: white;">Jumlah</th>
+                        <th rowspan="3" style="vertical-align: middle; text-align: center; background-color: #0284c7; color: white; width: 90px;">Total Pneumonia</th>
+                    </tr>
+                    <tr>
+                        <th colspan="2" style="text-align: center; background-color: #0284c7; color: white;">&lt; 1 th</th>
+                        <th colspan="2" style="text-align: center; background-color: #0284c7; color: white;">1-&lt;5 th</th>
+                        <th colspan="2" style="text-align: center; background-color: #0284c7; color: white;">&lt; 1 th</th>
+                        <th colspan="2" style="text-align: center; background-color: #0284c7; color: white;">1-&lt;5 th</th>
+                        <th colspan="2" style="text-align: center; background-color: #0284c7; color: white;">&lt; 1 th</th>
+                        <th colspan="2" style="text-align: center; background-color: #0284c7; color: white;">1-&lt;5 th</th>
+                        <th colspan="2" style="text-align: center; background-color: #0284c7; color: white;">Sub Total</th>
+                    </tr>
+                    <tr>
+                        <th style="text-align: center; background-color: #0369a1; color: white; width: 55px;">L</th>
+                        <th style="text-align: center; background-color: #0369a1; color: white; width: 55px;">P</th>
+                        <th style="text-align: center; background-color: #0369a1; color: white; width: 55px;">L</th>
+                        <th style="text-align: center; background-color: #0369a1; color: white; width: 55px;">P</th>
+                        
+                        <th style="text-align: center; background-color: #0369a1; color: white; width: 55px;">L</th>
+                        <th style="text-align: center; background-color: #0369a1; color: white; width: 55px;">P</th>
+                        <th style="text-align: center; background-color: #0369a1; color: white; width: 55px;">L</th>
+                        <th style="text-align: center; background-color: #0369a1; color: white; width: 55px;">P</th>
+                        
+                        <th style="text-align: center; background-color: #0284c7; color: white; width: 55px;">L</th>
+                        <th style="text-align: center; background-color: #0284c7; color: white; width: 55px;">P</th>
+                        <th style="text-align: center; background-color: #0284c7; color: white; width: 55px;">L</th>
+                        <th style="text-align: center; background-color: #0284c7; color: white; width: 55px;">P</th>
+                        <th style="text-align: center; background-color: #0284c7; color: white; width: 55px;">L</th>
+                        <th style="text-align: center; background-color: #0284c7; color: white; width: 55px;">P</th>
                     </tr>
                 </thead>
                 <tbody>
                     @forelse($puskesmasList as $index => $pkm)
                     @php
                         $rec = $existingRecords[$pkm->id] ?? null;
-                        $target = $rec ? $rec->target_penemuan_kasus_pneumonia : '';
-                        $laki = $rec ? $rec->penemuan_laki : '';
-                        $perempuan = $rec ? $rec->penemuan_perempuan : '';
-                        $populasi = $rec ? $rec->populasi_balita : '';
-                        $kematian = $rec ? $rec->jumlah_kematian : '';
                     @endphp
                     <tr id="row-{{ $pkm->id }}">
                         <td style="text-align: center;">{{ $index + 1 }}</td>
                         <td style="font-weight: 600; color: #0f172a;">{{ $pkm->nama_puskesmas }}</td>
                         <td>
-                            <input type="number" min="0" name="populasi_balita[{{ $pkm->id }}]" value="{{ $populasi }}" class="form-control input-calc populasi-input" data-id="{{ $pkm->id }}" placeholder="" oninput="calculateRow({{ $pkm->id }})">
+                            <input type="number" min="0" name="populasi_balita[{{ $pkm->id }}]" value="{{ $rec ? $rec->populasi_balita : '' }}" class="form-control input-calc populasi-input" data-id="{{ $pkm->id }}" oninput="calculateRow({{ $pkm->id }})">
                         </td>
                         <td>
-                            <input type="number" min="0" name="target_penemuan_kasus_pneumonia[{{ $pkm->id }}]" value="{{ $target }}" class="form-control input-calc target-input" data-id="{{ $pkm->id }}" placeholder="" oninput="calculateRow({{ $pkm->id }})">
+                            <input type="number" min="0" name="target_penemuan_kasus_pneumonia[{{ $pkm->id }}]" value="{{ $rec ? $rec->target_penemuan_kasus_pneumonia : '' }}" class="form-control input-calc target-input" data-id="{{ $pkm->id }}" oninput="calculateRow({{ $pkm->id }})">
+                        </td>
+                        
+                        <!-- Pneumonia -->
+                        <td>
+                            <input type="number" min="0" name="pneumonia_kurang_1_l[{{ $pkm->id }}]" value="{{ $rec ? $rec->pneumonia_kurang_1_l : '' }}" class="form-control input-calc p-k1-l" data-id="{{ $pkm->id }}" oninput="calculateRow({{ $pkm->id }})">
                         </td>
                         <td>
-                            <input type="number" min="0" name="penemuan_laki[{{ $pkm->id }}]" value="{{ $laki }}" class="form-control input-calc laki-input" data-id="{{ $pkm->id }}" placeholder="" oninput="calculateRow({{ $pkm->id }})">
+                            <input type="number" min="0" name="pneumonia_kurang_1_p[{{ $pkm->id }}]" value="{{ $rec ? $rec->pneumonia_kurang_1_p : '' }}" class="form-control input-calc p-k1-p" data-id="{{ $pkm->id }}" oninput="calculateRow({{ $pkm->id }})">
                         </td>
                         <td>
-                            <input type="number" min="0" name="penemuan_perempuan[{{ $pkm->id }}]" value="{{ $perempuan }}" class="form-control input-calc perempuan-input" data-id="{{ $pkm->id }}" placeholder="" oninput="calculateRow({{ $pkm->id }})">
+                            <input type="number" min="0" name="pneumonia_1_5_l[{{ $pkm->id }}]" value="{{ $rec ? $rec->pneumonia_1_5_l : '' }}" class="form-control input-calc p-15-l" data-id="{{ $pkm->id }}" oninput="calculateRow({{ $pkm->id }})">
                         </td>
                         <td>
-                            <input type="number" min="0" name="jumlah_kematian[{{ $pkm->id }}]" value="{{ $kematian }}" class="form-control kematian-input" placeholder="">
+                            <input type="number" min="0" name="pneumonia_1_5_p[{{ $pkm->id }}]" value="{{ $rec ? $rec->pneumonia_1_5_p : '' }}" class="form-control input-calc p-15-p" data-id="{{ $pkm->id }}" oninput="calculateRow({{ $pkm->id }})">
                         </td>
+
+                        <!-- Pneumonia Berat -->
+                        <td>
+                            <input type="number" min="0" name="pneumonia_berat_kurang_1_l[{{ $pkm->id }}]" value="{{ $rec ? $rec->pneumonia_berat_kurang_1_l : '' }}" class="form-control input-calc pb-k1-l" data-id="{{ $pkm->id }}" oninput="calculateRow({{ $pkm->id }})">
+                        </td>
+                        <td>
+                            <input type="number" min="0" name="pneumonia_berat_kurang_1_p[{{ $pkm->id }}]" value="{{ $rec ? $rec->pneumonia_berat_kurang_1_p : '' }}" class="form-control input-calc pb-k1-p" data-id="{{ $pkm->id }}" oninput="calculateRow({{ $pkm->id }})">
+                        </td>
+                        <td>
+                            <input type="number" min="0" name="pneumonia_berat_1_5_l[{{ $pkm->id }}]" value="{{ $rec ? $rec->pneumonia_berat_1_5_l : '' }}" class="form-control input-calc pb-15-l" data-id="{{ $pkm->id }}" oninput="calculateRow({{ $pkm->id }})">
+                        </td>
+                        <td>
+                            <input type="number" min="0" name="pneumonia_berat_1_5_p[{{ $pkm->id }}]" value="{{ $rec ? $rec->pneumonia_berat_1_5_p : '' }}" class="form-control input-calc pb-15-p" data-id="{{ $pkm->id }}" oninput="calculateRow({{ $pkm->id }})">
+                        </td>
+
+                        <!-- Jumlah < 1th (L, P) -->
+                        <td style="text-align: center; font-weight: 600; background-color: #f1f5f9;" id="j-k1-l-{{ $pkm->id }}">-</td>
+                        <td style="text-align: center; font-weight: 600; background-color: #f1f5f9;" id="j-k1-p-{{ $pkm->id }}">-</td>
+                        
+                        <!-- Jumlah 1-<5th (L, P) -->
+                        <td style="text-align: center; font-weight: 600; background-color: #f1f5f9;" id="j-15-l-{{ $pkm->id }}">-</td>
+                        <td style="text-align: center; font-weight: 600; background-color: #f1f5f9;" id="j-15-p-{{ $pkm->id }}">-</td>
+
+                        <!-- Sub Total (L, P) -->
+                        <td style="text-align: center; font-weight: 700; background-color: #e2e8f0;" id="sub-l-{{ $pkm->id }}">-</td>
+                        <td style="text-align: center; font-weight: 700; background-color: #e2e8f0;" id="sub-p-{{ $pkm->id }}">-</td>
+
+                        <!-- Total Pneumonia -->
+                        <td style="text-align: center; font-weight: 800; background-color: #fef08a; color: #854d0e;" id="tot-pneu-{{ $pkm->id }}">-</td>
+
+                        <!-- Jumlah Kematian -->
+                        <td>
+                            <input type="number" min="0" name="jumlah_kematian[{{ $pkm->id }}]" value="{{ $rec ? $rec->jumlah_kematian : '' }}" class="form-control kematian-input">
+                        </td>
+
+                        <!-- IR & Cakupan -->
                         <td style="text-align: center; font-weight: 600; color: #1e293b;" id="ir-{{ $pkm->id }}">-</td>
                         <td style="text-align: center; font-weight: 600; color: #1e293b;" id="cakupan-{{ $pkm->id }}">-</td>
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="9" style="text-align: center; color: #6b7280; padding: 2rem;">Tidak ada data puskesmas.</td>
+                        <td colspan="22" style="text-align: center; color: #6b7280; padding: 2rem;">Tidak ada data puskesmas.</td>
                     </tr>
                     @endforelse
                 </tbody>
@@ -118,27 +183,57 @@
         const row = document.getElementById('row-' + id);
         if (!row) return;
 
-        const targetVal = parseFloat(row.querySelector('.target-input').value) || 0;
-        const lakiVal = parseFloat(row.querySelector('.laki-input').value) || 0;
-        const perempuanVal = parseFloat(row.querySelector('.perempuan-input').value) || 0;
-        const populasiVal = parseFloat(row.querySelector('.populasi-input').value) || 0;
+        const getVal = (selector) => {
+            const el = row.querySelector(selector);
+            return el ? (parseFloat(el.value) || 0) : 0;
+        };
 
-        const totalPenemuan = lakiVal + perempuanVal;
+        const pk1L = getVal('.p-k1-l');
+        const pk1P = getVal('.p-k1-p');
+        const p15L = getVal('.p-15-l');
+        const p15P = getVal('.p-15-p');
 
-        // Incidence Rate (IR) = (Total Penemuan / Populasi Balita) * 1000
+        const pbk1L = getVal('.pb-k1-l');
+        const pbk1P = getVal('.pb-k1-p');
+        const pb15L = getVal('.pb-15-l');
+        const pb15P = getVal('.pb-15-p');
+
+        const populasiVal = getVal('.populasi-input');
+        const targetVal = getVal('.target-input');
+
+        // Calculated totals
+        const jK1L = pk1L + pbk1L;
+        const jK1P = pk1P + pbk1P;
+        const j15L = p15L + pb15L;
+        const j15P = p15P + pb15P;
+
+        const subL = jK1L + j15L;
+        const subP = jK1P + j15P;
+        const totalPneumonia = subL + subP;
+
+        const isHasData = pk1L > 0 || pk1P > 0 || p15L > 0 || p15P > 0 || pbk1L > 0 || pbk1P > 0 || pb15L > 0 || pb15P > 0;
+
+        document.getElementById('j-k1-l-' + id).textContent = isHasData || jK1L > 0 ? jK1L : '-';
+        document.getElementById('j-k1-p-' + id).textContent = isHasData || jK1P > 0 ? jK1P : '-';
+        document.getElementById('j-15-l-' + id).textContent = isHasData || j15L > 0 ? j15L : '-';
+        document.getElementById('j-15-p-' + id).textContent = isHasData || j15P > 0 ? j15P : '-';
+
+        document.getElementById('sub-l-' + id).textContent = isHasData || subL > 0 ? subL : '-';
+        document.getElementById('sub-p-' + id).textContent = isHasData || subP > 0 ? subP : '-';
+        document.getElementById('tot-pneu-' + id).textContent = isHasData || totalPneumonia > 0 ? totalPneumonia : '-';
+
+        // IR
         const irCell = document.getElementById('ir-' + id);
-        if (populasiVal > 0 && (lakiVal > 0 || perempuanVal > 0)) {
-            const ir = ((totalPenemuan / populasiVal) * 1000).toFixed(2);
-            irCell.textContent = ir;
+        if (populasiVal > 0 && totalPneumonia > 0) {
+            irCell.textContent = ((totalPneumonia / populasiVal) * 1000).toFixed(2);
         } else {
             irCell.textContent = '-';
         }
 
-        // Cakupan Penemuan (%) = (Total Penemuan / Target Penemuan) * 100%
+        // Cakupan
         const cakupanCell = document.getElementById('cakupan-' + id);
-        if (targetVal > 0 && (lakiVal > 0 || perempuanVal > 0)) {
-            const cakupan = ((totalPenemuan / targetVal) * 100).toFixed(2);
-            cakupanCell.textContent = cakupan + '%';
+        if (targetVal > 0 && totalPneumonia > 0) {
+            cakupanCell.textContent = ((totalPneumonia / targetVal) * 100).toFixed(2) + '%';
         } else {
             cakupanCell.textContent = '-';
         }
