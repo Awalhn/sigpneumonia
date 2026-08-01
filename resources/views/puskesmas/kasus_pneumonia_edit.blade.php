@@ -39,8 +39,13 @@
             @method('PUT')
 
             <div class="form-group" style="margin-bottom: 1.75rem;">
-                <label for="target_penemuan" style="font-weight: 700; color: #1e293b; font-size: 1.05rem; display: block; margin-bottom: 0.6rem;">Target Penemuan Kasus</label>
-                <input type="number" min="0" name="target_penemuan" id="target_penemuan" class="form-control" value="{{ $record ? $record->target_penemuan : '' }}" placeholder="" style="background-color: #f8fafc; height: 46px; border-radius: 6px; font-size: 1rem; border: 1px solid #e2e8f0; width: 100%;">
+                <label for="populasi_balita" style="font-weight: 700; color: #1e293b; font-size: 1.05rem; display: block; margin-bottom: 0.6rem;">Populasi Balita</label>
+                <input type="number" min="0" name="populasi_balita" id="populasi_balita" class="form-control" value="{{ $record ? $record->populasi_balita : '' }}" placeholder="" style="background-color: #f8fafc; height: 46px; border-radius: 6px; font-size: 1rem; border: 1px solid #e2e8f0; width: 100%;">
+            </div>
+
+            <div class="form-group" style="margin-bottom: 1.75rem;">
+                <label for="target_penemuan_kasus_pneumonia" style="font-weight: 700; color: #1e293b; font-size: 1.05rem; display: block; margin-bottom: 0.6rem;">Target Penemuan Kasus Pneumonia</label>
+                <input type="number" min="0" name="target_penemuan_kasus_pneumonia" id="target_penemuan_kasus_pneumonia" class="form-control" value="{{ $record ? $record->target_penemuan_kasus_pneumonia : '' }}" placeholder="" style="background-color: #f8fafc; height: 46px; border-radius: 6px; font-size: 1rem; border: 1px solid #e2e8f0; width: 100%;">
             </div>
 
             <div class="form-group" style="margin-bottom: 1.75rem;">
@@ -55,11 +60,6 @@
                         <input type="number" min="0" name="penemuan_perempuan" id="penemuan_perempuan" class="form-control" value="{{ $record ? $record->penemuan_perempuan : '' }}" placeholder="Jumlah Perempuan" style="background-color: #f8fafc; height: 46px; border-radius: 6px; font-size: 1rem; border: 1px solid #e2e8f0; width: 100%;">
                     </div>
                 </div>
-            </div>
-
-            <div class="form-group" style="margin-bottom: 1.75rem;">
-                <label for="populasi_balita" style="font-weight: 700; color: #1e293b; font-size: 1.05rem; display: block; margin-bottom: 0.6rem;">Populasi Balita</label>
-                <input type="number" min="0" name="populasi_balita" id="populasi_balita" class="form-control" value="{{ $record ? $record->populasi_balita : '' }}" placeholder="" style="background-color: #f8fafc; height: 46px; border-radius: 6px; font-size: 1rem; border: 1px solid #e2e8f0; width: 100%;">
             </div>
 
             <div class="form-group" style="margin-bottom: 2.25rem;">

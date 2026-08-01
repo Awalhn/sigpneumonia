@@ -379,7 +379,7 @@ class DinkesController extends Controller
                         ->where(function($q) {
                             $q->whereNotNull('penemuan_laki')
                               ->orWhereNotNull('penemuan_perempuan')
-                              ->orWhereNotNull('target_penemuan');
+                              ->orWhereNotNull('target_penemuan_kasus_pneumonia');
                         })
                         ->count();
 
@@ -439,7 +439,7 @@ class DinkesController extends Controller
                 ->where(function($q) {
                     $q->whereNotNull('penemuan_laki')
                       ->orWhereNotNull('penemuan_perempuan')
-                      ->orWhereNotNull('target_penemuan');
+                      ->orWhereNotNull('target_penemuan_kasus_pneumonia');
                 })
                 ->count();
 
@@ -477,7 +477,7 @@ class DinkesController extends Controller
     {
         $puskesmasList = Puskesmas::all();
 
-        $targetPenemuan = $request->input('target_penemuan', []);
+        $targetPenemuan = $request->input('target_penemuan_kasus_pneumonia', []);
         $penemuanLaki = $request->input('penemuan_laki', []);
         $penemuanPerempuan = $request->input('penemuan_perempuan', []);
         $populasiBalita = $request->input('populasi_balita', []);
@@ -498,7 +498,7 @@ class DinkesController extends Controller
                     'puskesmas_id' => $id,
                 ],
                 [
-                    'target_penemuan' => $t,
+                    'target_penemuan_kasus_pneumonia' => $t,
                     'penemuan_laki' => $l,
                     'penemuan_perempuan' => $p,
                     'populasi_balita' => $pop,

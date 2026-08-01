@@ -15,7 +15,7 @@ class KasusPneumonia extends Model
         'tahun',
         'bulan',
         'puskesmas_id',
-        'target_penemuan',
+        'target_penemuan_kasus_pneumonia',
         'penemuan_laki',
         'penemuan_perempuan',
         'populasi_balita',

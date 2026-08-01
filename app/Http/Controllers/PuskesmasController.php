@@ -76,7 +76,7 @@ class PuskesmasController extends Controller
                         ->where(function($q) {
                             $q->whereNotNull('penemuan_laki')
                               ->orWhereNotNull('penemuan_perempuan')
-                              ->orWhereNotNull('target_penemuan');
+                              ->orWhereNotNull('target_penemuan_kasus_pneumonia');
                         })
                         ->exists();
 
@@ -141,7 +141,7 @@ class PuskesmasController extends Controller
                     ->where(function($q) {
                         $q->whereNotNull('penemuan_laki')
                           ->orWhereNotNull('penemuan_perempuan')
-                          ->orWhereNotNull('target_penemuan');
+                          ->orWhereNotNull('target_penemuan_kasus_pneumonia');
                     })
                     ->exists();
             }
@@ -187,7 +187,7 @@ class PuskesmasController extends Controller
         }
 
         $request->validate([
-            'target_penemuan' => 'nullable|integer|min:0',
+            'target_penemuan_kasus_pneumonia' => 'nullable|integer|min:0',
             'penemuan_laki' => 'nullable|integer|min:0',
             'penemuan_perempuan' => 'nullable|integer|min:0',
             'populasi_balita' => 'nullable|integer|min:0',
@@ -201,7 +201,7 @@ class PuskesmasController extends Controller
                 'puskesmas_id' => $puskesmas->id,
             ],
             [
-                'target_penemuan' => $request->filled('target_penemuan') ? $request->target_penemuan : null,
+                'target_penemuan_kasus_pneumonia' => $request->filled('target_penemuan_kasus_pneumonia') ? $request->target_penemuan_kasus_pneumonia : null,
                 'penemuan_laki' => $request->filled('penemuan_laki') ? $request->penemuan_laki : null,
                 'penemuan_perempuan' => $request->filled('penemuan_perempuan') ? $request->penemuan_perempuan : null,
                 'populasi_balita' => $request->filled('populasi_balita') ? $request->populasi_balita : null,

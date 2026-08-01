@@ -49,9 +49,9 @@
                     <tr>
                         <th rowspan="2" width="4%" style="vertical-align: middle; text-align: center;">No</th>
                         <th rowspan="2" width="16%" style="vertical-align: middle;">Puskesmas</th>
-                        <th rowspan="2" width="12%" style="vertical-align: middle; text-align: center;">Target Penemuan</th>
-                        <th colspan="2" width="22%" style="text-align: center;">Total Penemuan</th>
                         <th rowspan="2" width="12%" style="vertical-align: middle; text-align: center;">Populasi Balita</th>
+                        <th rowspan="2" width="12%" style="vertical-align: middle; text-align: center;">Target Penemuan Kasus Pneumonia</th>
+                        <th colspan="2" width="22%" style="text-align: center;">Total Penemuan</th>
                         <th rowspan="2" width="10%" style="vertical-align: middle; text-align: center;">Jumlah Kematian</th>
                         <th rowspan="2" width="12%" style="vertical-align: middle; text-align: center;">Incidence Rate</th>
                         <th rowspan="2" width="12%" style="vertical-align: middle; text-align: center;">Cakupan Penemuan</th>
@@ -65,7 +65,7 @@
                     @forelse($puskesmasList as $index => $pkm)
                     @php
                         $rec = $existingRecords[$pkm->id] ?? null;
-                        $target = $rec ? $rec->target_penemuan : '';
+                        $target = $rec ? $rec->target_penemuan_kasus_pneumonia : '';
                         $laki = $rec ? $rec->penemuan_laki : '';
                         $perempuan = $rec ? $rec->penemuan_perempuan : '';
                         $populasi = $rec ? $rec->populasi_balita : '';
@@ -75,16 +75,16 @@
                         <td style="text-align: center;">{{ $index + 1 }}</td>
                         <td style="font-weight: 600; color: #0f172a;">{{ $pkm->nama_puskesmas }}</td>
                         <td>
-                            <input type="number" min="0" name="target_penemuan[{{ $pkm->id }}]" value="{{ $target }}" class="form-control input-calc target-input" data-id="{{ $pkm->id }}" placeholder="" oninput="calculateRow({{ $pkm->id }})">
+                            <input type="number" min="0" name="populasi_balita[{{ $pkm->id }}]" value="{{ $populasi }}" class="form-control input-calc populasi-input" data-id="{{ $pkm->id }}" placeholder="" oninput="calculateRow({{ $pkm->id }})">
+                        </td>
+                        <td>
+                            <input type="number" min="0" name="target_penemuan_kasus_pneumonia[{{ $pkm->id }}]" value="{{ $target }}" class="form-control input-calc target-input" data-id="{{ $pkm->id }}" placeholder="" oninput="calculateRow({{ $pkm->id }})">
                         </td>
                         <td>
                             <input type="number" min="0" name="penemuan_laki[{{ $pkm->id }}]" value="{{ $laki }}" class="form-control input-calc laki-input" data-id="{{ $pkm->id }}" placeholder="" oninput="calculateRow({{ $pkm->id }})">
                         </td>
                         <td>
                             <input type="number" min="0" name="penemuan_perempuan[{{ $pkm->id }}]" value="{{ $perempuan }}" class="form-control input-calc perempuan-input" data-id="{{ $pkm->id }}" placeholder="" oninput="calculateRow({{ $pkm->id }})">
-                        </td>
-                        <td>
-                            <input type="number" min="0" name="populasi_balita[{{ $pkm->id }}]" value="{{ $populasi }}" class="form-control input-calc populasi-input" data-id="{{ $pkm->id }}" placeholder="" oninput="calculateRow({{ $pkm->id }})">
                         </td>
                         <td>
                             <input type="number" min="0" name="jumlah_kematian[{{ $pkm->id }}]" value="{{ $kematian }}" class="form-control kematian-input" placeholder="">
