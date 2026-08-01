@@ -44,13 +44,13 @@
         </div>
 
         <div style="overflow-x: auto;">
-            <table class="admin-table" id="kasusTable" style="min-width: 1700px;">
+            <table class="admin-table" id="kasusTable" style="min-width: 1950px;">
                 <thead>
                     <tr>
                         <th rowspan="4" style="vertical-align: middle; text-align: center; width: 40px;">No</th>
                         <th rowspan="4" style="vertical-align: middle; text-align: center; min-width: 150px;">Puskesmas</th>
                         <th rowspan="4" style="vertical-align: middle; text-align: center; width: 110px;">Populasi Balita</th>
-                        <th rowspan="4" style="vertical-align: middle; text-align: center; width: 120px;">Target Penemuan Kasus Pneumonia</th>
+                        <th rowspan="4" style="vertical-align: middle; text-align: center; width: 130px;">Target Penemuan Kasus Pneumonia</th>
                         <th colspan="15" style="text-align: center; background-color: #0284c7; color: white;">Total Penemuan (0-59 bln)</th>
                         <th rowspan="4" style="vertical-align: middle; text-align: center; width: 90px;">Jumlah Kematian</th>
                         <th rowspan="4" style="vertical-align: middle; text-align: center; width: 100px;">Incidence Rate</th>
@@ -60,7 +60,7 @@
                         <th colspan="4" style="text-align: center; background-color: #0284c7; color: white;">Pneumonia</th>
                         <th colspan="4" style="text-align: center; background-color: #0284c7; color: white;">Pneumonia Berat</th>
                         <th colspan="6" style="text-align: center; background-color: #0284c7; color: white;">Jumlah</th>
-                        <th rowspan="3" style="vertical-align: middle; text-align: center; background-color: #0284c7; color: white; width: 90px;">Total Pneumonia</th>
+                        <th rowspan="3" style="vertical-align: middle; text-align: center; background-color: #0284c7; color: white; width: 95px;">Total Pneumonia</th>
                     </tr>
                     <tr>
                         <th colspan="2" style="text-align: center; background-color: #0284c7; color: white;">&lt; 1 th</th>
@@ -72,22 +72,22 @@
                         <th colspan="2" style="text-align: center; background-color: #0284c7; color: white;">Sub Total</th>
                     </tr>
                     <tr>
-                        <th style="text-align: center; background-color: #0369a1; color: white; width: 55px;">L</th>
-                        <th style="text-align: center; background-color: #0369a1; color: white; width: 55px;">P</th>
-                        <th style="text-align: center; background-color: #0369a1; color: white; width: 55px;">L</th>
-                        <th style="text-align: center; background-color: #0369a1; color: white; width: 55px;">P</th>
+                        <th style="text-align: center; background-color: #0369a1; color: white; min-width: 68px; width: 68px;">L</th>
+                        <th style="text-align: center; background-color: #0369a1; color: white; min-width: 68px; width: 68px;">P</th>
+                        <th style="text-align: center; background-color: #0369a1; color: white; min-width: 68px; width: 68px;">L</th>
+                        <th style="text-align: center; background-color: #0369a1; color: white; min-width: 68px; width: 68px;">P</th>
                         
-                        <th style="text-align: center; background-color: #0369a1; color: white; width: 55px;">L</th>
-                        <th style="text-align: center; background-color: #0369a1; color: white; width: 55px;">P</th>
-                        <th style="text-align: center; background-color: #0369a1; color: white; width: 55px;">L</th>
-                        <th style="text-align: center; background-color: #0369a1; color: white; width: 55px;">P</th>
+                        <th style="text-align: center; background-color: #0369a1; color: white; min-width: 68px; width: 68px;">L</th>
+                        <th style="text-align: center; background-color: #0369a1; color: white; min-width: 68px; width: 68px;">P</th>
+                        <th style="text-align: center; background-color: #0369a1; color: white; min-width: 68px; width: 68px;">L</th>
+                        <th style="text-align: center; background-color: #0369a1; color: white; min-width: 68px; width: 68px;">P</th>
                         
-                        <th style="text-align: center; background-color: #0284c7; color: white; width: 55px;">L</th>
-                        <th style="text-align: center; background-color: #0284c7; color: white; width: 55px;">P</th>
-                        <th style="text-align: center; background-color: #0284c7; color: white; width: 55px;">L</th>
-                        <th style="text-align: center; background-color: #0284c7; color: white; width: 55px;">P</th>
-                        <th style="text-align: center; background-color: #0284c7; color: white; width: 55px;">L</th>
-                        <th style="text-align: center; background-color: #0284c7; color: white; width: 55px;">P</th>
+                        <th style="text-align: center; background-color: #0284c7; color: white; min-width: 68px; width: 68px;">L</th>
+                        <th style="text-align: center; background-color: #0284c7; color: white; min-width: 68px; width: 68px;">P</th>
+                        <th style="text-align: center; background-color: #0284c7; color: white; min-width: 68px; width: 68px;">L</th>
+                        <th style="text-align: center; background-color: #0284c7; color: white; min-width: 68px; width: 68px;">P</th>
+                        <th style="text-align: center; background-color: #0284c7; color: white; min-width: 68px; width: 68px;">L</th>
+                        <th style="text-align: center; background-color: #0284c7; color: white; min-width: 68px; width: 68px;">P</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -276,12 +276,24 @@
     border-radius: 0 !important;
     box-shadow: none !important;
 }
-.form-control {
+/* Sembunyikan panah spinner pada input number di tabel */
+.admin-table input[type=number]::-webkit-outer-spin-button,
+.admin-table input[type=number]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+.admin-table input[type=number] {
+    -moz-appearance: textfield;
+}
+
+.admin-table .form-control {
     width: 100%;
-    padding: 0.4rem 0.6rem;
+    padding: 0.35rem 0.25rem !important;
     border: 1px solid #d1d5db;
     border-radius: 6px;
     font-size: 0.95rem;
+    font-weight: 600;
+    text-align: center !important;
     box-sizing: border-box;
     height: 38px;
     transition: all 0.2s;
