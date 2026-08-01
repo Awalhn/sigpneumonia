@@ -46,75 +46,78 @@
             <input type="number" min="0" name="target_penemuan_kasus_pneumonia" id="target_penemuan_kasus_pneumonia" class="form-control" value="{{ $record && $record->target_penemuan_kasus_pneumonia ? $record->target_penemuan_kasus_pneumonia : '' }}" placeholder="" style="background-color: #f8fafc; height: 46px; border-radius: 6px; font-size: 1rem; border: 1px solid #e2e8f0; width: 100%;">
         </div>
 
-        {{-- Section Pneumonia --}}
-        <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1.25rem; margin-bottom: 1.5rem;">
-            <h3 style="font-size: 1rem; font-weight: 700; color: #0284c7; margin-bottom: 1rem; display: flex; align-items: center; gap: 6px;">
-                <i class="fas fa-stethoscope"></i> Pneumonia
-            </h3>
-            
-            {{-- < 1 tahun --}}
-            <div style="margin-bottom: 1rem;">
-                <label style="font-weight: 600; color: #334155; font-size: 0.9rem; display: block; margin-bottom: 0.4rem;">Pneumonia (&lt; 1 Tahun)</label>
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
-                    <div>
-                        <label for="pneumonia_kurang_1_l" style="font-size: 0.825rem; color: #64748b; display: block; margin-bottom: 0.25rem;">Laki-laki</label>
-                        <input type="number" min="0" name="pneumonia_kurang_1_l" id="pneumonia_kurang_1_l" class="form-control calc-input" value="{{ $record && $record->pneumonia_kurang_1_l ? $record->pneumonia_kurang_1_l : '' }}" placeholder="" style="background-color: #ffffff; height: 42px; border-radius: 6px;">
+        {{-- Section Pneumonia & Pneumonia Berat (Side-by-Side Containers) --}}
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem; margin-bottom: 1.5rem;">
+            {{-- Section Pneumonia --}}
+            <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1.25rem;">
+                <h3 style="font-size: 1.05rem; font-weight: 700; color: #0284c7; margin-top: 0; margin-bottom: 1.25rem; display: flex; align-items: center; gap: 6px; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.6rem;">
+                    <i class="fas fa-stethoscope"></i> Pneumonia
+                </h3>
+                
+                {{-- < 1 tahun --}}
+                <div style="margin-bottom: 1rem;">
+                    <label style="font-weight: 600; color: #334155; font-size: 0.9rem; display: block; margin-bottom: 0.4rem;">Pneumonia (&lt; 1 Tahun)</label>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div>
+                            <label for="pneumonia_kurang_1_l" style="font-size: 0.825rem; color: #64748b; display: block; margin-bottom: 0.25rem;">Laki-laki</label>
+                            <input type="number" min="0" name="pneumonia_kurang_1_l" id="pneumonia_kurang_1_l" class="form-control calc-input" value="{{ $record && $record->pneumonia_kurang_1_l ? $record->pneumonia_kurang_1_l : '' }}" placeholder="" style="background-color: #ffffff; height: 42px; border-radius: 6px;">
+                        </div>
+                        <div>
+                            <label for="pneumonia_kurang_1_p" style="font-size: 0.825rem; color: #64748b; display: block; margin-bottom: 0.25rem;">Perempuan</label>
+                            <input type="number" min="0" name="pneumonia_kurang_1_p" id="pneumonia_kurang_1_p" class="form-control calc-input" value="{{ $record && $record->pneumonia_kurang_1_p ? $record->pneumonia_kurang_1_p : '' }}" placeholder="" style="background-color: #ffffff; height: 42px; border-radius: 6px;">
+                        </div>
                     </div>
-                    <div>
-                        <label for="pneumonia_kurang_1_p" style="font-size: 0.825rem; color: #64748b; display: block; margin-bottom: 0.25rem;">Perempuan</label>
-                        <input type="number" min="0" name="pneumonia_kurang_1_p" id="pneumonia_kurang_1_p" class="form-control calc-input" value="{{ $record && $record->pneumonia_kurang_1_p ? $record->pneumonia_kurang_1_p : '' }}" placeholder="" style="background-color: #ffffff; height: 42px; border-radius: 6px;">
+                </div>
+
+                {{-- 1 - < 5 tahun --}}
+                <div>
+                    <label style="font-weight: 600; color: #334155; font-size: 0.9rem; display: block; margin-bottom: 0.4rem;">Pneumonia (1-&lt;5 Tahun)</label>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div>
+                            <label for="pneumonia_1_5_l" style="font-size: 0.825rem; color: #64748b; display: block; margin-bottom: 0.25rem;">Laki-laki</label>
+                            <input type="number" min="0" name="pneumonia_1_5_l" id="pneumonia_1_5_l" class="form-control calc-input" value="{{ $record && $record->pneumonia_1_5_l ? $record->pneumonia_1_5_l : '' }}" placeholder="" style="background-color: #ffffff; height: 42px; border-radius: 6px;">
+                        </div>
+                        <div>
+                            <label for="pneumonia_1_5_p" style="font-size: 0.825rem; color: #64748b; display: block; margin-bottom: 0.25rem;">Perempuan</label>
+                            <input type="number" min="0" name="pneumonia_1_5_p" id="pneumonia_1_5_p" class="form-control calc-input" value="{{ $record && $record->pneumonia_1_5_p ? $record->pneumonia_1_5_p : '' }}" placeholder="" style="background-color: #ffffff; height: 42px; border-radius: 6px;">
+                        </div>
                     </div>
                 </div>
             </div>
 
-            {{-- 1 - < 5 tahun --}}
-            <div>
-                <label style="font-weight: 600; color: #334155; font-size: 0.9rem; display: block; margin-bottom: 0.4rem;">Pneumonia (1-&lt;5 Tahun)</label>
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
-                    <div>
-                        <label for="pneumonia_1_5_l" style="font-size: 0.825rem; color: #64748b; display: block; margin-bottom: 0.25rem;">Laki-laki</label>
-                        <input type="number" min="0" name="pneumonia_1_5_l" id="pneumonia_1_5_l" class="form-control calc-input" value="{{ $record && $record->pneumonia_1_5_l ? $record->pneumonia_1_5_l : '' }}" placeholder="" style="background-color: #ffffff; height: 42px; border-radius: 6px;">
-                    </div>
-                    <div>
-                        <label for="pneumonia_1_5_p" style="font-size: 0.825rem; color: #64748b; display: block; margin-bottom: 0.25rem;">Perempuan</label>
-                        <input type="number" min="0" name="pneumonia_1_5_p" id="pneumonia_1_5_p" class="form-control calc-input" value="{{ $record && $record->pneumonia_1_5_p ? $record->pneumonia_1_5_p : '' }}" placeholder="" style="background-color: #ffffff; height: 42px; border-radius: 6px;">
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        {{-- Section Pneumonia Berat --}}
-        <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1.25rem; margin-bottom: 1.5rem;">
-            <h3 style="font-size: 1rem; font-weight: 700; color: #dc2626; margin-bottom: 1rem; display: flex; align-items: center; gap: 6px;">
-                <i class="fas fa-notes-medical"></i> Pneumonia Berat
-            </h3>
-            
-            {{-- < 1 tahun --}}
-            <div style="margin-bottom: 1rem;">
-                <label style="font-weight: 600; color: #334155; font-size: 0.9rem; display: block; margin-bottom: 0.4rem;">Pneumonia Berat (&lt; 1 Tahun)</label>
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
-                    <div>
-                        <label for="pneumonia_berat_kurang_1_l" style="font-size: 0.825rem; color: #64748b; display: block; margin-bottom: 0.25rem;">Laki-laki</label>
-                        <input type="number" min="0" name="pneumonia_berat_kurang_1_l" id="pneumonia_berat_kurang_1_l" class="form-control calc-input" value="{{ $record && $record->pneumonia_berat_kurang_1_l ? $record->pneumonia_berat_kurang_1_l : '' }}" placeholder="" style="background-color: #ffffff; height: 42px; border-radius: 6px;">
-                    </div>
-                    <div>
-                        <label for="pneumonia_berat_kurang_1_p" style="font-size: 0.825rem; color: #64748b; display: block; margin-bottom: 0.25rem;">Perempuan</label>
-                        <input type="number" min="0" name="pneumonia_berat_kurang_1_p" id="pneumonia_berat_kurang_1_p" class="form-control calc-input" value="{{ $record && $record->pneumonia_berat_kurang_1_p ? $record->pneumonia_berat_kurang_1_p : '' }}" placeholder="" style="background-color: #ffffff; height: 42px; border-radius: 6px;">
+            {{-- Section Pneumonia Berat --}}
+            <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1.25rem;">
+                <h3 style="font-size: 1.05rem; font-weight: 700; color: #dc2626; margin-top: 0; margin-bottom: 1.25rem; display: flex; align-items: center; gap: 6px; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.6rem;">
+                    <i class="fas fa-notes-medical"></i> Pneumonia Berat
+                </h3>
+                
+                {{-- < 1 tahun --}}
+                <div style="margin-bottom: 1rem;">
+                    <label style="font-weight: 600; color: #334155; font-size: 0.9rem; display: block; margin-bottom: 0.4rem;">Pneumonia Berat (&lt; 1 Tahun)</label>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div>
+                            <label for="pneumonia_berat_kurang_1_l" style="font-size: 0.825rem; color: #64748b; display: block; margin-bottom: 0.25rem;">Laki-laki</label>
+                            <input type="number" min="0" name="pneumonia_berat_kurang_1_l" id="pneumonia_berat_kurang_1_l" class="form-control calc-input" value="{{ $record && $record->pneumonia_berat_kurang_1_l ? $record->pneumonia_berat_kurang_1_l : '' }}" placeholder="" style="background-color: #ffffff; height: 42px; border-radius: 6px;">
+                        </div>
+                        <div>
+                            <label for="pneumonia_berat_kurang_1_p" style="font-size: 0.825rem; color: #64748b; display: block; margin-bottom: 0.25rem;">Perempuan</label>
+                            <input type="number" min="0" name="pneumonia_berat_kurang_1_p" id="pneumonia_berat_kurang_1_p" class="form-control calc-input" value="{{ $record && $record->pneumonia_berat_kurang_1_p ? $record->pneumonia_berat_kurang_1_p : '' }}" placeholder="" style="background-color: #ffffff; height: 42px; border-radius: 6px;">
+                        </div>
                     </div>
                 </div>
-            </div>
 
-            {{-- 1 - < 5 tahun --}}
-            <div>
-                <label style="font-weight: 600; color: #334155; font-size: 0.9rem; display: block; margin-bottom: 0.4rem;">Pneumonia Berat (1-&lt;5 Tahun)</label>
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
-                    <div>
-                        <label for="pneumonia_berat_1_5_l" style="font-size: 0.825rem; color: #64748b; display: block; margin-bottom: 0.25rem;">Laki-laki</label>
-                        <input type="number" min="0" name="pneumonia_berat_1_5_l" id="pneumonia_berat_1_5_l" class="form-control calc-input" value="{{ $record && $record->pneumonia_berat_1_5_l ? $record->pneumonia_berat_1_5_l : '' }}" placeholder="" style="background-color: #ffffff; height: 42px; border-radius: 6px;">
-                    </div>
-                    <div>
-                        <label for="pneumonia_berat_1_5_p" style="font-size: 0.825rem; color: #64748b; display: block; margin-bottom: 0.25rem;">Perempuan</label>
-                        <input type="number" min="0" name="pneumonia_berat_1_5_p" id="pneumonia_berat_1_5_p" class="form-control calc-input" value="{{ $record && $record->pneumonia_berat_1_5_p ? $record->pneumonia_berat_1_5_p : '' }}" placeholder="" style="background-color: #ffffff; height: 42px; border-radius: 6px;">
+                {{-- 1 - < 5 tahun --}}
+                <div>
+                    <label style="font-weight: 600; color: #334155; font-size: 0.9rem; display: block; margin-bottom: 0.4rem;">Pneumonia Berat (1-&lt;5 Tahun)</label>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div>
+                            <label for="pneumonia_berat_1_5_l" style="font-size: 0.825rem; color: #64748b; display: block; margin-bottom: 0.25rem;">Laki-laki</label>
+                            <input type="number" min="0" name="pneumonia_berat_1_5_l" id="pneumonia_berat_1_5_l" class="form-control calc-input" value="{{ $record && $record->pneumonia_berat_1_5_l ? $record->pneumonia_berat_1_5_l : '' }}" placeholder="" style="background-color: #ffffff; height: 42px; border-radius: 6px;">
+                        </div>
+                        <div>
+                            <label for="pneumonia_berat_1_5_p" style="font-size: 0.825rem; color: #64748b; display: block; margin-bottom: 0.25rem;">Perempuan</label>
+                            <input type="number" min="0" name="pneumonia_berat_1_5_p" id="pneumonia_berat_1_5_p" class="form-control calc-input" value="{{ $record && $record->pneumonia_berat_1_5_p ? $record->pneumonia_berat_1_5_p : '' }}" placeholder="" style="background-color: #ffffff; height: 42px; border-radius: 6px;">
+                        </div>
                     </div>
                 </div>
             </div>
