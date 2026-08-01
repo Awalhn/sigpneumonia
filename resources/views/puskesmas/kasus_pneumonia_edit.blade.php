@@ -40,12 +40,12 @@
 
             <div class="form-group" style="margin-bottom: 1.75rem;">
                 <label for="populasi_balita" style="font-weight: 700; color: #1e293b; font-size: 1.05rem; display: block; margin-bottom: 0.6rem;">Populasi Balita</label>
-                <input type="number" min="0" name="populasi_balita" id="populasi_balita" class="form-control" value="{{ $record ? $record->populasi_balita : '' }}" placeholder="" style="background-color: #f8fafc; height: 46px; border-radius: 6px; font-size: 1rem; border: 1px solid #e2e8f0; width: 100%;">
+                <input type="number" min="0" name="populasi_balita" id="populasi_balita" class="form-control" value="{{ $record && $record->populasi_balita ? $record->populasi_balita : '' }}" placeholder="" style="background-color: #f8fafc; height: 46px; border-radius: 6px; font-size: 1rem; border: 1px solid #e2e8f0; width: 100%;">
             </div>
 
             <div class="form-group" style="margin-bottom: 1.75rem;">
                 <label for="target_penemuan_kasus_pneumonia" style="font-weight: 700; color: #1e293b; font-size: 1.05rem; display: block; margin-bottom: 0.6rem;">Target Penemuan Kasus Pneumonia</label>
-                <input type="number" min="0" name="target_penemuan_kasus_pneumonia" id="target_penemuan_kasus_pneumonia" class="form-control" value="{{ $record ? $record->target_penemuan_kasus_pneumonia : '' }}" placeholder="" style="background-color: #f8fafc; height: 46px; border-radius: 6px; font-size: 1rem; border: 1px solid #e2e8f0; width: 100%;">
+                <input type="number" min="0" name="target_penemuan_kasus_pneumonia" id="target_penemuan_kasus_pneumonia" class="form-control" value="{{ $record && $record->target_penemuan_kasus_pneumonia ? $record->target_penemuan_kasus_pneumonia : '' }}" placeholder="" style="background-color: #f8fafc; height: 46px; border-radius: 6px; font-size: 1rem; border: 1px solid #e2e8f0; width: 100%;">
             </div>
 
             {{-- Section Pneumonia --}}
@@ -60,11 +60,11 @@
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
                         <div>
                             <label for="pneumonia_kurang_1_l" style="font-size: 0.825rem; color: #64748b; display: block; margin-bottom: 0.25rem;">Laki-laki (L)</label>
-                            <input type="number" min="0" name="pneumonia_kurang_1_l" id="pneumonia_kurang_1_l" class="form-control calc-input" value="{{ $record ? $record->pneumonia_kurang_1_l : '' }}" placeholder="0" style="background-color: #ffffff; height: 42px; border-radius: 6px;">
+                            <input type="number" min="0" name="pneumonia_kurang_1_l" id="pneumonia_kurang_1_l" class="form-control calc-input" value="{{ $record && $record->pneumonia_kurang_1_l ? $record->pneumonia_kurang_1_l : '' }}" placeholder="" style="background-color: #ffffff; height: 42px; border-radius: 6px;">
                         </div>
                         <div>
                             <label for="pneumonia_kurang_1_p" style="font-size: 0.825rem; color: #64748b; display: block; margin-bottom: 0.25rem;">Perempuan (P)</label>
-                            <input type="number" min="0" name="pneumonia_kurang_1_p" id="pneumonia_kurang_1_p" class="form-control calc-input" value="{{ $record ? $record->pneumonia_kurang_1_p : '' }}" placeholder="0" style="background-color: #ffffff; height: 42px; border-radius: 6px;">
+                            <input type="number" min="0" name="pneumonia_kurang_1_p" id="pneumonia_kurang_1_p" class="form-control calc-input" value="{{ $record && $record->pneumonia_kurang_1_p ? $record->pneumonia_kurang_1_p : '' }}" placeholder="" style="background-color: #ffffff; height: 42px; border-radius: 6px;">
                         </div>
                     </div>
                 </div>
@@ -75,11 +75,11 @@
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
                         <div>
                             <label for="pneumonia_1_5_l" style="font-size: 0.825rem; color: #64748b; display: block; margin-bottom: 0.25rem;">Laki-laki (L)</label>
-                            <input type="number" min="0" name="pneumonia_1_5_l" id="pneumonia_1_5_l" class="form-control calc-input" value="{{ $record ? $record->pneumonia_1_5_l : '' }}" placeholder="0" style="background-color: #ffffff; height: 42px; border-radius: 6px;">
+                            <input type="number" min="0" name="pneumonia_1_5_l" id="pneumonia_1_5_l" class="form-control calc-input" value="{{ $record && $record->pneumonia_1_5_l ? $record->pneumonia_1_5_l : '' }}" placeholder="" style="background-color: #ffffff; height: 42px; border-radius: 6px;">
                         </div>
                         <div>
                             <label for="pneumonia_1_5_p" style="font-size: 0.825rem; color: #64748b; display: block; margin-bottom: 0.25rem;">Perempuan (P)</label>
-                            <input type="number" min="0" name="pneumonia_1_5_p" id="pneumonia_1_5_p" class="form-control calc-input" value="{{ $record ? $record->pneumonia_1_5_p : '' }}" placeholder="0" style="background-color: #ffffff; height: 42px; border-radius: 6px;">
+                            <input type="number" min="0" name="pneumonia_1_5_p" id="pneumonia_1_5_p" class="form-control calc-input" value="{{ $record && $record->pneumonia_1_5_p ? $record->pneumonia_1_5_p : '' }}" placeholder="" style="background-color: #ffffff; height: 42px; border-radius: 6px;">
                         </div>
                     </div>
                 </div>
@@ -97,11 +97,11 @@
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
                         <div>
                             <label for="pneumonia_berat_kurang_1_l" style="font-size: 0.825rem; color: #64748b; display: block; margin-bottom: 0.25rem;">Laki-laki (L)</label>
-                            <input type="number" min="0" name="pneumonia_berat_kurang_1_l" id="pneumonia_berat_kurang_1_l" class="form-control calc-input" value="{{ $record ? $record->pneumonia_berat_kurang_1_l : '' }}" placeholder="0" style="background-color: #ffffff; height: 42px; border-radius: 6px;">
+                            <input type="number" min="0" name="pneumonia_berat_kurang_1_l" id="pneumonia_berat_kurang_1_l" class="form-control calc-input" value="{{ $record && $record->pneumonia_berat_kurang_1_l ? $record->pneumonia_berat_kurang_1_l : '' }}" placeholder="" style="background-color: #ffffff; height: 42px; border-radius: 6px;">
                         </div>
                         <div>
                             <label for="pneumonia_berat_kurang_1_p" style="font-size: 0.825rem; color: #64748b; display: block; margin-bottom: 0.25rem;">Perempuan (P)</label>
-                            <input type="number" min="0" name="pneumonia_berat_kurang_1_p" id="pneumonia_berat_kurang_1_p" class="form-control calc-input" value="{{ $record ? $record->pneumonia_berat_kurang_1_p : '' }}" placeholder="0" style="background-color: #ffffff; height: 42px; border-radius: 6px;">
+                            <input type="number" min="0" name="pneumonia_berat_kurang_1_p" id="pneumonia_berat_kurang_1_p" class="form-control calc-input" value="{{ $record && $record->pneumonia_berat_kurang_1_p ? $record->pneumonia_berat_kurang_1_p : '' }}" placeholder="" style="background-color: #ffffff; height: 42px; border-radius: 6px;">
                         </div>
                     </div>
                 </div>
@@ -112,11 +112,11 @@
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
                         <div>
                             <label for="pneumonia_berat_1_5_l" style="font-size: 0.825rem; color: #64748b; display: block; margin-bottom: 0.25rem;">Laki-laki (L)</label>
-                            <input type="number" min="0" name="pneumonia_berat_1_5_l" id="pneumonia_berat_1_5_l" class="form-control calc-input" value="{{ $record ? $record->pneumonia_berat_1_5_l : '' }}" placeholder="0" style="background-color: #ffffff; height: 42px; border-radius: 6px;">
+                            <input type="number" min="0" name="pneumonia_berat_1_5_l" id="pneumonia_berat_1_5_l" class="form-control calc-input" value="{{ $record && $record->pneumonia_berat_1_5_l ? $record->pneumonia_berat_1_5_l : '' }}" placeholder="" style="background-color: #ffffff; height: 42px; border-radius: 6px;">
                         </div>
                         <div>
                             <label for="pneumonia_berat_1_5_p" style="font-size: 0.825rem; color: #64748b; display: block; margin-bottom: 0.25rem;">Perempuan (P)</label>
-                            <input type="number" min="0" name="pneumonia_berat_1_5_p" id="pneumonia_berat_1_5_p" class="form-control calc-input" value="{{ $record ? $record->pneumonia_berat_1_5_p : '' }}" placeholder="0" style="background-color: #ffffff; height: 42px; border-radius: 6px;">
+                            <input type="number" min="0" name="pneumonia_berat_1_5_p" id="pneumonia_berat_1_5_p" class="form-control calc-input" value="{{ $record && $record->pneumonia_berat_1_5_p ? $record->pneumonia_berat_1_5_p : '' }}" placeholder="" style="background-color: #ffffff; height: 42px; border-radius: 6px;">
                         </div>
                     </div>
                 </div>
@@ -130,7 +130,7 @@
 
             <div class="form-group" style="margin-bottom: 2.25rem;">
                 <label for="jumlah_kematian" style="font-weight: 700; color: #1e293b; font-size: 1.05rem; display: block; margin-bottom: 0.6rem;">Jumlah Kematian</label>
-                <input type="number" min="0" name="jumlah_kematian" id="jumlah_kematian" class="form-control" value="{{ $record ? $record->jumlah_kematian : '' }}" placeholder="" style="background-color: #f8fafc; height: 46px; border-radius: 6px; font-size: 1rem; border: 1px solid #e2e8f0; width: 100%;">
+                <input type="number" min="0" name="jumlah_kematian" id="jumlah_kematian" class="form-control" value="{{ $record && $record->jumlah_kematian ? $record->jumlah_kematian : '' }}" placeholder="" style="background-color: #f8fafc; height: 46px; border-radius: 6px; font-size: 1rem; border: 1px solid #e2e8f0; width: 100%;">
             </div>
 
             {{-- Centered Action Buttons --}}

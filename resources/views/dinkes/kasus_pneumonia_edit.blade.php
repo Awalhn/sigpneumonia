@@ -43,7 +43,7 @@
             </div>
         </div>
 
-        <div style="overflow-x: auto;">
+        <div class="table-scroll-container">
             <table class="admin-table" id="kasusTable" style="min-width: 1950px;">
                 <thead>
                     <tr>
@@ -99,38 +99,38 @@
                         <td style="text-align: center;">{{ $index + 1 }}</td>
                         <td style="font-weight: 600; color: #0f172a;">{{ $pkm->nama_puskesmas }}</td>
                         <td>
-                            <input type="number" min="0" name="populasi_balita[{{ $pkm->id }}]" value="{{ $rec ? $rec->populasi_balita : '' }}" class="form-control input-calc populasi-input" data-id="{{ $pkm->id }}" oninput="calculateRow({{ $pkm->id }})">
+                            <input type="number" min="0" name="populasi_balita[{{ $pkm->id }}]" value="{{ ($rec && $rec->populasi_balita) ? $rec->populasi_balita : '' }}" class="form-control input-calc populasi-input" data-id="{{ $pkm->id }}" oninput="calculateRow({{ $pkm->id }})">
                         </td>
                         <td>
-                            <input type="number" min="0" name="target_penemuan_kasus_pneumonia[{{ $pkm->id }}]" value="{{ $rec ? $rec->target_penemuan_kasus_pneumonia : '' }}" class="form-control input-calc target-input" data-id="{{ $pkm->id }}" oninput="calculateRow({{ $pkm->id }})">
+                            <input type="number" min="0" name="target_penemuan_kasus_pneumonia[{{ $pkm->id }}]" value="{{ ($rec && $rec->target_penemuan_kasus_pneumonia) ? $rec->target_penemuan_kasus_pneumonia : '' }}" class="form-control input-calc target-input" data-id="{{ $pkm->id }}" oninput="calculateRow({{ $pkm->id }})">
                         </td>
                         
                         <!-- Pneumonia -->
                         <td>
-                            <input type="number" min="0" name="pneumonia_kurang_1_l[{{ $pkm->id }}]" value="{{ $rec ? $rec->pneumonia_kurang_1_l : '' }}" class="form-control input-calc p-k1-l" data-id="{{ $pkm->id }}" oninput="calculateRow({{ $pkm->id }})">
+                            <input type="number" min="0" name="pneumonia_kurang_1_l[{{ $pkm->id }}]" value="{{ ($rec && $rec->pneumonia_kurang_1_l) ? $rec->pneumonia_kurang_1_l : '' }}" class="form-control input-calc p-k1-l" data-id="{{ $pkm->id }}" oninput="calculateRow({{ $pkm->id }})">
                         </td>
                         <td>
-                            <input type="number" min="0" name="pneumonia_kurang_1_p[{{ $pkm->id }}]" value="{{ $rec ? $rec->pneumonia_kurang_1_p : '' }}" class="form-control input-calc p-k1-p" data-id="{{ $pkm->id }}" oninput="calculateRow({{ $pkm->id }})">
+                            <input type="number" min="0" name="pneumonia_kurang_1_p[{{ $pkm->id }}]" value="{{ ($rec && $rec->pneumonia_kurang_1_p) ? $rec->pneumonia_kurang_1_p : '' }}" class="form-control input-calc p-k1-p" data-id="{{ $pkm->id }}" oninput="calculateRow({{ $pkm->id }})">
                         </td>
                         <td>
-                            <input type="number" min="0" name="pneumonia_1_5_l[{{ $pkm->id }}]" value="{{ $rec ? $rec->pneumonia_1_5_l : '' }}" class="form-control input-calc p-15-l" data-id="{{ $pkm->id }}" oninput="calculateRow({{ $pkm->id }})">
+                            <input type="number" min="0" name="pneumonia_1_5_l[{{ $pkm->id }}]" value="{{ ($rec && $rec->pneumonia_1_5_l) ? $rec->pneumonia_1_5_l : '' }}" class="form-control input-calc p-15-l" data-id="{{ $pkm->id }}" oninput="calculateRow({{ $pkm->id }})">
                         </td>
                         <td>
-                            <input type="number" min="0" name="pneumonia_1_5_p[{{ $pkm->id }}]" value="{{ $rec ? $rec->pneumonia_1_5_p : '' }}" class="form-control input-calc p-15-p" data-id="{{ $pkm->id }}" oninput="calculateRow({{ $pkm->id }})">
+                            <input type="number" min="0" name="pneumonia_1_5_p[{{ $pkm->id }}]" value="{{ ($rec && $rec->pneumonia_1_5_p) ? $rec->pneumonia_1_5_p : '' }}" class="form-control input-calc p-15-p" data-id="{{ $pkm->id }}" oninput="calculateRow({{ $pkm->id }})">
                         </td>
 
                         <!-- Pneumonia Berat -->
                         <td>
-                            <input type="number" min="0" name="pneumonia_berat_kurang_1_l[{{ $pkm->id }}]" value="{{ $rec ? $rec->pneumonia_berat_kurang_1_l : '' }}" class="form-control input-calc pb-k1-l" data-id="{{ $pkm->id }}" oninput="calculateRow({{ $pkm->id }})">
+                            <input type="number" min="0" name="pneumonia_berat_kurang_1_l[{{ $pkm->id }}]" value="{{ ($rec && $rec->pneumonia_berat_kurang_1_l) ? $rec->pneumonia_berat_kurang_1_l : '' }}" class="form-control input-calc pb-k1-l" data-id="{{ $pkm->id }}" oninput="calculateRow({{ $pkm->id }})">
                         </td>
                         <td>
-                            <input type="number" min="0" name="pneumonia_berat_kurang_1_p[{{ $pkm->id }}]" value="{{ $rec ? $rec->pneumonia_berat_kurang_1_p : '' }}" class="form-control input-calc pb-k1-p" data-id="{{ $pkm->id }}" oninput="calculateRow({{ $pkm->id }})">
+                            <input type="number" min="0" name="pneumonia_berat_kurang_1_p[{{ $pkm->id }}]" value="{{ ($rec && $rec->pneumonia_berat_kurang_1_p) ? $rec->pneumonia_berat_kurang_1_p : '' }}" class="form-control input-calc pb-k1-p" data-id="{{ $pkm->id }}" oninput="calculateRow({{ $pkm->id }})">
                         </td>
                         <td>
-                            <input type="number" min="0" name="pneumonia_berat_1_5_l[{{ $pkm->id }}]" value="{{ $rec ? $rec->pneumonia_berat_1_5_l : '' }}" class="form-control input-calc pb-15-l" data-id="{{ $pkm->id }}" oninput="calculateRow({{ $pkm->id }})">
+                            <input type="number" min="0" name="pneumonia_berat_1_5_l[{{ $pkm->id }}]" value="{{ ($rec && $rec->pneumonia_berat_1_5_l) ? $rec->pneumonia_berat_1_5_l : '' }}" class="form-control input-calc pb-15-l" data-id="{{ $pkm->id }}" oninput="calculateRow({{ $pkm->id }})">
                         </td>
                         <td>
-                            <input type="number" min="0" name="pneumonia_berat_1_5_p[{{ $pkm->id }}]" value="{{ $rec ? $rec->pneumonia_berat_1_5_p : '' }}" class="form-control input-calc pb-15-p" data-id="{{ $pkm->id }}" oninput="calculateRow({{ $pkm->id }})">
+                            <input type="number" min="0" name="pneumonia_berat_1_5_p[{{ $pkm->id }}]" value="{{ ($rec && $rec->pneumonia_berat_1_5_p) ? $rec->pneumonia_berat_1_5_p : '' }}" class="form-control input-calc pb-15-p" data-id="{{ $pkm->id }}" oninput="calculateRow({{ $pkm->id }})">
                         </td>
 
                         <!-- Jumlah < 1th (L, P) -->
@@ -150,7 +150,7 @@
 
                         <!-- Jumlah Kematian -->
                         <td>
-                            <input type="number" min="0" name="jumlah_kematian[{{ $pkm->id }}]" value="{{ $rec ? $rec->jumlah_kematian : '' }}" class="form-control kematian-input">
+                            <input type="number" min="0" name="jumlah_kematian[{{ $pkm->id }}]" value="{{ ($rec && $rec->jumlah_kematian) ? $rec->jumlah_kematian : '' }}" class="form-control kematian-input">
                         </td>
 
                         <!-- IR & Cakupan -->
@@ -262,9 +262,27 @@
 
 @push('styles')
 <style>
+.table-scroll-container {
+    direction: rtl;
+    overflow-x: auto;
+    overflow-y: auto;
+    max-height: 70vh;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+}
+.table-scroll-container > table {
+    direction: ltr;
+}
 .admin-table {
-    border-collapse: collapse !important;
+    border-collapse: separate !important;
     border-spacing: 0 !important;
+    width: 100%;
+}
+.admin-table thead {
+    position: sticky;
+    top: 0;
+    z-index: 20;
 }
 .admin-table th {
     background-color: #0284c7 !important;
@@ -272,9 +290,10 @@
     font-size: 0.88rem;
     font-weight: 700;
     padding: 0.75rem 0.5rem;
-    border: 1px solid #0369a1 !important;
+    border: none !important;
+    box-shadow: inset 0 0 0 1px #0369a1 !important;
+    background-clip: padding-box !important;
     border-radius: 0 !important;
-    box-shadow: none !important;
 }
 /* Sembunyikan panah spinner pada input number di tabel */
 .admin-table input[type=number]::-webkit-outer-spin-button,
