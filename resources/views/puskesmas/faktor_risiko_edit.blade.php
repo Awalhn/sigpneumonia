@@ -9,7 +9,7 @@
 @endsection
 
 @section('content')
-<div class="admin-card" style="max-width: 680px; margin: 0 auto; border-radius: 16px; padding: 2rem;">
+<div class="admin-card" style="padding: 2.5rem 2rem;">
     @if(session('success'))
         <div class="alert alert-success">
             {{ session('success') }}
