@@ -120,7 +120,7 @@
 
                     {{-- Map Container --}}
                     <div class="map-container" style="border-radius: 10px; overflow: hidden; border: 1px solid var(--gray-200);">
-                        <div id="mapKasus" style="height: 450px; width: 100%;"></div>
+                        <div id="mapKasus" style="height: 600px; width: 100%;"></div>
                     </div>
                 </div>
             </div>
@@ -535,6 +535,7 @@
         }).addTo(mapKasus);
 
         updateKasusLegend(currentKasusLayerType);
+        setTimeout(() => { mapKasus.invalidateSize(); }, 200);
     }
 
     fetch('{{ asset("misc/kecamatan-jember.geojson") }}')
