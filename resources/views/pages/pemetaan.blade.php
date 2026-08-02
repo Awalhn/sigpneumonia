@@ -439,13 +439,10 @@
             if (balita > bayi) return '#14b8a6';               // Teal: Usia 1-<5 Tahun (Balita) Lebih Banyak
             return '#8b5cf6';                                  // Ungu: Jumlah Sama Banyak (Seimbang)
         } 
-        // --- LAYER 1: LOGIKA TOTAL KASUS PNEUMONIA ---
+        // --- LAYER 1: LOGIKA TOTAL KASUS PNEUMONIA (DIKOSONGKAN SEMENTARA UNTUK METODE JENKS NATURAL BREAKS) ---
         else {
-            const k = kecData.kasus || 0;
-            if (k === 0) return '#cbd5e1';
-            if (k >= 50) return '#e74c3c'; // Merah: Tinggi
-            if (k >= 20) return '#f1c40f'; // Kuning: Sedang
-            return '#2ecc71';              // Hijau: Rendah
+            // Logika pewarnaan dikosongkan sementara (mengembalikan warna netral abu-abu #cbd5e1)
+            return '#cbd5e1';
         }
     }
 
@@ -858,7 +855,7 @@
         });
     };
 
-    function addPuskesmasMarkersToMap(targetMap) {
+    function addPuskesmasMarkersToMap(targetMap, mapType) {
         if (!puskesmasList || !puskesmasList.length) return;
         
         puskesmasList.forEach(pusk => {
@@ -869,24 +866,57 @@
 
                 let extraContent = '';
                 if (pusk.has_kasus_data) {
-                    const statusText = pusk.memenuhi_standar ? 'Memenuhi Standar' : 'Tidak Memenuhi Standar';
-                    const statusColor = pusk.memenuhi_standar ? '#059669' : '#dc2626';
-                    extraContent = `
-                        <div style="font-size: 11px; color: #334155; margin-top: 6px; padding-top: 6px; border-top: 1px solid #e2e8f0;">
-                            <div style="display: flex; justify-content: space-between; margin-bottom: 2px;">
-                                <span>Total Kasus:</span> <strong>${(pusk.kasus || 0).toLocaleString('id-ID')}</strong>
+                    if (mapType === 'cakupan') {
+                        // Pop-up khusus Peta 1 (Cakupan Penemuan)
+                        const statusText = pusk.memenuhi_standar ? 'Memenuhi Standar' : 'Tidak Memenuhi Standar';
+                        const statusColor = pusk.memenuhi_standar ? '#059669' : '#dc2626';
+                        extraContent = `
+                            <div style="font-size: 11px; color: #334155; margin-top: 6px; padding-top: 6px; border-top: 1px solid #e2e8f0;">
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 2px;">
+                                    <span>Total Kasus:</span> <strong>${(pusk.kasus || 0).toLocaleString('id-ID')}</strong>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 2px;">
+                                    <span>Target Penemuan:</span> <strong>${(pusk.target || 0).toLocaleString('id-ID')}</strong>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 2px;">
+                                    <span>Cakupan Penemuan:</span> <strong style="color: #0284c7;">${pusk.cakupan_penemuan}%</strong>
+                                </div>
+                                <div style="margin-top: 4px; color: ${statusColor}; font-weight: 700;">
+                                    ${statusText}
+                                </div>
                             </div>
-                            <div style="display: flex; justify-content: space-between; margin-bottom: 2px;">
-                                <span>Target Penemuan:</span> <strong>${(pusk.target || 0).toLocaleString('id-ID')}</strong>
+                        `;
+                    } else if (mapType === 'kasus') {
+                        // Pop-up khusus Peta 2 (Sebaran Kasus Pneumonia per Puskesmas)
+                        extraContent = `
+                            <div style="font-size: 11px; color: #334155; margin-top: 6px; padding-top: 6px; border-top: 1px solid #e2e8f0;">
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 2px; font-weight: 700; color: #0284c7;">
+                                    <span>Total Kasus Pneumonia:</span> <span>${(pusk.kasus || 0).toLocaleString('id-ID')}</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 2px;">
+                                    <span>Kasus Laki-Laki:</span> <strong>${(pusk.kasus_l || 0).toLocaleString('id-ID')}</strong>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 2px;">
+                                    <span>Kasus Perempuan:</span> <strong>${(pusk.kasus_p || 0).toLocaleString('id-ID')}</strong>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 2px;">
+                                    <span>Usia &lt;1 Thn (Bayi):</span> <strong>${(pusk.kasus_bayi || 0).toLocaleString('id-ID')}</strong>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 2px;">
+                                    <span>Usia 1-&lt;5 Thn (Balita):</span> <strong>${(pusk.kasus_balita || 0).toLocaleString('id-ID')}</strong>
+                                </div>
                             </div>
-                            <div style="display: flex; justify-content: space-between; margin-bottom: 2px;">
-                                <span>Cakupan Penemuan:</span> <strong style="color: #0284c7;">${pusk.cakupan_penemuan}%</strong>
+                        `;
+                    } else {
+                        // Pop-up standar Peta 3 & Peta 4
+                        extraContent = `
+                            <div style="font-size: 11px; color: #334155; margin-top: 6px; padding-top: 6px; border-top: 1px solid #e2e8f0;">
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 2px;">
+                                    <span>Total Kasus Pneumonia:</span> <strong>${(pusk.kasus || 0).toLocaleString('id-ID')}</strong>
+                                </div>
                             </div>
-                            <div style="margin-top: 4px; color: ${statusColor}; font-weight: 700;">
-                                ${statusText}
-                            </div>
-                        </div>
-                    `;
+                        `;
+                    }
                 } else {
                     extraContent = `
                         <div style="font-size: 11px; color: #94a3b8; margin-top: 6px; padding-top: 6px; border-top: 1px solid #e2e8f0;">
@@ -896,7 +926,7 @@
                 }
 
                 marker.bindPopup(`
-                    <div style="font-family: inherit; padding: 4px; min-width: 170px;">
+                    <div style="font-family: inherit; padding: 4px; min-width: 175px;">
                         <h4 style="margin: 0 0 6px 0; font-size: 13px; font-weight: 700; color: #0f172a; display: flex; align-items: center; gap: 6px;">
                             <i class="fas fa-hospital" style="color: #0284c7;"></i> Puskesmas ${pusk.nama_puskesmas}
                         </h4>
@@ -910,10 +940,10 @@
         });
     }
 
-    // Tampilkan marker Puskesmas di semua peta
-    if (typeof mapCakupan !== 'undefined') addPuskesmasMarkersToMap(mapCakupan);
-    if (typeof mapKasus !== 'undefined') addPuskesmasMarkersToMap(mapKasus);
-    if (typeof map !== 'undefined') addPuskesmasMarkersToMap(map);
-    if (typeof mapPrioritas !== 'undefined') addPuskesmasMarkersToMap(mapPrioritas);
+    // Tampilkan marker Puskesmas di masing-masing peta sesuai tipenya
+    if (typeof mapCakupan !== 'undefined') addPuskesmasMarkersToMap(mapCakupan, 'cakupan');
+    if (typeof mapKasus !== 'undefined') addPuskesmasMarkersToMap(mapKasus, 'kasus');
+    if (typeof map !== 'undefined') addPuskesmasMarkersToMap(map, 'default');
+    if (typeof mapPrioritas !== 'undefined') addPuskesmasMarkersToMap(mapPrioritas, 'default');
 </script>
 @endpush
