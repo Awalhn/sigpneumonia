@@ -374,7 +374,7 @@
                 </div>
                 <div class="map-legend-item">
                     <span class="map-legend-color" style="background:#14b8a6"></span>
-                    <span>Usia 1 - &lt;5 Tahun</span>
+                    <span>Usia 1 - &lt;5 Tahun (Balita)</span>
                 </div>
                 <div class="map-legend-item">
                     <span class="map-legend-color" style="background:#8b5cf6"></span>
@@ -496,8 +496,8 @@
                     const balita = kecData && kecData.has_data ? (kecData.kasus_balita || 0) : 0;
                     let domText = 'Belum Ada Data';
                     if (kecData && kecData.has_data && (bayi > 0 || balita > 0)) {
-                        if (bayi > balita) domText = '👶 Usia &lt;1 Tahun (Bayi) Lebih Banyak';
-                        else if (balita > bayi) domText = '🧒 Usia 1-&lt;5 Tahun Lebih Banyak';
+                        if (bayi > balita) domText = '👶 Usia <1 Tahun (Bayi) Lebih Banyak';
+                        else if (balita > bayi) domText = '🧒 Usia 1-<5 Tahun (Balita) Lebih Banyak';
                         else domText = '⚖️ Jumlah Sama Banyak';
                     }
                     popupContent += `
@@ -510,7 +510,7 @@
                             <strong>${kecData && kecData.has_data ? bayi.toLocaleString('id-ID') : '-'}</strong>
                         </div>
                         <div class="popup-stat">
-                            <span>Usia 1-&lt;5 Tahun</span>
+                            <span>Usia 1-&lt;5 Tahun (Balita)</span>
                             <strong>${kecData && kecData.has_data ? balita.toLocaleString('id-ID') : '-'}</strong>
                         </div>
                     `;
