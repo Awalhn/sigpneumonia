@@ -119,17 +119,22 @@ class PageController extends Controller
                 ->groupBy('puskesmas_id')
                 ->get();
 
+            // Ambil data faktor risiko & imunisasi pendukung (dikunci berdasarkan puskesmas_id)
             $idlData = \App\Models\ImunisasiDasarLengkap::with('puskesmas')->get()->keyBy('puskesmas_id');
             $pcvData = \App\Models\VaksinasiPcv::with('puskesmas')->get()->keyBy('puskesmas_id');
             $asiData = \App\Models\AsiEksklusif::with('puskesmas')->get()->keyBy('puskesmas_id');
             $giziData = \App\Models\BalitaGiziBuruk::with('puskesmas')->get()->keyBy('puskesmas_id');
 
+            // ===== LOGIKA AGREGASI: PENGELOMPOKAN & PENJUMLAHAN PER KECAMATAN =====
+            // Karena 1 kecamatan bisa memiliki lebih dari 1 Puskesmas (misal: Kencong punya Puskesmas Kencong & Cakru),
+            // seluruh data Puskesmas di bawah kecamatan yang sama akan diakumulasikan (+=).
             $kecMap = [];
             foreach ($kasusData as $kd) {
                 if ($kd->puskesmas && $kd->puskesmas->kecamatan) {
-                    $kecName = $kd->puskesmas->kecamatan;
+                    $kecName = $kd->puskesmas->kecamatan; // Nama Kecamatan (contoh: 'Kencong')
                     $pkmId = $kd->puskesmas_id;
 
+                    // Inisialisasi wadah data kecamatan jika belum ada
                     if (!isset($kecMap[$kecName])) {
                         $kecMap[$kecName] = [
                             'nama' => $kecName,
@@ -146,6 +151,8 @@ class PageController extends Controller
                             'gizi_sum' => 0, 'gizi_count' => 0,
                         ];
                     }
+
+                    // Akumulasi penjumlahan kasus per kecamatan (Puskesmas 1 + Puskesmas 2 + dst)
                     $kecMap[$kecName]['kasus'] += $kd->kasus;
                     $kecMap[$kecName]['kasus_l'] += $kd->kasus_l;
                     $kecMap[$kecName]['kasus_p'] += $kd->kasus_p;
@@ -154,6 +161,7 @@ class PageController extends Controller
                     $kecMap[$kecName]['target'] += $kd->target;
                     $kecMap[$kecName]['populasi'] += $kd->populasi;
 
+                    // Akumulasi indikator kesehatan lainnya per puskesmas
                     if (isset($idlData[$pkmId])) {
                         $kecMap[$kecName]['imunisasi_sum'] += $idlData[$pkmId]->persentase_idl;
                         $kecMap[$kecName]['imunisasi_count']++;
@@ -173,6 +181,7 @@ class PageController extends Controller
                 }
             }
 
+            // ===== LOGIKA KALKULASI RATA-RATA & PENYUSUNAN ARRAY AKHIR UNTUK VIEW =====
             foreach ($kecMap as $kecName => $val) {
                 $cakupanNilai = $val['target'] > 0 ? round(($val['kasus'] / $val['target']) * 100, 1) : 0;
                 $irNilai = $val['populasi'] > 0 ? round(($val['kasus'] / $val['populasi']) * 1000, 1) : 0;
@@ -182,6 +191,7 @@ class PageController extends Controller
                 $asiVal = $val['asi_count'] > 0 ? round($val['asi_sum'] / $val['asi_count'], 1) : 0;
                 $giziVal = $val['gizi_count'] > 0 ? round($val['gizi_sum'] / $val['gizi_count'], 1) : 0;
 
+                // Data per kecamatan yang dikirim ke Leaflet JavaScript
                 $kecamatan[] = [
                     'nama' => $kecName,
                     'kasus' => $val['kasus'],

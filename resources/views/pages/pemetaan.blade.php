@@ -449,6 +449,7 @@
         }
     }
 
+    // ===== PROSES RENDER LEAFLET GEOJSON LAYER PETA KASUS & POPUP DINAMIS =====
     function renderKasusMap() {
         if (!kasusGeojsonData) return;
 
@@ -457,6 +458,7 @@
         }
 
         geojsonKasusLayer = L.geoJSON(kasusGeojsonData, {
+            // Logika Pewarnaan Polygon Kecamatan
             style: function(feature) {
                 const kecName = feature.properties.NAME_3 || feature.properties.name || feature.properties.NAMOBJ || '';
                 const kecData = kecamatanData.find(k => k.nama.toLowerCase() === kecName.toLowerCase());
@@ -469,12 +471,14 @@
                     fillOpacity: 0.6,
                 };
             },
+            // Logika Penyusunan Pop-up Detail Informasi Per Kecamatan
             onEachFeature: function(feature, layer) {
                 const kecName = feature.properties.NAME_3 || feature.properties.name || feature.properties.NAMOBJ || 'Unknown';
                 const kecData = kecamatanData.find(k => k.nama.toLowerCase() === kecName.toLowerCase());
 
                 let popupContent = `<h4>${kecName}</h4>`;
 
+                // --- POPUP UNTUK LAYER GENDER ---
                 if (currentKasusLayerType === 'gender') {
                     const l = kecData && kecData.has_data ? (kecData.kasus_l || 0) : 0;
                     const p = kecData && kecData.has_data ? (kecData.kasus_p || 0) : 0;
@@ -498,7 +502,9 @@
                             <strong>${kecData && kecData.has_data ? p.toLocaleString('id-ID') : '-'}</strong>
                         </div>
                     `;
-                } else if (currentKasusLayerType === 'usia') {
+                } 
+                // --- POPUP UNTUK LAYER KELOMPOK USIA ---
+                else if (currentKasusLayerType === 'usia') {
                     const bayi = kecData && kecData.has_data ? (kecData.kasus_bayi || 0) : 0;
                     const balita = kecData && kecData.has_data ? (kecData.kasus_balita || 0) : 0;
                     let domText = 'Belum Ada Data';
@@ -521,7 +527,9 @@
                             <strong>${kecData && kecData.has_data ? balita.toLocaleString('id-ID') : '-'}</strong>
                         </div>
                     `;
-                } else {
+                } 
+                // --- POPUP UNTUK LAYER TOTAL KASUS ---
+                else {
                     popupContent += `
                         <div class="popup-stat">
                             <span>Total Kasus Pneumonia</span>
