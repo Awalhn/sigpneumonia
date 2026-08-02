@@ -5,6 +5,7 @@ use App\Http\Controllers\PageController;
 
 Route::get('/', [PageController::class, 'beranda'])->name('beranda');
 Route::get('/pemetaan', [PageController::class, 'pemetaan'])->name('pemetaan');
+Route::get('/api/pemetaan/filter', [PageController::class, 'apiFilterData'])->name('pemetaan.api_filter');
 Route::get('/grafik', [PageController::class, 'grafik'])->name('grafik');
 Route::get('/artikel', [PageController::class, 'artikel'])->name('artikel');
 Route::get('/artikel/{slug}', [PageController::class, 'artikelDetail'])->name('artikel.detail');

@@ -37,11 +37,15 @@ class VaksinasiPcv extends Model
     /**
      * Logika Model: Agregasi Persentase Vaksinasi PCV per Kecamatan
      */
-    public static function getAgregasiPerKecamatan()
+    public static function getAgregasiPerKecamatan($tahun = null)
     {
-        $records = self::with('puskesmas')->get();
-        $kecMap = [];
+        $query = self::with('puskesmas');
+        if ($tahun) {
+            $query->where('tahun', $tahun);
+        }
+        $records = $query->get();
 
+        $kecMap = [];
         foreach ($records as $rec) {
             if ($rec->puskesmas && $rec->puskesmas->kecamatan) {
                 $kecName = $rec->puskesmas->kecamatan;

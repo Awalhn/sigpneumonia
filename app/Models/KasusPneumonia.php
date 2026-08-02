@@ -95,20 +95,46 @@ class KasusPneumonia extends Model
     // ===== DOMAIN LOGIC / QUERY METHODS (LOGIKA AGREGASI DATABASE UNTUK SPASIAL & STATISTIK) =====
 
     /**
+     * Logika Model: Mengambil daftar tahun unik yang memiliki data di database secara otomatis
+     */
+    public static function getDaftarTahun()
+    {
+        return self::select('tahun')
+            ->whereNotNull('tahun')
+            ->distinct()
+            ->orderBy('tahun', 'desc')
+            ->pluck('tahun');
+    }
+
+    /**
      * Logika Model: Menghitung Total Kasus Keseluruhan di Kabupaten Jember
      */
-    public static function getTotalKasusKeseluruhan()
+    public static function getTotalKasusKeseluruhan($tahun = null, $bulan = null)
     {
-        return self::selectRaw('SUM(COALESCE(pneumonia_kurang_1_l,0) + COALESCE(pneumonia_kurang_1_p,0) + COALESCE(pneumonia_1_5_l,0) + COALESCE(pneumonia_1_5_p,0) + COALESCE(pneumonia_berat_kurang_1_l,0) + COALESCE(pneumonia_berat_kurang_1_p,0) + COALESCE(pneumonia_berat_1_5_l,0) + COALESCE(pneumonia_berat_1_5_p,0)) as total')->value('total') ?? 0;
+        return self::when($tahun, function ($q, $tahun) {
+                return $q->where('tahun', $tahun);
+            })
+            ->when($bulan, function ($q, $bulan) {
+                return $q->where('bulan', $bulan);
+            })
+            ->selectRaw('SUM(COALESCE(pneumonia_kurang_1_l,0) + COALESCE(pneumonia_kurang_1_p,0) + COALESCE(pneumonia_1_5_l,0) + COALESCE(pneumonia_1_5_p,0) + COALESCE(pneumonia_berat_kurang_1_l,0) + COALESCE(pneumonia_berat_kurang_1_p,0) + COALESCE(pneumonia_berat_1_5_l,0) + COALESCE(pneumonia_berat_1_5_p,0)) as total')
+            ->value('total') ?? 0;
     }
 
     /**
      * Logika Model: Agregasi Query Kasus Pneumonia per Puskesmas
      * Menghitung total kasus, breakdown gender (L/P), dan breakdown usia (<1 Thn / 1-5 Thn) dari database.
+     * Dapat disaring berdasarkan parameter Tahun dan Bulan.
      */
-    public static function getAgregasiPerPuskesmas()
+    public static function getAgregasiPerPuskesmas($tahun = null, $bulan = null)
     {
         return self::with('puskesmas')
+            ->when($tahun, function ($q, $tahun) {
+                return $q->where('tahun', $tahun);
+            })
+            ->when($bulan, function ($q, $bulan) {
+                return $q->where('bulan', $bulan);
+            })
             ->selectRaw('puskesmas_id, 
                 SUM(COALESCE(pneumonia_kurang_1_l,0) + COALESCE(pneumonia_kurang_1_p,0) + COALESCE(pneumonia_1_5_l,0) + COALESCE(pneumonia_1_5_p,0) + COALESCE(pneumonia_berat_kurang_1_l,0) + COALESCE(pneumonia_berat_kurang_1_p,0) + COALESCE(pneumonia_berat_1_5_l,0) + COALESCE(pneumonia_berat_1_5_p,0)) as kasus,
                 SUM(COALESCE(pneumonia_kurang_1_l,0) + COALESCE(pneumonia_1_5_l,0) + COALESCE(pneumonia_berat_kurang_1_l,0) + COALESCE(pneumonia_berat_1_5_l,0)) as kasus_l,
@@ -124,16 +150,16 @@ class KasusPneumonia extends Model
     /**
      * Logika Model: Agregasi Data Kasus Pneumonia & Cakupan Penemuan per Kecamatan
      * Menggabungkan & menjumlahkan secara akumulatif (+=) data beberapa Puskesmas
-     * yang berada di bawah kecamatan yang sama.
+     * yang berada di bawah kecamatan yang sama. Dapat disaring berdasarkan Tahun dan Bulan.
      */
-    public static function getAgregasiPerKecamatan()
+    public static function getAgregasiPerKecamatan($tahun = null, $bulan = null)
     {
         $kecamatan = [];
         $cakupan = [];
 
         try {
-            // 1. Ambil data agregasi per Puskesmas milik KasusPneumonia
-            $kasusData = self::getAgregasiPerPuskesmas();
+            // 1. Ambil data agregasi per Puskesmas milik KasusPneumonia (sesuai filter tahun & bulan)
+            $kasusData = self::getAgregasiPerPuskesmas($tahun, $bulan);
 
             // 2. Akumulasi penjumlahan data Kasus Pneumonia per Kecamatan
             $kecMap = [];

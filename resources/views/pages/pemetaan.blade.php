@@ -19,37 +19,41 @@
                 <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 1rem;">Wilayah berdasarkan standar indikator cakupan penemuan pneumonia</p>
                 
                 {{-- Filter Peta 1 --}}
-                <div style="display: flex; gap: 1rem; margin-bottom: 1rem; align-items: flex-end;">
-                    <div>
-                        <label for="filterBulanCakupan" style="font-size: 0.8rem; font-weight: 600; color: var(--gray-600); display: block; margin-bottom: 0.25rem;">Bulan</label>
-                        <select id="filterBulanCakupan" style="padding: 0.4rem 2rem 0.4rem 0.75rem; border: 1px solid var(--gray-300); border-radius: 6px; font-size: 0.85rem; outline: none; background: white;">
-                            <option value="">Semua Bulan</option>
-                            <option value="1">Januari</option>
-                            <option value="2">Februari</option>
-                            <option value="3">Maret</option>
-                            <option value="4">April</option>
-                            <option value="5">Mei</option>
-                            <option value="6">Juni</option>
-                            <option value="7">Juli</option>
-                            <option value="8">Agustus</option>
-                            <option value="9">September</option>
-                            <option value="10">Oktober</option>
-                            <option value="11">November</option>
-                            <option value="12">Desember</option>
-                        </select>
+                <form action="{{ route('pemetaan') }}" method="GET" class="map-filter-form">
+                    <div style="display: flex; gap: 1rem; margin-bottom: 1rem; align-items: flex-end;">
+                        <div>
+                            <label for="filterBulanCakupan" style="font-size: 0.8rem; font-weight: 600; color: var(--gray-600); display: block; margin-bottom: 0.25rem;">Bulan</label>
+                            <select id="filterBulanCakupan" name="bulan_cakupan" style="padding: 0.4rem 2rem 0.4rem 0.75rem; border: 1px solid var(--gray-300); border-radius: 6px; font-size: 0.85rem; outline: none; background: white;">
+                                <option value="">Semua Bulan</option>
+                                <option value="1" {{ ($bulanCakupan == '1') ? 'selected' : '' }}>Januari</option>
+                                <option value="2" {{ ($bulanCakupan == '2') ? 'selected' : '' }}>Februari</option>
+                                <option value="3" {{ ($bulanCakupan == '3') ? 'selected' : '' }}>Maret</option>
+                                <option value="4" {{ ($bulanCakupan == '4') ? 'selected' : '' }}>April</option>
+                                <option value="5" {{ ($bulanCakupan == '5') ? 'selected' : '' }}>Mei</option>
+                                <option value="6" {{ ($bulanCakupan == '6') ? 'selected' : '' }}>Juni</option>
+                                <option value="7" {{ ($bulanCakupan == '7') ? 'selected' : '' }}>Juli</option>
+                                <option value="8" {{ ($bulanCakupan == '8') ? 'selected' : '' }}>Agustus</option>
+                                <option value="9" {{ ($bulanCakupan == '9') ? 'selected' : '' }}>September</option>
+                                <option value="10" {{ ($bulanCakupan == '10') ? 'selected' : '' }}>Oktober</option>
+                                <option value="11" {{ ($bulanCakupan == '11') ? 'selected' : '' }}>November</option>
+                                <option value="12" {{ ($bulanCakupan == '12') ? 'selected' : '' }}>Desember</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="filterTahunCakupan" style="font-size: 0.8rem; font-weight: 600; color: var(--gray-600); display: block; margin-bottom: 0.25rem;">Tahun</label>
+                            <select id="filterTahunCakupan" name="tahun_cakupan" style="padding: 0.4rem 2rem 0.4rem 0.75rem; border: 1px solid var(--gray-300); border-radius: 6px; font-size: 0.85rem; outline: none; background: white;">
+                                <option value="">Semua Tahun</option>
+                                @foreach($tahunList as $t)
+                                    <option value="{{ $t }}" {{ ($tahunCakupan == $t) ? 'selected' : '' }}>{{ $t }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div style="display: flex; gap: 0.5rem;">
+                            <button type="submit" style="padding: 0.4rem 1rem; font-size: 0.85rem; border-radius: 6px; border: none; background: var(--primary-500); color: white; cursor: pointer; transition: 0.2s;"><i class="fas fa-filter" style="margin-right: 4px;"></i> Filter</button>
+                            <a href="{{ route('pemetaan') }}" style="padding: 0.4rem 1rem; font-size: 0.85rem; border-radius: 6px; border: 1px solid var(--gray-300); background: white; color: var(--gray-700); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; transition: 0.2s;"><i class="fas fa-undo" style="margin-right: 4px;"></i> Reset</a>
+                        </div>
                     </div>
-                    <div>
-                        <label for="filterTahunCakupan" style="font-size: 0.8rem; font-weight: 600; color: var(--gray-600); display: block; margin-bottom: 0.25rem;">Tahun</label>
-                        <select id="filterTahunCakupan" style="padding: 0.4rem 2rem 0.4rem 0.75rem; border: 1px solid var(--gray-300); border-radius: 6px; font-size: 0.85rem; outline: none; background: white;">
-                            <option value="2024">2024</option>
-                            <option value="2023">2023</option>
-                        </select>
-                    </div>
-                    <div style="display: flex; gap: 0.5rem;">
-                        <button type="button" style="padding: 0.4rem 1rem; font-size: 0.85rem; border-radius: 6px; border: none; background: var(--primary-500); color: white; cursor: pointer; transition: 0.2s;"><i class="fas fa-filter" style="margin-right: 4px;"></i> Filter</button>
-                        <button type="button" style="padding: 0.4rem 1rem; font-size: 0.85rem; border-radius: 6px; border: 1px solid var(--gray-300); background: white; color: var(--gray-700); cursor: pointer; transition: 0.2s;"><i class="fas fa-undo" style="margin-right: 4px;"></i> Reset</button>
-                    </div>
-                </div>
+                </form>
 
                 <div class="map-container" style="border-radius: 10px; overflow: hidden; border: 1px solid var(--gray-200);">
                     <div id="mapCakupan" style="height: 450px; width: 100%;"></div>
@@ -68,37 +72,41 @@
                 <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 1rem;">Wilayah berdasarkan total kasus, dominasi gender, dan kelompok usia per kecamatan</p>
                 
                 {{-- Filter Peta 2 --}}
-                <div style="display: flex; gap: 1rem; margin-bottom: 1rem; align-items: flex-end;">
-                    <div>
-                        <label for="filterBulanKasus" style="font-size: 0.8rem; font-weight: 600; color: var(--gray-600); display: block; margin-bottom: 0.25rem;">Bulan</label>
-                        <select id="filterBulanKasus" style="padding: 0.4rem 2rem 0.4rem 0.75rem; border: 1px solid var(--gray-300); border-radius: 6px; font-size: 0.85rem; outline: none; background: white;">
-                            <option value="">Semua Bulan</option>
-                            <option value="1">Januari</option>
-                            <option value="2">Februari</option>
-                            <option value="3">Maret</option>
-                            <option value="4">April</option>
-                            <option value="5">Mei</option>
-                            <option value="6">Juni</option>
-                            <option value="7">Juli</option>
-                            <option value="8">Agustus</option>
-                            <option value="9">September</option>
-                            <option value="10">Oktober</option>
-                            <option value="11">November</option>
-                            <option value="12">Desember</option>
-                        </select>
+                <form action="{{ route('pemetaan') }}" method="GET" class="map-filter-form">
+                    <div style="display: flex; gap: 1rem; margin-bottom: 1rem; align-items: flex-end;">
+                        <div>
+                            <label for="filterBulanKasus" style="font-size: 0.8rem; font-weight: 600; color: var(--gray-600); display: block; margin-bottom: 0.25rem;">Bulan</label>
+                            <select id="filterBulanKasus" name="bulan_kasus" style="padding: 0.4rem 2rem 0.4rem 0.75rem; border: 1px solid var(--gray-300); border-radius: 6px; font-size: 0.85rem; outline: none; background: white;">
+                                <option value="">Semua Bulan</option>
+                                <option value="1" {{ ($bulanKasus == '1') ? 'selected' : '' }}>Januari</option>
+                                <option value="2" {{ ($bulanKasus == '2') ? 'selected' : '' }}>Februari</option>
+                                <option value="3" {{ ($bulanKasus == '3') ? 'selected' : '' }}>Maret</option>
+                                <option value="4" {{ ($bulanKasus == '4') ? 'selected' : '' }}>April</option>
+                                <option value="5" {{ ($bulanKasus == '5') ? 'selected' : '' }}>Mei</option>
+                                <option value="6" {{ ($bulanKasus == '6') ? 'selected' : '' }}>Juni</option>
+                                <option value="7" {{ ($bulanKasus == '7') ? 'selected' : '' }}>Juli</option>
+                                <option value="8" {{ ($bulanKasus == '8') ? 'selected' : '' }}>Agustus</option>
+                                <option value="9" {{ ($bulanKasus == '9') ? 'selected' : '' }}>September</option>
+                                <option value="10" {{ ($bulanKasus == '10') ? 'selected' : '' }}>Oktober</option>
+                                <option value="11" {{ ($bulanKasus == '11') ? 'selected' : '' }}>November</option>
+                                <option value="12" {{ ($bulanKasus == '12') ? 'selected' : '' }}>Desember</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="filterTahunKasus" style="font-size: 0.8rem; font-weight: 600; color: var(--gray-600); display: block; margin-bottom: 0.25rem;">Tahun</label>
+                            <select id="filterTahunKasus" name="tahun_kasus" style="padding: 0.4rem 2rem 0.4rem 0.75rem; border: 1px solid var(--gray-300); border-radius: 6px; font-size: 0.85rem; outline: none; background: white;">
+                                <option value="">Semua Tahun</option>
+                                @foreach($tahunList as $t)
+                                    <option value="{{ $t }}" {{ ($tahunKasus == $t) ? 'selected' : '' }}>{{ $t }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div style="display: flex; gap: 0.5rem;">
+                            <button type="submit" style="padding: 0.4rem 1rem; font-size: 0.85rem; border-radius: 6px; border: none; background: var(--primary-500); color: white; cursor: pointer; transition: 0.2s;"><i class="fas fa-filter" style="margin-right: 4px;"></i> Filter</button>
+                            <a href="{{ route('pemetaan') }}" style="padding: 0.4rem 1rem; font-size: 0.85rem; border-radius: 6px; border: 1px solid var(--gray-300); background: white; color: var(--gray-700); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; transition: 0.2s;"><i class="fas fa-undo" style="margin-right: 4px;"></i> Reset</a>
+                        </div>
                     </div>
-                    <div>
-                        <label for="filterTahunKasus" style="font-size: 0.8rem; font-weight: 600; color: var(--gray-600); display: block; margin-bottom: 0.25rem;">Tahun</label>
-                        <select id="filterTahunKasus" style="padding: 0.4rem 2rem 0.4rem 0.75rem; border: 1px solid var(--gray-300); border-radius: 6px; font-size: 0.85rem; outline: none; background: white;">
-                            <option value="2024">2024</option>
-                            <option value="2023">2023</option>
-                        </select>
-                    </div>
-                    <div style="display: flex; gap: 0.5rem;">
-                        <button type="button" style="padding: 0.4rem 1rem; font-size: 0.85rem; border-radius: 6px; border: none; background: var(--primary-500); color: white; cursor: pointer; transition: 0.2s;"><i class="fas fa-filter" style="margin-right: 4px;"></i> Filter</button>
-                        <button type="button" style="padding: 0.4rem 1rem; font-size: 0.85rem; border-radius: 6px; border: 1px solid var(--gray-300); background: white; color: var(--gray-700); cursor: pointer; transition: 0.2s;"><i class="fas fa-undo" style="margin-right: 4px;"></i> Reset</button>
-                    </div>
-                </div>
+                </form>
 
                 <div class="map-wrapper">
                     {{-- Sidebar Layer --}}
@@ -137,19 +145,23 @@
                 <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 1rem;">Wilayah berdasarkan indikator pendukung lainnya per kecamatan</p>
                 
                 {{-- Filter Peta 3 --}}
-                <div style="display: flex; gap: 1rem; margin-bottom: 1rem; align-items: flex-end;">
-                    <div>
-                        <label for="filterTahunIndikator" style="font-size: 0.8rem; font-weight: 600; color: var(--gray-600); display: block; margin-bottom: 0.25rem;">Tahun</label>
-                        <select id="filterTahunIndikator" style="padding: 0.4rem 2rem 0.4rem 0.75rem; border: 1px solid var(--gray-300); border-radius: 6px; font-size: 0.85rem; outline: none; background: white;">
-                            <option value="2024">2024</option>
-                            <option value="2023">2023</option>
-                        </select>
+                <form action="{{ route('pemetaan') }}" method="GET" class="map-filter-form">
+                    <div style="display: flex; gap: 1rem; margin-bottom: 1rem; align-items: flex-end;">
+                        <div>
+                            <label for="filterTahunIndikator" style="font-size: 0.8rem; font-weight: 600; color: var(--gray-600); display: block; margin-bottom: 0.25rem;">Tahun</label>
+                            <select id="filterTahunIndikator" name="tahun_faktor" style="padding: 0.4rem 2rem 0.4rem 0.75rem; border: 1px solid var(--gray-300); border-radius: 6px; font-size: 0.85rem; outline: none; background: white;">
+                                <option value="">Semua Tahun</option>
+                                @foreach($tahunList as $t)
+                                    <option value="{{ $t }}" {{ ($tahunFaktor == $t) ? 'selected' : '' }}>{{ $t }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div style="display: flex; gap: 0.5rem;">
+                            <button type="submit" style="padding: 0.4rem 1rem; font-size: 0.85rem; border-radius: 6px; border: none; background: var(--primary-500); color: white; cursor: pointer; transition: 0.2s;"><i class="fas fa-filter" style="margin-right: 4px;"></i> Filter</button>
+                            <a href="{{ route('pemetaan') }}" style="padding: 0.4rem 1rem; font-size: 0.85rem; border-radius: 6px; border: 1px solid var(--gray-300); background: white; color: var(--gray-700); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; transition: 0.2s;"><i class="fas fa-undo" style="margin-right: 4px;"></i> Reset</a>
+                        </div>
                     </div>
-                    <div style="display: flex; gap: 0.5rem;">
-                        <button type="button" style="padding: 0.4rem 1rem; font-size: 0.85rem; border-radius: 6px; border: none; background: var(--primary-500); color: white; cursor: pointer; transition: 0.2s;"><i class="fas fa-filter" style="margin-right: 4px;"></i> Filter</button>
-                        <button type="button" style="padding: 0.4rem 1rem; font-size: 0.85rem; border-radius: 6px; border: 1px solid var(--gray-300); background: white; color: var(--gray-700); cursor: pointer; transition: 0.2s;"><i class="fas fa-undo" style="margin-right: 4px;"></i> Reset</button>
-                    </div>
-                </div>
+                </form>
 
             <div class="map-wrapper">
                 {{-- Sidebar --}}
@@ -195,19 +207,23 @@
                 <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 1rem;">Wilayah berdasarkan tingkat prioritas intervensi penanganan pneumonia pada balita</p>
                 
                 {{-- Filter Peta 4 --}}
-                <div style="display: flex; gap: 1rem; margin-bottom: 1rem; align-items: flex-end;">
-                    <div>
-                        <label for="filterTahunPrioritas" style="font-size: 0.8rem; font-weight: 600; color: var(--gray-600); display: block; margin-bottom: 0.25rem;">Tahun</label>
-                        <select id="filterTahunPrioritas" style="padding: 0.4rem 2rem 0.4rem 0.75rem; border: 1px solid var(--gray-300); border-radius: 6px; font-size: 0.85rem; outline: none; background: white;">
-                            <option value="2024">2024</option>
-                            <option value="2023">2023</option>
-                        </select>
+                <form action="{{ route('pemetaan') }}" method="GET" class="map-filter-form">
+                    <div style="display: flex; gap: 1rem; margin-bottom: 1rem; align-items: flex-end;">
+                        <div>
+                            <label for="filterTahunPrioritas" style="font-size: 0.8rem; font-weight: 600; color: var(--gray-600); display: block; margin-bottom: 0.25rem;">Tahun</label>
+                            <select id="filterTahunPrioritas" name="tahun_faktor" style="padding: 0.4rem 2rem 0.4rem 0.75rem; border: 1px solid var(--gray-300); border-radius: 6px; font-size: 0.85rem; outline: none; background: white;">
+                                <option value="">Semua Tahun</option>
+                                @foreach($tahunList as $t)
+                                    <option value="{{ $t }}" {{ ($tahunFaktor == $t) ? 'selected' : '' }}>{{ $t }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div style="display: flex; gap: 0.5rem;">
+                            <button type="submit" style="padding: 0.4rem 1rem; font-size: 0.85rem; border-radius: 6px; border: none; background: var(--primary-500); color: white; cursor: pointer; transition: 0.2s;"><i class="fas fa-filter" style="margin-right: 4px;"></i> Filter</button>
+                            <a href="{{ route('pemetaan') }}" style="padding: 0.4rem 1rem; font-size: 0.85rem; border-radius: 6px; border: 1px solid var(--gray-300); background: white; color: var(--gray-700); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; transition: 0.2s;"><i class="fas fa-undo" style="margin-right: 4px;"></i> Reset</a>
+                        </div>
                     </div>
-                    <div style="display: flex; gap: 0.5rem;">
-                        <button type="button" style="padding: 0.4rem 1rem; font-size: 0.85rem; border-radius: 6px; border: none; background: var(--primary-500); color: white; cursor: pointer; transition: 0.2s;"><i class="fas fa-filter" style="margin-right: 4px;"></i> Filter</button>
-                        <button type="button" style="padding: 0.4rem 1rem; font-size: 0.85rem; border-radius: 6px; border: 1px solid var(--gray-300); background: white; color: var(--gray-700); cursor: pointer; transition: 0.2s;"><i class="fas fa-undo" style="margin-right: 4px;"></i> Reset</button>
-                    </div>
-                </div>
+                </form>
 
                 <div class="map-container" style="border-radius: 10px; overflow: hidden; border: 1px solid var(--gray-200);">
                     <div id="mapPrioritas" style="height: 450px; width: 100%;"></div>
@@ -234,52 +250,63 @@
 
     // Data cakupan dari controller
     const cakupanData = @json($cakupan ?? []);
+    let cakupanGeojsonData = null;
+    let geojsonCakupanLayer = null;
 
     function getCakupanColor(kecName) {
         // Logika pewarnaan dikosongkan sementara
         return '#cbd5e1';
     }
 
+    function renderCakupanMap() {
+        if (!cakupanGeojsonData) return;
+        if (geojsonCakupanLayer) {
+            mapCakupan.removeLayer(geojsonCakupanLayer);
+        }
+        geojsonCakupanLayer = L.geoJSON(cakupanGeojsonData, {
+            style: function(feature) {
+                const kecName = feature.properties.NAME_3 || feature.properties.name || feature.properties.NAMOBJ || '';
+                return {
+                    fillColor: getCakupanColor(kecName),
+                    weight: 2,
+                    opacity: 1,
+                    color: '#000000',
+                    fillOpacity: 0.6,
+                };
+            },
+            onEachFeature: function(feature, layer) {
+                const kecName = feature.properties.NAME_3 || feature.properties.name || feature.properties.NAMOBJ || 'Unknown';
+                const data = cakupanData.find(c => c.nama.toLowerCase() === kecName.toLowerCase());
+                const status = data ? (data.memenuhi_standar ? '✅ Memenuhi Standar' : '❌ Tidak Memenuhi Standar') : 'Belum ada data';
+                const nilai = data ? data.nilai + '%' : '-';
+
+                layer.bindPopup(`
+                    <h4>${kecName}</h4>
+                    <div class="popup-stat">
+                        <span>Cakupan Penemuan</span>
+                        <strong>${nilai}</strong>
+                    </div>
+                    <div class="popup-stat">
+                        <span>Status</span>
+                        <strong>${status}</strong>
+                    </div>
+                `);
+
+                layer.on('mouseover', function() {
+                    this.setStyle({ fillOpacity: 0.8, weight: 3, color: '#000000' });
+                });
+                layer.on('mouseout', function() {
+                    this.setStyle({ fillOpacity: 0.6, weight: 2, color: '#000000' });
+                });
+            }
+        }).addTo(mapCakupan);
+    }
+
     fetch('{{ asset("misc/kecamatan-jember.geojson") }}')
         .then(r => { if (!r.ok) throw new Error('GeoJSON not found'); return r.json(); })
         .then(data => {
-            L.geoJSON(data, {
-                style: function(feature) {
-                    const kecName = feature.properties.NAME_3 || feature.properties.name || feature.properties.NAMOBJ || '';
-                    return {
-                        fillColor: getCakupanColor(kecName),
-                        weight: 2,
-                        opacity: 1,
-                        color: '#000000',
-                        fillOpacity: 0.6,
-                    };
-                },
-                onEachFeature: function(feature, layer) {
-                    const kecName = feature.properties.NAME_3 || feature.properties.name || feature.properties.NAMOBJ || 'Unknown';
-                    const data = cakupanData.find(c => c.nama.toLowerCase() === kecName.toLowerCase());
-                    const status = data ? (data.memenuhi_standar ? '✅ Memenuhi Standar' : '❌ Tidak Memenuhi Standar') : 'Belum ada data';
-                    const nilai = data ? data.nilai + '%' : '-';
-
-                    layer.bindPopup(`
-                        <h4>${kecName}</h4>
-                        <div class="popup-stat">
-                            <span>Cakupan Penemuan</span>
-                            <strong>${nilai}</strong>
-                        </div>
-                        <div class="popup-stat">
-                            <span>Status</span>
-                            <strong>${status}</strong>
-                        </div>
-                    `);
-
-                    layer.on('mouseover', function() {
-                        this.setStyle({ fillOpacity: 0.8, weight: 3, color: '#000000' });
-                    });
-                    layer.on('mouseout', function() {
-                        this.setStyle({ fillOpacity: 0.6, weight: 2, color: '#000000' });
-                    });
-                }
-            }).addTo(mapCakupan);
+            cakupanGeojsonData = data;
+            renderCakupanMap();
         })
         .catch(err => console.log('GeoJSON Cakupan error:', err.message));
 
@@ -855,14 +882,23 @@
         });
     };
 
-    function addPuskesmasMarkersToMap(targetMap, mapType) {
+    const puskesmasLayerGroups = {
+        cakupan: typeof mapCakupan !== 'undefined' ? L.layerGroup().addTo(mapCakupan) : null,
+        kasus: typeof mapKasus !== 'undefined' ? L.layerGroup().addTo(mapKasus) : null,
+        default: typeof map !== 'undefined' ? L.layerGroup().addTo(map) : null,
+        prioritas: typeof mapPrioritas !== 'undefined' ? L.layerGroup().addTo(mapPrioritas) : null
+    };
+
+    function addPuskesmasMarkersToMap(targetGroup, mapType) {
+        if (!targetGroup) return;
+        targetGroup.clearLayers();
         if (!puskesmasList || !puskesmasList.length) return;
         
         puskesmasList.forEach(pusk => {
             if (pusk.latitude && pusk.longitude) {
                 const marker = L.marker([parseFloat(pusk.latitude), parseFloat(pusk.longitude)], {
                     icon: createPuskesmasIcon()
-                }).addTo(targetMap);
+                });
 
                 let extraContent = '';
                 if (pusk.has_kasus_data) {
@@ -936,14 +972,93 @@
                         ${extraContent}
                     </div>
                 `);
+
+                targetGroup.addLayer(marker);
             }
         });
     }
 
-    // Tampilkan marker Puskesmas di masing-masing peta sesuai tipenya
-    if (typeof mapCakupan !== 'undefined') addPuskesmasMarkersToMap(mapCakupan, 'cakupan');
-    if (typeof mapKasus !== 'undefined') addPuskesmasMarkersToMap(mapKasus, 'kasus');
-    if (typeof map !== 'undefined') addPuskesmasMarkersToMap(map, 'default');
-    if (typeof mapPrioritas !== 'undefined') addPuskesmasMarkersToMap(mapPrioritas, 'default');
+    // Render Marker Puskesmas Pertama Kali
+    addPuskesmasMarkersToMap(puskesmasLayerGroups.cakupan, 'cakupan');
+    addPuskesmasMarkersToMap(puskesmasLayerGroups.kasus, 'kasus');
+    addPuskesmasMarkersToMap(puskesmasLayerGroups.default, 'default');
+    addPuskesmasMarkersToMap(puskesmasLayerGroups.prioritas, 'default');
+
+    // ===== AJAX REAL-TIME FILTER LOGIC (TANPA REFRESH HALAMAN) =====
+    document.querySelectorAll('.map-filter-form').forEach(form => {
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const bulanSelect = this.querySelector('select[name="bulan_cakupan"], select[name="bulan_kasus"]');
+            const tahunSelect = this.querySelector('select[name="tahun_cakupan"], select[name="tahun_kasus"], select[name="tahun_faktor"]');
+
+            const bulan = bulanSelect ? bulanSelect.value : '';
+            const tahun = tahunSelect ? tahunSelect.value : '';
+
+            // Feedback Visual Tombol Loading
+            const submitBtn = this.querySelector('button[type="submit"]');
+            const origHtml = submitBtn ? submitBtn.innerHTML : '';
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin" style="margin-right: 4px;"></i> Memuat...';
+            }
+
+            const params = new URLSearchParams();
+            if (tahun) params.append('tahun', tahun);
+            if (bulan) params.append('bulan', bulan);
+
+            fetch(`{{ route('pemetaan.api_filter') }}?${params.toString()}`)
+                .then(response => {
+                    if (!response.ok) throw new Error('Network response was not ok');
+                    return response.json();
+                })
+                .then(res => {
+                    if (res.status === 'success') {
+                        // Mutasi data global di JS
+                        cakupanData.length = 0;
+                        res.cakupan.forEach(c => cakupanData.push(c));
+
+                        kecamatanData.length = 0;
+                        res.kecamatan.forEach(k => kecamatanData.push(k));
+
+                        puskesmasList.length = 0;
+                        res.puskesmasList.forEach(p => puskesmasList.push(p));
+
+                        // Update & Re-render Peta Spasial & Markers
+                        if (typeof renderCakupanMap === 'function') renderCakupanMap();
+                        if (typeof renderKasusMap === 'function') renderKasusMap();
+                        if (typeof renderMap === 'function') renderMap();
+                        if (typeof renderPrioritasMap === 'function') renderPrioritasMap();
+
+                        addPuskesmasMarkersToMap(puskesmasLayerGroups.cakupan, 'cakupan');
+                        addPuskesmasMarkersToMap(puskesmasLayerGroups.kasus, 'kasus');
+                        addPuskesmasMarkersToMap(puskesmasLayerGroups.default, 'default');
+                        addPuskesmasMarkersToMap(puskesmasLayerGroups.prioritas, 'default');
+                    }
+                })
+                .catch(err => console.error('Filter AJAX error:', err))
+                .finally(() => {
+                    if (submitBtn) {
+                        submitBtn.disabled = false;
+                        submitBtn.innerHTML = origHtml;
+                    }
+                });
+        });
+    });
+
+    // AJAX Reset Handler (Tanpa Reload)
+    document.querySelectorAll('.map-filter-form a').forEach(resetLink => {
+        resetLink.addEventListener('click', function(e) {
+            e.preventDefault();
+            const form = this.closest('form');
+            if (!form) return;
+
+            form.querySelectorAll('select').forEach(select => {
+                select.value = '';
+            });
+
+            form.dispatchEvent(new Event('submit', { cancelable: true }));
+        });
+    });
 </script>
 @endpush

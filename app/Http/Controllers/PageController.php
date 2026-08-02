@@ -96,20 +96,42 @@ class PageController extends Controller
     /**
      * Halaman Pemetaan
      */
-    public function pemetaan()
+    public function pemetaan(Request $request)
     {
-        // 1. Memanggil Logika Model KasusPneumonia (Agregasi Kasus & Cakupan Penemuan per Kecamatan)
-        $kasusAgregasi = \App\Models\KasusPneumonia::getAgregasiPerKecamatan();
+        // Parameter filter per peta (atau global)
+        $tahunCakupan = $request->input('tahun_cakupan', $request->input('tahun'));
+        $bulanCakupan = $request->input('bulan_cakupan', $request->input('bulan'));
+
+        $tahunKasus = $request->input('tahun_kasus', $request->input('tahun'));
+        $bulanKasus = $request->input('bulan_kasus', $request->input('bulan'));
+
+        $tahunFaktor = $request->input('tahun_faktor', $request->input('tahun'));
+
+        // 1. Ambil daftar tahun unik dari database untuk opsi filter secara otomatis
+        $tahunList = \App\Models\KasusPneumonia::getDaftarTahun();
+        if ($tahunList->isEmpty()) {
+            $tahunList = collect([date('Y')]);
+        }
+
+        // 2. Memanggil Logika Model KasusPneumonia (Agregasi Kasus & Cakupan Penemuan per Kecamatan)
+        $kasusAgregasi = \App\Models\KasusPneumonia::getAgregasiPerKecamatan($tahunKasus, $bulanKasus);
         $kecamatan = $kasusAgregasi['kecamatan'] ?? [];
-        $cakupan = array_values($kasusAgregasi['cakupan'] ?? []);
 
-        // 2. Memanggil Logika Model Indikator Faktor Risiko & Imunisasi Pendukung Masing-Masing
-        $idlKecamatan = \App\Models\ImunisasiDasarLengkap::getAgregasiPerKecamatan();
-        $pcvKecamatan = \App\Models\VaksinasiPcv::getAgregasiPerKecamatan();
-        $asiKecamatan = \App\Models\AsiEksklusif::getAgregasiPerKecamatan();
-        $giziKecamatan = \App\Models\BalitaGiziBuruk::getAgregasiPerKecamatan();
+        // Logika khusus Peta 1 Cakupan jika filternya berbeda dari Peta Kasus
+        if ($tahunCakupan !== $tahunKasus || $bulanCakupan !== $bulanKasus) {
+            $cakupanAgregasi = \App\Models\KasusPneumonia::getAgregasiPerKecamatan($tahunCakupan, $bulanCakupan);
+            $cakupan = array_values($cakupanAgregasi['cakupan'] ?? []);
+        } else {
+            $cakupan = array_values($kasusAgregasi['cakupan'] ?? []);
+        }
 
-        // 3. Menggabungkan nilai indikator pendukung dari masing-masing Model ke data kecamatan
+        // 3. Memanggil Logika Model Indikator Faktor Risiko & Imunisasi Pendukung Masing-Masing
+        $idlKecamatan = \App\Models\ImunisasiDasarLengkap::getAgregasiPerKecamatan($tahunFaktor);
+        $pcvKecamatan = \App\Models\VaksinasiPcv::getAgregasiPerKecamatan($tahunFaktor);
+        $asiKecamatan = \App\Models\AsiEksklusif::getAgregasiPerKecamatan($tahunFaktor);
+        $giziKecamatan = \App\Models\BalitaGiziBuruk::getAgregasiPerKecamatan($tahunFaktor);
+
+        // 4. Menggabungkan nilai indikator pendukung dari masing-masing Model ke data kecamatan
         foreach ($kecamatan as $kecName => &$item) {
             $item['imunisasi'] = $idlKecamatan[$kecName] ?? 0;
             $item['pcv'] = $pcvKecamatan[$kecName] ?? 0;
@@ -118,9 +140,9 @@ class PageController extends Controller
         }
         unset($item);
 
-        // 4. Memanggil Data Lokasi Puskesmas & Menambahkan Data Rincian Kasus Per Puskesmas
+        // 5. Memanggil Data Lokasi Puskesmas & Menambahkan Data Rincian Kasus Per Puskesmas
         $puskesmasList = Puskesmas::whereNotNull('latitude')->whereNotNull('longitude')->get();
-        $pkmKasusData = \App\Models\KasusPneumonia::getAgregasiPerPuskesmas()->keyBy('puskesmas_id');
+        $pkmKasusData = \App\Models\KasusPneumonia::getAgregasiPerPuskesmas($tahunKasus, $bulanKasus)->keyBy('puskesmas_id');
 
         foreach ($puskesmasList as $pkm) {
             $kasusObj = $pkmKasusData[$pkm->id] ?? null;
@@ -143,8 +165,75 @@ class PageController extends Controller
             $pkm->has_kasus_data = ($kasusObj !== null && ($targetVal > 0 || $kasusVal > 0));
         }
 
-        // 5. Meneruskan data hasil olahan Model ke View Spasial
+        // 6. Meneruskan data hasil olahan Model ke View Spasial
         return view('pages.pemetaan', [
+            'kecamatan' => array_values($kecamatan),
+            'cakupan' => $cakupan,
+            'puskesmasList' => $puskesmasList,
+            'tahunList' => $tahunList,
+            'tahunCakupan' => $tahunCakupan,
+            'bulanCakupan' => $bulanCakupan,
+            'tahunKasus' => $tahunKasus,
+            'bulanKasus' => $bulanKasus,
+            'tahunFaktor' => $tahunFaktor,
+        ]);
+    }
+
+    /**
+     * AJAX API Filter Data Spasial Pemetaan (Tanpa Reload Halaman)
+     */
+    public function apiFilterData(Request $request)
+    {
+        $tahun = $request->input('tahun');
+        $bulan = $request->input('bulan');
+
+        // 1. Memanggil Logika Model KasusPneumonia per Kecamatan
+        $kasusAgregasi = \App\Models\KasusPneumonia::getAgregasiPerKecamatan($tahun, $bulan);
+        $kecamatan = $kasusAgregasi['kecamatan'] ?? [];
+        $cakupan = array_values($kasusAgregasi['cakupan'] ?? []);
+
+        // 2. Memanggil Logika Model Indikator Faktor Risiko
+        $idlKecamatan = \App\Models\ImunisasiDasarLengkap::getAgregasiPerKecamatan($tahun);
+        $pcvKecamatan = \App\Models\VaksinasiPcv::getAgregasiPerKecamatan($tahun);
+        $asiKecamatan = \App\Models\AsiEksklusif::getAgregasiPerKecamatan($tahun);
+        $giziKecamatan = \App\Models\BalitaGiziBuruk::getAgregasiPerKecamatan($tahun);
+
+        // 3. Menggabungkan nilai indikator pendukung
+        foreach ($kecamatan as $kecName => &$item) {
+            $item['imunisasi'] = $idlKecamatan[$kecName] ?? 0;
+            $item['pcv'] = $pcvKecamatan[$kecName] ?? 0;
+            $item['asi'] = $asiKecamatan[$kecName] ?? 0;
+            $item['gizi_buruk'] = $giziKecamatan[$kecName] ?? 0;
+        }
+        unset($item);
+
+        // 4. Data Puskesmas & Rincian Kasus
+        $puskesmasList = Puskesmas::whereNotNull('latitude')->whereNotNull('longitude')->get();
+        $pkmKasusData = \App\Models\KasusPneumonia::getAgregasiPerPuskesmas($tahun, $bulan)->keyBy('puskesmas_id');
+
+        foreach ($puskesmasList as $pkm) {
+            $kasusObj = $pkmKasusData[$pkm->id] ?? null;
+            $kasusVal = $kasusObj ? (int)$kasusObj->kasus : 0;
+            $targetVal = $kasusObj ? (int)$kasusObj->target : 0;
+            $kasusL = $kasusObj ? (int)$kasusObj->kasus_l : 0;
+            $kasusP = $kasusObj ? (int)$kasusObj->kasus_p : 0;
+            $kasusBayi = $kasusObj ? (int)$kasusObj->kasus_bayi : 0;
+            $kasusBalita = $kasusObj ? (int)$kasusObj->kasus_balita : 0;
+            $cakupanVal = $targetVal > 0 ? round(($kasusVal / $targetVal) * 100, 1) : 0;
+
+            $pkm->kasus = $kasusVal;
+            $pkm->target = $targetVal;
+            $pkm->kasus_l = $kasusL;
+            $pkm->kasus_p = $kasusP;
+            $pkm->kasus_bayi = $kasusBayi;
+            $pkm->kasus_balita = $kasusBalita;
+            $pkm->cakupan_penemuan = $cakupanVal;
+            $pkm->memenuhi_standar = ($targetVal > 0 && $cakupanVal >= 100);
+            $pkm->has_kasus_data = ($kasusObj !== null && ($targetVal > 0 || $kasusVal > 0));
+        }
+
+        return response()->json([
+            'status' => 'success',
             'kecamatan' => array_values($kecamatan),
             'cakupan' => $cakupan,
             'puskesmasList' => $puskesmasList,
