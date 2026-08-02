@@ -21,7 +21,8 @@ class PageController extends Controller
         $totalTarget = 0;
         $totalPopulasi = 0;
         try {
-            $totalKasusCount = \App\Models\KasusPneumonia::selectRaw('SUM(COALESCE(pneumonia_kurang_1_l,0) + COALESCE(pneumonia_kurang_1_p,0) + COALESCE(pneumonia_1_5_l,0) + COALESCE(pneumonia_1_5_p,0) + COALESCE(pneumonia_berat_kurang_1_l,0) + COALESCE(pneumonia_berat_kurang_1_p,0) + COALESCE(pneumonia_berat_1_5_l,0) + COALESCE(pneumonia_berat_1_5_p,0)) as total')->value('total') ?? 0;
+            // Memanggil Logika Model: Perhitungan total kasus keseluruhan dari Model KasusPneumonia
+            $totalKasusCount = \App\Models\KasusPneumonia::getTotalKasusKeseluruhan();
             $totalPenemuan = $totalKasusCount;
             $totalTarget = \App\Models\KasusPneumonia::sum('target_penemuan_kasus_pneumonia') ?? 0;
             $totalPopulasi = \App\Models\KasusPneumonia::sum('populasi_balita') ?? 0;
@@ -101,23 +102,8 @@ class PageController extends Controller
         $cakupan = [];
 
         try {
-            // Logika Query Data Kasus Pneumonia:
-            // 1. kasus       : Total seluruh kasus (L + P, usia <1 thn & 1-5 thn, termasuk kasus berat)
-            // 2. kasus_l     : Total kasus Laki-Laki (usia <1 thn & 1-5 thn + varian berat)
-            // 3. kasus_p     : Total kasus Perempuan (usia <1 thn & 1-5 thn + varian berat)
-            // 4. kasus_bayi  : Total kasus kelompok Usia <1 Tahun (Bayi) (L + P + varian berat)
-            // 5. kasus_balita: Total kasus kelompok Usia 1-<5 Tahun (Balita) (L + P + varian berat)
-            $kasusData = \App\Models\KasusPneumonia::with('puskesmas')
-                ->selectRaw('puskesmas_id, 
-                    SUM(COALESCE(pneumonia_kurang_1_l,0) + COALESCE(pneumonia_kurang_1_p,0) + COALESCE(pneumonia_1_5_l,0) + COALESCE(pneumonia_1_5_p,0) + COALESCE(pneumonia_berat_kurang_1_l,0) + COALESCE(pneumonia_berat_kurang_1_p,0) + COALESCE(pneumonia_berat_1_5_l,0) + COALESCE(pneumonia_berat_1_5_p,0)) as kasus,
-                    SUM(COALESCE(pneumonia_kurang_1_l,0) + COALESCE(pneumonia_1_5_l,0) + COALESCE(pneumonia_berat_kurang_1_l,0) + COALESCE(pneumonia_berat_1_5_l,0)) as kasus_l,
-                    SUM(COALESCE(pneumonia_kurang_1_p,0) + COALESCE(pneumonia_1_5_p,0) + COALESCE(pneumonia_berat_kurang_1_p,0) + COALESCE(pneumonia_berat_1_5_p,0)) as kasus_p,
-                    SUM(COALESCE(pneumonia_kurang_1_l,0) + COALESCE(pneumonia_kurang_1_p,0) + COALESCE(pneumonia_berat_kurang_1_l,0) + COALESCE(pneumonia_berat_kurang_1_p,0)) as kasus_bayi,
-                    SUM(COALESCE(pneumonia_1_5_l,0) + COALESCE(pneumonia_1_5_p,0) + COALESCE(pneumonia_berat_1_5_l,0) + COALESCE(pneumonia_berat_1_5_p,0)) as kasus_balita,
-                    SUM(target_penemuan_kasus_pneumonia) as target, 
-                    SUM(populasi_balita) as populasi')
-                ->groupBy('puskesmas_id')
-                ->get();
+            // Memanggil Logika Model: Agregasi query kasus pneumonia per Puskesmas (total, gender L/P, dan usia <1 & 1-5 thn)
+            $kasusData = \App\Models\KasusPneumonia::getAgregasiPerPuskesmas();
 
             // Ambil data faktor risiko & imunisasi pendukung (dikunci berdasarkan puskesmas_id)
             $idlData = \App\Models\ImunisasiDasarLengkap::with('puskesmas')->get()->keyBy('puskesmas_id');
