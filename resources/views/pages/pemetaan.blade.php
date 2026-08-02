@@ -110,11 +110,11 @@
                         </div>
                         <div class="layer-kasus-option" data-layer="gender" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; border-radius: 8px; cursor: pointer; margin-bottom: 0.25rem; transition: background 0.2s;">
                             <input type="radio" name="layerKasus" id="layerGender" value="gender" style="accent-color: var(--primary-500);">
-                            <label for="layerGender" style="font-size: 0.875rem; font-weight: 500; color: var(--gray-700); cursor: pointer;">Dominasi Gender (L / P)</label>
+                            <label for="layerGender" style="font-size: 0.875rem; font-weight: 500; color: var(--gray-700); cursor: pointer;">Jenis Kelamin (L / P)</label>
                         </div>
                         <div class="layer-kasus-option" data-layer="usia" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; border-radius: 8px; cursor: pointer; margin-bottom: 0.25rem; transition: background 0.2s;">
                             <input type="radio" name="layerKasus" id="layerUsia" value="usia" style="accent-color: var(--primary-500);">
-                            <label for="layerUsia" style="font-size: 0.875rem; font-weight: 500; color: var(--gray-700); cursor: pointer;">Dominasi Kelompok Usia</label>
+                            <label for="layerUsia" style="font-size: 0.875rem; font-weight: 500; color: var(--gray-700); cursor: pointer;">Rentang Usia</label>
                         </div>
                     </aside>
 
@@ -344,7 +344,7 @@
 
         if (type === 'gender') {
             div.innerHTML = `
-                <div class="map-legend-title">Dominasi Gender</div>
+                <div class="map-legend-title">Jenis Kelamin</div>
                 <div class="map-legend-item">
                     <span class="map-legend-color" style="background:#3b82f6"></span>
                     <span>Laki-Laki (Dominan)</span>
@@ -368,7 +368,7 @@
             `;
         } else if (type === 'usia') {
             div.innerHTML = `
-                <div class="map-legend-title">Dominasi Kelompok Usia</div>
+                <div class="map-legend-title">Rentang Usia</div>
                 <div class="map-legend-item">
                     <span class="map-legend-color" style="background:#f97316"></span>
                     <span>Usia &lt; 1 Tahun (Bayi)</span>
@@ -421,22 +421,22 @@
     function getColorKasus(kecData, type) {
         if (!kecData || !kecData.has_data) return '#cbd5e1'; // Grey jika belum ada data
 
-        // --- LAYER 2: LOGIKA DOMINASI GENDER (Laki-Laki vs Perempuan) ---
+        // --- LAYER 2: LOGIKA PEWARNAAN JENIS KELAMIN (Laki-Laki vs Perempuan) ---
         if (type === 'gender') {
             const l = kecData.kasus_l || 0;
             const p = kecData.kasus_p || 0;
             if (l === 0 && p === 0) return '#cbd5e1'; // Abu-abu jika kasus 0
-            if (l > p) return '#3b82f6';              // Biru: Dominan Laki-Laki
-            if (p > l) return '#ec4899';              // Pink/Merah Muda: Dominan Perempuan
+            if (l > p) return '#3b82f6';              // Biru: Laki-Laki Lebih Banyak
+            if (p > l) return '#ec4899';              // Pink/Merah Muda: Perempuan Lebih Banyak
             return '#a855f7';                         // Ungu: Jumlah Sama Banyak (Seimbang)
         } 
-        // --- LAYER 3: LOGIKA DOMINASI KELOMPOK USIA (<1 Thn Bayi vs 1-5 Thn Balita) ---
+        // --- LAYER 3: LOGIKA PEWARNAAN RENTANG USIA (<1 Thn Bayi vs 1-5 Thn Balita) ---
         else if (type === 'usia') {
             const bayi = kecData.kasus_bayi || 0;
             const balita = kecData.kasus_balita || 0;
             if (bayi === 0 && balita === 0) return '#cbd5e1'; // Abu-abu jika kasus 0
-            if (bayi > balita) return '#f97316';               // Oranye: Dominan Usia <1 Tahun (Bayi)
-            if (balita > bayi) return '#14b8a6';               // Teal: Dominan Usia 1-<5 Tahun (Balita)
+            if (bayi > balita) return '#f97316';               // Oranye: Usia <1 Tahun (Bayi) Lebih Banyak
+            if (balita > bayi) return '#14b8a6';               // Teal: Usia 1-<5 Tahun (Balita) Lebih Banyak
             return '#8b5cf6';                                  // Ungu: Jumlah Sama Banyak (Seimbang)
         } 
         // --- LAYER 1: LOGIKA TOTAL KASUS PNEUMONIA ---
@@ -478,19 +478,19 @@
 
                 let popupContent = `<h4>${kecName}</h4>`;
 
-                // --- POPUP UNTUK LAYER GENDER ---
+                // --- POPUP UNTUK LAYER JENIS KELAMIN ---
                 if (currentKasusLayerType === 'gender') {
                     const l = kecData && kecData.has_data ? (kecData.kasus_l || 0) : 0;
                     const p = kecData && kecData.has_data ? (kecData.kasus_p || 0) : 0;
                     let domText = 'Belum Ada Data';
                     if (kecData && kecData.has_data && (l > 0 || p > 0)) {
-                        if (l > p) domText = '👨 Laki-Laki Lebih Banyak';
-                        else if (p > l) domText = '👩 Perempuan Lebih Banyak';
-                        else domText = '⚖️ Jumlah Sama Banyak';
+                        if (l > p) domText = 'Laki-Laki Lebih Banyak';
+                        else if (p > l) domText = 'Perempuan Lebih Banyak';
+                        else domText = 'Jumlah Sama Banyak';
                     }
                     popupContent += `
                         <div class="popup-stat">
-                            <span>Dominasi Gender</span>
+                            <span>Jenis Kelamin</span>
                             <strong>${domText}</strong>
                         </div>
                         <div class="popup-stat">
@@ -503,19 +503,19 @@
                         </div>
                     `;
                 } 
-                // --- POPUP UNTUK LAYER KELOMPOK USIA ---
+                // --- POPUP UNTUK LAYER RENTANG USIA ---
                 else if (currentKasusLayerType === 'usia') {
                     const bayi = kecData && kecData.has_data ? (kecData.kasus_bayi || 0) : 0;
                     const balita = kecData && kecData.has_data ? (kecData.kasus_balita || 0) : 0;
                     let domText = 'Belum Ada Data';
                     if (kecData && kecData.has_data && (bayi > 0 || balita > 0)) {
-                        if (bayi > balita) domText = '👶 Usia <1 Tahun (Bayi) Lebih Banyak';
-                        else if (balita > bayi) domText = '🧒 Usia 1-<5 Tahun (Balita) Lebih Banyak';
-                        else domText = '⚖️ Jumlah Sama Banyak';
+                        if (bayi > balita) domText = 'Usia <1 Tahun (Bayi) Lebih Banyak';
+                        else if (balita > bayi) domText = 'Usia 1-<5 Tahun (Balita) Lebih Banyak';
+                        else domText = 'Jumlah Sama Banyak';
                     }
                     popupContent += `
                         <div class="popup-stat">
-                            <span>Dominasi Usia</span>
+                            <span>Rentang Usia</span>
                             <strong>${domText}</strong>
                         </div>
                         <div class="popup-stat">
@@ -867,17 +867,43 @@
                     icon: createPuskesmasIcon()
                 }).addTo(targetMap);
 
+                let extraContent = '';
+                if (pusk.has_kasus_data) {
+                    const statusText = pusk.memenuhi_standar ? 'Memenuhi Standar' : 'Tidak Memenuhi Standar';
+                    const statusColor = pusk.memenuhi_standar ? '#059669' : '#dc2626';
+                    extraContent = `
+                        <div style="font-size: 11px; color: #334155; margin-top: 6px; padding-top: 6px; border-top: 1px solid #e2e8f0;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 2px;">
+                                <span>Total Kasus:</span> <strong>${(pusk.kasus || 0).toLocaleString('id-ID')}</strong>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 2px;">
+                                <span>Target Penemuan:</span> <strong>${(pusk.target || 0).toLocaleString('id-ID')}</strong>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 2px;">
+                                <span>Cakupan Penemuan:</span> <strong style="color: #0284c7;">${pusk.cakupan_penemuan}%</strong>
+                            </div>
+                            <div style="margin-top: 4px; color: ${statusColor}; font-weight: 700;">
+                                ${statusText}
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    extraContent = `
+                        <div style="font-size: 11px; color: #94a3b8; margin-top: 6px; padding-top: 6px; border-top: 1px solid #e2e8f0;">
+                            Belum ada data kasus
+                        </div>
+                    `;
+                }
+
                 marker.bindPopup(`
-                    <div style="font-family: inherit; padding: 4px;">
-                        <h4 style="margin: 0 0 6px 0; font-size: 14px; font-weight: 700; color: #0f172a; display: flex; align-items: center; gap: 6px;">
+                    <div style="font-family: inherit; padding: 4px; min-width: 170px;">
+                        <h4 style="margin: 0 0 6px 0; font-size: 13px; font-weight: 700; color: #0f172a; display: flex; align-items: center; gap: 6px;">
                             <i class="fas fa-hospital" style="color: #0284c7;"></i> Puskesmas ${pusk.nama_puskesmas}
                         </h4>
-                        <div style="font-size: 12px; color: #475569; margin-bottom: 4px;">
+                        <div style="font-size: 11px; color: #475569; margin-bottom: 4px;">
                             <strong>Kecamatan:</strong> ${pusk.kecamatan}
                         </div>
-                        <div style="font-size: 11px; color: #94a3b8;">
-                            Lat: ${pusk.latitude}, Lng: ${pusk.longitude}
-                        </div>
+                        ${extraContent}
                     </div>
                 `);
             }

@@ -118,8 +118,22 @@ class PageController extends Controller
         }
         unset($item);
 
-        // 4. Memanggil Data Lokasi Puskesmas
+        // 4. Memanggil Data Lokasi Puskesmas & Menambahkan Data Cakupan Penemuan Per Puskesmas
         $puskesmasList = Puskesmas::whereNotNull('latitude')->whereNotNull('longitude')->get();
+        $pkmKasusData = \App\Models\KasusPneumonia::getAgregasiPerPuskesmas()->keyBy('puskesmas_id');
+
+        foreach ($puskesmasList as $pkm) {
+            $kasusObj = $pkmKasusData[$pkm->id] ?? null;
+            $kasusVal = $kasusObj ? (int)$kasusObj->kasus : 0;
+            $targetVal = $kasusObj ? (int)$kasusObj->target : 0;
+            $cakupanVal = $targetVal > 0 ? round(($kasusVal / $targetVal) * 100, 1) : 0;
+
+            $pkm->kasus = $kasusVal;
+            $pkm->target = $targetVal;
+            $pkm->cakupan_penemuan = $cakupanVal;
+            $pkm->memenuhi_standar = ($targetVal > 0 && $cakupanVal >= 100);
+            $pkm->has_kasus_data = ($kasusObj !== null && ($targetVal > 0 || $kasusVal > 0));
+        }
 
         // 5. Meneruskan data hasil olahan Model ke View Spasial
         return view('pages.pemetaan', [
