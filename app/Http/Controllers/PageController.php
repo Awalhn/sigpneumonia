@@ -102,7 +102,14 @@ class PageController extends Controller
 
         try {
             $kasusData = \App\Models\KasusPneumonia::with('puskesmas')
-                ->selectRaw('puskesmas_id, SUM(COALESCE(pneumonia_kurang_1_l,0) + COALESCE(pneumonia_kurang_1_p,0) + COALESCE(pneumonia_1_5_l,0) + COALESCE(pneumonia_1_5_p,0) + COALESCE(pneumonia_berat_kurang_1_l,0) + COALESCE(pneumonia_berat_kurang_1_p,0) + COALESCE(pneumonia_berat_1_5_l,0) + COALESCE(pneumonia_berat_1_5_p,0)) as kasus, SUM(target_penemuan_kasus_pneumonia) as target, SUM(populasi_balita) as populasi')
+                ->selectRaw('puskesmas_id, 
+                    SUM(COALESCE(pneumonia_kurang_1_l,0) + COALESCE(pneumonia_kurang_1_p,0) + COALESCE(pneumonia_1_5_l,0) + COALESCE(pneumonia_1_5_p,0) + COALESCE(pneumonia_berat_kurang_1_l,0) + COALESCE(pneumonia_berat_kurang_1_p,0) + COALESCE(pneumonia_berat_1_5_l,0) + COALESCE(pneumonia_berat_1_5_p,0)) as kasus,
+                    SUM(COALESCE(pneumonia_kurang_1_l,0) + COALESCE(pneumonia_1_5_l,0) + COALESCE(pneumonia_berat_kurang_1_l,0) + COALESCE(pneumonia_berat_1_5_l,0)) as kasus_l,
+                    SUM(COALESCE(pneumonia_kurang_1_p,0) + COALESCE(pneumonia_1_5_p,0) + COALESCE(pneumonia_berat_kurang_1_p,0) + COALESCE(pneumonia_berat_1_5_p,0)) as kasus_p,
+                    SUM(COALESCE(pneumonia_kurang_1_l,0) + COALESCE(pneumonia_kurang_1_p,0) + COALESCE(pneumonia_berat_kurang_1_l,0) + COALESCE(pneumonia_berat_kurang_1_p,0)) as kasus_bayi,
+                    SUM(COALESCE(pneumonia_1_5_l,0) + COALESCE(pneumonia_1_5_p,0) + COALESCE(pneumonia_berat_1_5_l,0) + COALESCE(pneumonia_berat_1_5_p,0)) as kasus_balita,
+                    SUM(target_penemuan_kasus_pneumonia) as target, 
+                    SUM(populasi_balita) as populasi')
                 ->groupBy('puskesmas_id')
                 ->get();
 
@@ -121,6 +128,10 @@ class PageController extends Controller
                         $kecMap[$kecName] = [
                             'nama' => $kecName,
                             'kasus' => 0,
+                            'kasus_l' => 0,
+                            'kasus_p' => 0,
+                            'kasus_bayi' => 0,
+                            'kasus_balita' => 0,
                             'target' => 0,
                             'populasi' => 0,
                             'imunisasi_sum' => 0, 'imunisasi_count' => 0,
@@ -130,6 +141,10 @@ class PageController extends Controller
                         ];
                     }
                     $kecMap[$kecName]['kasus'] += $kd->kasus;
+                    $kecMap[$kecName]['kasus_l'] += $kd->kasus_l;
+                    $kecMap[$kecName]['kasus_p'] += $kd->kasus_p;
+                    $kecMap[$kecName]['kasus_bayi'] += $kd->kasus_bayi;
+                    $kecMap[$kecName]['kasus_balita'] += $kd->kasus_balita;
                     $kecMap[$kecName]['target'] += $kd->target;
                     $kecMap[$kecName]['populasi'] += $kd->populasi;
 
@@ -164,6 +179,10 @@ class PageController extends Controller
                 $kecamatan[] = [
                     'nama' => $kecName,
                     'kasus' => $val['kasus'],
+                    'kasus_l' => $val['kasus_l'],
+                    'kasus_p' => $val['kasus_p'],
+                    'kasus_bayi' => $val['kasus_bayi'],
+                    'kasus_balita' => $val['kasus_balita'],
                     'incidence_rate' => $irNilai,
                     'imunisasi' => $imunisasiVal,
                     'pcv' => $pcvVal,

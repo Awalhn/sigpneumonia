@@ -58,14 +58,14 @@
         </div>
     </div>
 
-    {{-- ===== PETA 2: Jumlah Kasus Pneumonia (Standalone) ===== --}}
+    {{-- ===== PETA 2: Jumlah Kasus Pneumonia ===== --}}
     <div class="map-page" style="margin-bottom: 2rem;">
         <div class="container">
             <div style="background: white; border-radius: 12px; padding: 1.5rem; box-shadow: 0 4px 12px rgba(0,0,0,0.08); border: 1px solid var(--gray-200);">
                 <h2 style="font-size: 1.15rem; font-weight: 700; color: #1e293b; margin-bottom: 0.25rem;">
-                    <i class="fas fa-viruses" style="color: #e74c3c; margin-right: 8px;"></i>Peta Jumlah Kasus Pneumonia pada Balita
+                    <i class="fas fa-viruses" style="color: #e74c3c; margin-right: 8px;"></i>Peta Sebaran Kasus Pneumonia pada Balita
                 </h2>
-                <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 1rem;">Wilayah berdasarkan jumlah kasus pneumonia per kecamatan (Tinggi, Sedang, Rendah)</p>
+                <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 1rem;">Wilayah berdasarkan total kasus, dominasi gender, dan kelompok usia per kecamatan</p>
                 
                 {{-- Filter Peta 2 --}}
                 <div style="display: flex; gap: 1rem; margin-bottom: 1rem; align-items: flex-end;">
@@ -100,8 +100,28 @@
                     </div>
                 </div>
 
-                <div class="map-container" style="border-radius: 10px; overflow: hidden; border: 1px solid var(--gray-200);">
-                    <div id="mapKasus" style="height: 450px; width: 100%;"></div>
+                <div class="map-wrapper">
+                    {{-- Sidebar Layer --}}
+                    <aside class="map-sidebar">
+                        <h3 class="map-sidebar-title"><i class="fas fa-layer-group"></i> Layer Peta Kasus</h3>
+                        <div class="layer-kasus-option active" data-layer="total_kasus" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; border-radius: 8px; cursor: pointer; margin-bottom: 0.25rem; transition: background 0.2s; background: var(--primary-50); border-left: 3px solid var(--primary-500);">
+                            <input type="radio" name="layerKasus" id="layerTotalKasus" value="total_kasus" checked style="accent-color: var(--primary-500);">
+                            <label for="layerTotalKasus" style="font-size: 0.875rem; font-weight: 500; color: var(--gray-700); cursor: pointer;">Total Kasus Pneumonia</label>
+                        </div>
+                        <div class="layer-kasus-option" data-layer="gender" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; border-radius: 8px; cursor: pointer; margin-bottom: 0.25rem; transition: background 0.2s;">
+                            <input type="radio" name="layerKasus" id="layerGender" value="gender" style="accent-color: var(--primary-500);">
+                            <label for="layerGender" style="font-size: 0.875rem; font-weight: 500; color: var(--gray-700); cursor: pointer;">Dominasi Gender (L / P)</label>
+                        </div>
+                        <div class="layer-kasus-option" data-layer="usia" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; border-radius: 8px; cursor: pointer; margin-bottom: 0.25rem; transition: background 0.2s;">
+                            <input type="radio" name="layerKasus" id="layerUsia" value="usia" style="accent-color: var(--primary-500);">
+                            <label for="layerUsia" style="font-size: 0.875rem; font-weight: 500; color: var(--gray-700); cursor: pointer;">Dominasi Kelompok Usia</label>
+                        </div>
+                    </aside>
+
+                    {{-- Map Container --}}
+                    <div class="map-container" style="border-radius: 10px; overflow: hidden; border: 1px solid var(--gray-200);">
+                        <div id="mapKasus" style="height: 450px; width: 100%;"></div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -290,7 +310,7 @@
     };
     legendCakupan.addTo(mapCakupan);
 
-    // ===== PETA 2: Jumlah Kasus Pneumonia (Standalone) =====
+    // ===== PETA 2: Jumlah Kasus Pneumonia =====
     const mapKasus = L.map('mapKasus', {
         center: [-8.1845, 113.6681],
         zoom: 11,
@@ -304,10 +324,217 @@
     }).addTo(mapKasus);
 
     const kecamatanData = @json($kecamatan);
+    let currentKasusLayerType = 'total_kasus';
+    let geojsonKasusLayer = null;
+    let kasusGeojsonData = null;
 
-    function getColorKasus(kecData) {
-        // Logika pewarnaan dikosongkan sementara
-        return '#cbd5e1';
+    // Legend control for Map 2
+    const legendKasus = L.control({ position: 'bottomright' });
+    legendKasus.onAdd = function() {
+        const div = L.DomUtil.create('div', 'map-legend');
+        div.id = 'legendKasusContent';
+        return div;
+    };
+    legendKasus.addTo(mapKasus);
+
+    function updateKasusLegend(type) {
+        const div = document.getElementById('legendKasusContent');
+        if (!div) return;
+
+        if (type === 'gender') {
+            div.innerHTML = `
+                <div class="map-legend-title">Dominasi Gender</div>
+                <div class="map-legend-item">
+                    <span class="map-legend-color" style="background:#3b82f6"></span>
+                    <span>Laki-Laki (Dominan)</span>
+                </div>
+                <div class="map-legend-item">
+                    <span class="map-legend-color" style="background:#ec4899"></span>
+                    <span>Perempuan (Dominan)</span>
+                </div>
+                <div class="map-legend-item">
+                    <span class="map-legend-color" style="background:#a855f7"></span>
+                    <span>Seimbang (Sama Banyak)</span>
+                </div>
+                <div class="map-legend-item">
+                    <span class="map-legend-color" style="background:#cbd5e1"></span>
+                    <span>Belum ada data</span>
+                </div>
+                <div class="map-legend-item" style="margin-top: 6px; border-top: 1px dashed #cbd5e1; padding-top: 6px;">
+                    <span style="display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: #0284c7; color: white; font-size: 9px; margin-right: 6px;"><i class="fas fa-hospital"></i></span>
+                    <span>Lokasi Puskesmas</span>
+                </div>
+            `;
+        } else if (type === 'usia') {
+            div.innerHTML = `
+                <div class="map-legend-title">Dominasi Kelompok Usia</div>
+                <div class="map-legend-item">
+                    <span class="map-legend-color" style="background:#f97316"></span>
+                    <span>Usia &lt; 1 Tahun (Bayi)</span>
+                </div>
+                <div class="map-legend-item">
+                    <span class="map-legend-color" style="background:#14b8a6"></span>
+                    <span>Usia 1 - &lt;5 Tahun</span>
+                </div>
+                <div class="map-legend-item">
+                    <span class="map-legend-color" style="background:#8b5cf6"></span>
+                    <span>Seimbang (Sama Banyak)</span>
+                </div>
+                <div class="map-legend-item">
+                    <span class="map-legend-color" style="background:#cbd5e1"></span>
+                    <span>Belum ada data</span>
+                </div>
+                <div class="map-legend-item" style="margin-top: 6px; border-top: 1px dashed #cbd5e1; padding-top: 6px;">
+                    <span style="display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: #0284c7; color: white; font-size: 9px; margin-right: 6px;"><i class="fas fa-hospital"></i></span>
+                    <span>Lokasi Puskesmas</span>
+                </div>
+            `;
+        } else {
+            div.innerHTML = `
+                <div class="map-legend-title">Tingkat Total Kasus</div>
+                <div class="map-legend-item">
+                    <span class="map-legend-color" style="background:#e74c3c"></span>
+                    <span>Tinggi</span>
+                </div>
+                <div class="map-legend-item">
+                    <span class="map-legend-color" style="background:#f1c40f"></span>
+                    <span>Sedang</span>
+                </div>
+                <div class="map-legend-item">
+                    <span class="map-legend-color" style="background:#2ecc71"></span>
+                    <span>Rendah</span>
+                </div>
+                <div class="map-legend-item">
+                    <span class="map-legend-color" style="background:#cbd5e1"></span>
+                    <span>Belum ada data</span>
+                </div>
+                <div class="map-legend-item" style="margin-top: 6px; border-top: 1px dashed #cbd5e1; padding-top: 6px;">
+                    <span style="display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: #0284c7; color: white; font-size: 9px; margin-right: 6px;"><i class="fas fa-hospital"></i></span>
+                    <span>Lokasi Puskesmas</span>
+                </div>
+            `;
+        }
+    }
+
+    function getColorKasus(kecData, type) {
+        if (!kecData || !kecData.has_data) return '#cbd5e1';
+
+        if (type === 'gender') {
+            const l = kecData.kasus_l || 0;
+            const p = kecData.kasus_p || 0;
+            if (l === 0 && p === 0) return '#cbd5e1';
+            if (l > p) return '#3b82f6';
+            if (p > l) return '#ec4899';
+            return '#a855f7';
+        } else if (type === 'usia') {
+            const bayi = kecData.kasus_bayi || 0;
+            const balita = kecData.kasus_balita || 0;
+            if (bayi === 0 && balita === 0) return '#cbd5e1';
+            if (bayi > balita) return '#f97316';
+            if (balita > bayi) return '#14b8a6';
+            return '#8b5cf6';
+        } else {
+            const k = kecData.kasus || 0;
+            if (k === 0) return '#cbd5e1';
+            if (k >= 50) return '#e74c3c';
+            if (k >= 20) return '#f1c40f';
+            return '#2ecc71';
+        }
+    }
+
+    function renderKasusMap() {
+        if (!kasusGeojsonData) return;
+
+        if (geojsonKasusLayer) {
+            mapKasus.removeLayer(geojsonKasusLayer);
+        }
+
+        geojsonKasusLayer = L.geoJSON(kasusGeojsonData, {
+            style: function(feature) {
+                const kecName = feature.properties.NAME_3 || feature.properties.name || feature.properties.NAMOBJ || '';
+                const kecData = kecamatanData.find(k => k.nama.toLowerCase() === kecName.toLowerCase());
+
+                return {
+                    fillColor: getColorKasus(kecData, currentKasusLayerType),
+                    weight: 2,
+                    opacity: 1,
+                    color: '#000000',
+                    fillOpacity: 0.6,
+                };
+            },
+            onEachFeature: function(feature, layer) {
+                const kecName = feature.properties.NAME_3 || feature.properties.name || feature.properties.NAMOBJ || 'Unknown';
+                const kecData = kecamatanData.find(k => k.nama.toLowerCase() === kecName.toLowerCase());
+
+                let popupContent = `<h4>${kecName}</h4>`;
+
+                if (currentKasusLayerType === 'gender') {
+                    const l = kecData && kecData.has_data ? (kecData.kasus_l || 0) : 0;
+                    const p = kecData && kecData.has_data ? (kecData.kasus_p || 0) : 0;
+                    let domText = 'Belum Ada Data';
+                    if (kecData && kecData.has_data && (l > 0 || p > 0)) {
+                        if (l > p) domText = '👨 Laki-Laki Lebih Banyak';
+                        else if (p > l) domText = '👩 Perempuan Lebih Banyak';
+                        else domText = '⚖️ Jumlah Sama Banyak';
+                    }
+                    popupContent += `
+                        <div class="popup-stat">
+                            <span>Dominasi Gender</span>
+                            <strong>${domText}</strong>
+                        </div>
+                        <div class="popup-stat">
+                            <span>Kasus Laki-Laki</span>
+                            <strong>${kecData && kecData.has_data ? l.toLocaleString('id-ID') : '-'}</strong>
+                        </div>
+                        <div class="popup-stat">
+                            <span>Kasus Perempuan</span>
+                            <strong>${kecData && kecData.has_data ? p.toLocaleString('id-ID') : '-'}</strong>
+                        </div>
+                    `;
+                } else if (currentKasusLayerType === 'usia') {
+                    const bayi = kecData && kecData.has_data ? (kecData.kasus_bayi || 0) : 0;
+                    const balita = kecData && kecData.has_data ? (kecData.kasus_balita || 0) : 0;
+                    let domText = 'Belum Ada Data';
+                    if (kecData && kecData.has_data && (bayi > 0 || balita > 0)) {
+                        if (bayi > balita) domText = '👶 Usia &lt;1 Tahun (Bayi) Lebih Banyak';
+                        else if (balita > bayi) domText = '🧒 Usia 1-&lt;5 Tahun Lebih Banyak';
+                        else domText = '⚖️ Jumlah Sama Banyak';
+                    }
+                    popupContent += `
+                        <div class="popup-stat">
+                            <span>Dominasi Usia</span>
+                            <strong>${domText}</strong>
+                        </div>
+                        <div class="popup-stat">
+                            <span>Usia &lt;1 Tahun (Bayi)</span>
+                            <strong>${kecData && kecData.has_data ? bayi.toLocaleString('id-ID') : '-'}</strong>
+                        </div>
+                        <div class="popup-stat">
+                            <span>Usia 1-&lt;5 Tahun</span>
+                            <strong>${kecData && kecData.has_data ? balita.toLocaleString('id-ID') : '-'}</strong>
+                        </div>
+                    `;
+                } else {
+                    popupContent += `
+                        <div class="popup-stat">
+                            <span>Total Kasus Pneumonia</span>
+                            <strong>${kecData && kecData.has_data ? kecData.kasus.toLocaleString('id-ID') : 'Belum ada data'}</strong>
+                        </div>
+                    `;
+                }
+
+                layer.bindPopup(popupContent);
+
+                layer.on('mouseover', function() {
+                    this.setStyle({ fillOpacity: 0.8, weight: 3, color: '#000000' });
+                });
+                layer.on('mouseout', function() {
+                    this.setStyle({ fillOpacity: 0.6, weight: 2, color: '#000000' });
+                });
+            }
+        }).addTo(mapKasus);
+
+        updateKasusLegend(currentKasusLayerType);
     }
 
     fetch('{{ asset("misc/kecamatan-jember.geojson") }}')
@@ -316,72 +543,30 @@
             return response.json();
         })
         .then(data => {
-            L.geoJSON(data, {
-                style: function(feature) {
-                    const kecName = feature.properties.NAME_3 || feature.properties.name || feature.properties.NAMOBJ || '';
-                    const kecData = kecamatanData.find(k => k.nama.toLowerCase() === kecName.toLowerCase());
-
-                    return {
-                        fillColor: getColorKasus(kecData),
-                        weight: 2,
-                        opacity: 1,
-                        color: '#000000',
-                        fillOpacity: 0.6,
-                    };
-                },
-                onEachFeature: function(feature, layer) {
-                    const kecName = feature.properties.NAME_3 || feature.properties.name || feature.properties.NAMOBJ || 'Unknown';
-                    const kecData = kecamatanData.find(k => k.nama.toLowerCase() === kecName.toLowerCase());
-
-                    layer.bindPopup(`
-                        <h4>${kecName}</h4>
-                        <div class="popup-stat">
-                            <span>Jumlah Kasus</span>
-                            <strong>${kecData && kecData.has_data ? kecData.kasus.toLocaleString('id-ID') : 'Belum ada data'}</strong>
-                        </div>
-                    `);
-
-                    layer.on('mouseover', function() {
-                        this.setStyle({ fillOpacity: 0.8, weight: 3, color: '#000000' });
-                    });
-                    layer.on('mouseout', function() {
-                        this.setStyle({ fillOpacity: 0.6, weight: 2, color: '#000000' });
-                    });
-                }
-            }).addTo(mapKasus);
+            kasusGeojsonData = data;
+            renderKasusMap();
         })
         .catch(err => console.log('GeoJSON Kasus error:', err.message));
 
-    // Legend for Kasus map
-    const legendKasus = L.control({ position: 'bottomright' });
-    legendKasus.onAdd = function() {
-        const div = L.DomUtil.create('div', 'map-legend');
-        div.innerHTML = `
-            <div class="map-legend-title">Tingkat Kasus</div>
-            <div class="map-legend-item">
-                <span class="map-legend-color" style="background:#e74c3c"></span>
-                <span>Tinggi</span>
-            </div>
-            <div class="map-legend-item">
-                <span class="map-legend-color" style="background:#f1c40f"></span>
-                <span>Sedang</span>
-            </div>
-            <div class="map-legend-item">
-                <span class="map-legend-color" style="background:#2ecc71"></span>
-                <span>Rendah</span>
-            </div>
-            <div class="map-legend-item">
-                <span class="map-legend-color" style="background:#cbd5e1"></span>
-                <span>Belum ada data</span>
-            </div>
-            <div class="map-legend-item" style="margin-top: 6px; border-top: 1px dashed #cbd5e1; padding-top: 6px;">
-                <span style="display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: #0284c7; color: white; font-size: 9px; margin-right: 6px;"><i class="fas fa-hospital"></i></span>
-                <span>Lokasi Puskesmas</span>
-            </div>
-        `;
-        return div;
-    };
-    legendKasus.addTo(mapKasus);
+    // Layer switcher logic for Kasus map
+    document.querySelectorAll('.layer-kasus-option').forEach(function(option) {
+        option.addEventListener('click', function() {
+            document.querySelectorAll('.layer-kasus-option').forEach(o => {
+                o.classList.remove('active');
+                o.style.background = 'transparent';
+                o.style.borderLeft = 'none';
+            });
+            this.classList.add('active');
+            this.style.background = 'var(--primary-50)';
+            this.style.borderLeft = '3px solid var(--primary-500)';
+            const radio = this.querySelector('input[type="radio"]');
+            if (radio) {
+                radio.checked = true;
+                currentKasusLayerType = radio.value;
+                renderKasusMap();
+            }
+        });
+    });
 
     // ===== PETA 3: Indikator Faktor Risiko =====
     const map = L.map('map', {
