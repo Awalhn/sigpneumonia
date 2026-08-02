@@ -179,50 +179,58 @@
         });
     });
 
+    // ===== LOGIKA PERHITUNGAN REAL-TIME FORM INPUT KASUS PNEUMONIA =====
     function calculateRow(id) {
         const row = document.getElementById('row-' + id);
         if (!row) return;
 
+        // Helper fungsi untuk mengambil nilai input numerik (default 0 jika kosong)
         const getVal = (selector) => {
             const el = row.querySelector(selector);
             return el ? (parseFloat(el.value) || 0) : 0;
         };
 
+        // 1. Ambil nilai input Kasus Pneumonia Non-Berat (Usia <1 thn & 1-5 thn L/P)
         const pk1L = getVal('.p-k1-l');
         const pk1P = getVal('.p-k1-p');
         const p15L = getVal('.p-15-l');
         const p15P = getVal('.p-15-p');
 
+        // 2. Ambil nilai input Kasus Pneumonia Berat (Usia <1 thn & 1-5 thn L/P)
         const pbk1L = getVal('.pb-k1-l');
         const pbk1P = getVal('.pb-k1-p');
         const pb15L = getVal('.pb-15-l');
         const pb15P = getVal('.pb-15-p');
 
+        // 3. Ambil data populasi balita & target penemuan
         const populasiVal = getVal('.populasi-input');
         const targetVal = getVal('.target-input');
 
-        // Calculated totals
-        const jK1L = pk1L + pbk1L;
-        const jK1P = pk1P + pbk1P;
-        const j15L = p15L + pb15L;
-        const j15P = p15P + pb15P;
+        // 4. Logika Kalkulasi Jumlah Kasus per Kelompok Usia (Non-Berat + Berat)
+        const jK1L = pk1L + pbk1L; // Total Usia <1 thn Laki-Laki
+        const jK1P = pk1P + pbk1P; // Total Usia <1 thn Perempuan
+        const j15L = p15L + pb15L; // Total Usia 1-5 thn Laki-Laki
+        const j15P = p15P + pb15P; // Total Usia 1-5 thn Perempuan
 
-        const subL = jK1L + j15L;
-        const subP = jK1P + j15P;
-        const totalPneumonia = subL + subP;
+        // 5. Logika Kalkulasi Sub Total Gender & Total Pneumonia (Kolom Kuning)
+        const subL = jK1L + j15L;           // Sub Total Laki-Laki
+        const subP = jK1P + j15P;           // Sub Total Perempuan
+        const totalPneumonia = subL + subP; // Total Seluruh Pneumonia
 
         const isHasData = pk1L > 0 || pk1P > 0 || p15L > 0 || p15P > 0 || pbk1L > 0 || pbk1P > 0 || pb15L > 0 || pb15P > 0;
 
+        // 6. Update tampilan sel tabel per kelompok usia & gender
         document.getElementById('j-k1-l-' + id).textContent = isHasData || jK1L > 0 ? jK1L : '-';
         document.getElementById('j-k1-p-' + id).textContent = isHasData || jK1P > 0 ? jK1P : '-';
         document.getElementById('j-15-l-' + id).textContent = isHasData || j15L > 0 ? j15L : '-';
         document.getElementById('j-15-p-' + id).textContent = isHasData || j15P > 0 ? j15P : '-';
 
+        // 7. Update tampilan sel Sub Total & Total Pneumonia di tabel
         document.getElementById('sub-l-' + id).textContent = isHasData || subL > 0 ? subL : '-';
         document.getElementById('sub-p-' + id).textContent = isHasData || subP > 0 ? subP : '-';
         document.getElementById('tot-pneu-' + id).textContent = isHasData || totalPneumonia > 0 ? totalPneumonia : '-';
 
-        // IR
+        // 8. Logika Perhitungan Real-time Incidence Rate (IR = (Total Kasus / Populasi) * 1000)
         const irCell = document.getElementById('ir-' + id);
         if (populasiVal > 0 && totalPneumonia > 0) {
             irCell.textContent = ((totalPneumonia / populasiVal) * 1000).toFixed(2);
@@ -230,7 +238,7 @@
             irCell.textContent = '-';
         }
 
-        // Cakupan
+        // 9. Logika Perhitungan Real-time Cakupan Penemuan (%) = (Total Kasus / Target) * 100%
         const cakupanCell = document.getElementById('cakupan-' + id);
         if (targetVal > 0 && totalPneumonia > 0) {
             cakupanCell.textContent = ((totalPneumonia / targetVal) * 100).toFixed(2) + '%';

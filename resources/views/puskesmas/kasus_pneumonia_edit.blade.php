@@ -149,10 +149,12 @@
 
 @push('scripts')
 <script>
+    // ===== LOGIKA PERHITUNGAN REAL-TIME TOTAL KASUS PNEUMONIA BALITA FORM PUSKESMAS =====
     document.addEventListener("DOMContentLoaded", function() {
         const calcInputs = document.querySelectorAll('.calc-input');
         const displayTotal = document.getElementById('displayTotalPneumonia');
 
+        // Fungsi kalkulasi real-time penjumlahan seluruh bidang input kasus
         function updateTotal() {
             let sum = 0;
             calcInputs.forEach(input => {
@@ -162,10 +164,12 @@
             displayTotal.value = sum > 0 ? sum : '';
         }
 
+        // Listener event saat nilai input diubah oleh pengguna
         calcInputs.forEach(input => {
             input.addEventListener('input', updateTotal);
         });
 
+        // Jalankan kalkulasi awal saat halaman dimuat
         updateTotal();
     });
 </script>
