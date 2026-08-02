@@ -98,116 +98,16 @@ class PageController extends Controller
      */
     public function pemetaan()
     {
-        $kecamatan = [];
-        $cakupan = [];
+        // 1. Memanggil Logika Model: Agregasi data kasus & indikator kesehatan per Kecamatan
+        $dataAgregasi = \App\Models\KasusPneumonia::getAgregasiPerKecamatan();
 
-        try {
-            // Memanggil Logika Model: Agregasi query kasus pneumonia per Puskesmas (total, gender L/P, dan usia <1 & 1-5 thn)
-            $kasusData = \App\Models\KasusPneumonia::getAgregasiPerPuskesmas();
-
-            // Ambil data faktor risiko & imunisasi pendukung (dikunci berdasarkan puskesmas_id)
-            $idlData = \App\Models\ImunisasiDasarLengkap::with('puskesmas')->get()->keyBy('puskesmas_id');
-            $pcvData = \App\Models\VaksinasiPcv::with('puskesmas')->get()->keyBy('puskesmas_id');
-            $asiData = \App\Models\AsiEksklusif::with('puskesmas')->get()->keyBy('puskesmas_id');
-            $giziData = \App\Models\BalitaGiziBuruk::with('puskesmas')->get()->keyBy('puskesmas_id');
-
-            // ===== LOGIKA AGREGASI: PENGELOMPOKAN & PENJUMLAHAN PER KECAMATAN =====
-            // Karena 1 kecamatan bisa memiliki lebih dari 1 Puskesmas (misal: Kencong punya Puskesmas Kencong & Cakru),
-            // seluruh data Puskesmas di bawah kecamatan yang sama akan diakumulasikan (+=).
-            $kecMap = [];
-            foreach ($kasusData as $kd) {
-                if ($kd->puskesmas && $kd->puskesmas->kecamatan) {
-                    $kecName = $kd->puskesmas->kecamatan; // Nama Kecamatan (contoh: 'Kencong')
-                    $pkmId = $kd->puskesmas_id;
-
-                    // Inisialisasi wadah data kecamatan jika belum ada
-                    if (!isset($kecMap[$kecName])) {
-                        $kecMap[$kecName] = [
-                            'nama' => $kecName,
-                            'kasus' => 0,
-                            'kasus_l' => 0,
-                            'kasus_p' => 0,
-                            'kasus_bayi' => 0,
-                            'kasus_balita' => 0,
-                            'target' => 0,
-                            'populasi' => 0,
-                            'imunisasi_sum' => 0, 'imunisasi_count' => 0,
-                            'pcv_sum' => 0, 'pcv_count' => 0,
-                            'asi_sum' => 0, 'asi_count' => 0,
-                            'gizi_sum' => 0, 'gizi_count' => 0,
-                        ];
-                    }
-
-                    // Akumulasi penjumlahan kasus per kecamatan (Puskesmas 1 + Puskesmas 2 + dst)
-                    $kecMap[$kecName]['kasus'] += $kd->kasus;
-                    $kecMap[$kecName]['kasus_l'] += $kd->kasus_l;
-                    $kecMap[$kecName]['kasus_p'] += $kd->kasus_p;
-                    $kecMap[$kecName]['kasus_bayi'] += $kd->kasus_bayi;
-                    $kecMap[$kecName]['kasus_balita'] += $kd->kasus_balita;
-                    $kecMap[$kecName]['target'] += $kd->target;
-                    $kecMap[$kecName]['populasi'] += $kd->populasi;
-
-                    // Akumulasi indikator kesehatan lainnya per puskesmas
-                    if (isset($idlData[$pkmId])) {
-                        $kecMap[$kecName]['imunisasi_sum'] += $idlData[$pkmId]->persentase_idl;
-                        $kecMap[$kecName]['imunisasi_count']++;
-                    }
-                    if (isset($pcvData[$pkmId])) {
-                        $kecMap[$kecName]['pcv_sum'] += $pcvData[$pkmId]->persentase_pcv;
-                        $kecMap[$kecName]['pcv_count']++;
-                    }
-                    if (isset($asiData[$pkmId])) {
-                        $kecMap[$kecName]['asi_sum'] += $asiData[$pkmId]->persentase_asi;
-                        $kecMap[$kecName]['asi_count']++;
-                    }
-                    if (isset($giziData[$pkmId])) {
-                        $kecMap[$kecName]['gizi_sum'] += $giziData[$pkmId]->persentase_underweight;
-                        $kecMap[$kecName]['gizi_count']++;
-                    }
-                }
-            }
-
-            // ===== LOGIKA KALKULASI RATA-RATA & PENYUSUNAN ARRAY AKHIR UNTUK VIEW =====
-            foreach ($kecMap as $kecName => $val) {
-                $cakupanNilai = $val['target'] > 0 ? round(($val['kasus'] / $val['target']) * 100, 1) : 0;
-                $irNilai = $val['populasi'] > 0 ? round(($val['kasus'] / $val['populasi']) * 1000, 1) : 0;
-
-                $imunisasiVal = $val['imunisasi_count'] > 0 ? round($val['imunisasi_sum'] / $val['imunisasi_count'], 1) : 0;
-                $pcvVal = $val['pcv_count'] > 0 ? round($val['pcv_sum'] / $val['pcv_count'], 1) : 0;
-                $asiVal = $val['asi_count'] > 0 ? round($val['asi_sum'] / $val['asi_count'], 1) : 0;
-                $giziVal = $val['gizi_count'] > 0 ? round($val['gizi_sum'] / $val['gizi_count'], 1) : 0;
-
-                // Data per kecamatan yang dikirim ke Leaflet JavaScript
-                $kecamatan[] = [
-                    'nama' => $kecName,
-                    'kasus' => $val['kasus'],
-                    'kasus_l' => $val['kasus_l'],
-                    'kasus_p' => $val['kasus_p'],
-                    'kasus_bayi' => $val['kasus_bayi'],
-                    'kasus_balita' => $val['kasus_balita'],
-                    'incidence_rate' => $irNilai,
-                    'imunisasi' => $imunisasiVal,
-                    'pcv' => $pcvVal,
-                    'asi' => $asiVal,
-                    'gizi_buruk' => $giziVal,
-                    'has_data' => true,
-                ];
-
-                $cakupan[] = [
-                    'nama' => $kecName,
-                    'nilai' => $cakupanNilai,
-                    'memenuhi_standar' => ($cakupanNilai >= 100),
-                    'total_target' => $val['target'],
-                    'has_data' => true,
-                ];
-            }
-        } catch (\Exception $e) {}
-
+        // 2. Memanggil Data Lokasi Puskesmas
         $puskesmasList = Puskesmas::whereNotNull('latitude')->whereNotNull('longitude')->get();
 
+        // 3. Meneruskan data hasil olahan Model ke View Spasial
         return view('pages.pemetaan', [
-            'kecamatan' => $kecamatan,
-            'cakupan' => $cakupan,
+            'kecamatan' => $dataAgregasi['kecamatan'],
+            'cakupan' => $dataAgregasi['cakupan'],
             'puskesmasList' => $puskesmasList,
         ]);
     }
