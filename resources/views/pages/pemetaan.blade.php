@@ -337,6 +337,7 @@
     };
     legendKasus.addTo(mapKasus);
 
+    // ===== UPDATE KETERANGAN LEGENDA PETA KASUS SESUAI LAYER (Total, Gender, Usia) =====
     function updateKasusLegend(type) {
         const div = document.getElementById('legendKasusContent');
         if (!div) return;
@@ -416,29 +417,35 @@
         }
     }
 
+    // ===== LOGIKA DEDIKASI PEWARNAAN LAYER PETA KASUS (Total, Gender, Usia) =====
     function getColorKasus(kecData, type) {
-        if (!kecData || !kecData.has_data) return '#cbd5e1';
+        if (!kecData || !kecData.has_data) return '#cbd5e1'; // Grey jika belum ada data
 
+        // --- LAYER 2: LOGIKA DOMINASI GENDER (Laki-Laki vs Perempuan) ---
         if (type === 'gender') {
             const l = kecData.kasus_l || 0;
             const p = kecData.kasus_p || 0;
-            if (l === 0 && p === 0) return '#cbd5e1';
-            if (l > p) return '#3b82f6';
-            if (p > l) return '#ec4899';
-            return '#a855f7';
-        } else if (type === 'usia') {
+            if (l === 0 && p === 0) return '#cbd5e1'; // Abu-abu jika kasus 0
+            if (l > p) return '#3b82f6';              // Biru: Dominan Laki-Laki
+            if (p > l) return '#ec4899';              // Pink/Merah Muda: Dominan Perempuan
+            return '#a855f7';                         // Ungu: Jumlah Sama Banyak (Seimbang)
+        } 
+        // --- LAYER 3: LOGIKA DOMINASI KELOMPOK USIA (<1 Thn Bayi vs 1-5 Thn Balita) ---
+        else if (type === 'usia') {
             const bayi = kecData.kasus_bayi || 0;
             const balita = kecData.kasus_balita || 0;
-            if (bayi === 0 && balita === 0) return '#cbd5e1';
-            if (bayi > balita) return '#f97316';
-            if (balita > bayi) return '#14b8a6';
-            return '#8b5cf6';
-        } else {
+            if (bayi === 0 && balita === 0) return '#cbd5e1'; // Abu-abu jika kasus 0
+            if (bayi > balita) return '#f97316';               // Oranye: Dominan Usia <1 Tahun (Bayi)
+            if (balita > bayi) return '#14b8a6';               // Teal: Dominan Usia 1-<5 Tahun (Balita)
+            return '#8b5cf6';                                  // Ungu: Jumlah Sama Banyak (Seimbang)
+        } 
+        // --- LAYER 1: LOGIKA TOTAL KASUS PNEUMONIA ---
+        else {
             const k = kecData.kasus || 0;
             if (k === 0) return '#cbd5e1';
-            if (k >= 50) return '#e74c3c';
-            if (k >= 20) return '#f1c40f';
-            return '#2ecc71';
+            if (k >= 50) return '#e74c3c'; // Merah: Tinggi
+            if (k >= 20) return '#f1c40f'; // Kuning: Sedang
+            return '#2ecc71';              // Hijau: Rendah
         }
     }
 
