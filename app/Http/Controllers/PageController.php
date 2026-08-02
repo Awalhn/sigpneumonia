@@ -98,16 +98,33 @@ class PageController extends Controller
      */
     public function pemetaan()
     {
-        // 1. Memanggil Logika Model: Agregasi data kasus & indikator kesehatan per Kecamatan
-        $dataAgregasi = \App\Models\KasusPneumonia::getAgregasiPerKecamatan();
+        // 1. Memanggil Logika Model KasusPneumonia (Agregasi Kasus & Cakupan Penemuan per Kecamatan)
+        $kasusAgregasi = \App\Models\KasusPneumonia::getAgregasiPerKecamatan();
+        $kecamatan = $kasusAgregasi['kecamatan'] ?? [];
+        $cakupan = array_values($kasusAgregasi['cakupan'] ?? []);
 
-        // 2. Memanggil Data Lokasi Puskesmas
+        // 2. Memanggil Logika Model Indikator Faktor Risiko & Imunisasi Pendukung Masing-Masing
+        $idlKecamatan = \App\Models\ImunisasiDasarLengkap::getAgregasiPerKecamatan();
+        $pcvKecamatan = \App\Models\VaksinasiPcv::getAgregasiPerKecamatan();
+        $asiKecamatan = \App\Models\AsiEksklusif::getAgregasiPerKecamatan();
+        $giziKecamatan = \App\Models\BalitaGiziBuruk::getAgregasiPerKecamatan();
+
+        // 3. Menggabungkan nilai indikator pendukung dari masing-masing Model ke data kecamatan
+        foreach ($kecamatan as $kecName => &$item) {
+            $item['imunisasi'] = $idlKecamatan[$kecName] ?? 0;
+            $item['pcv'] = $pcvKecamatan[$kecName] ?? 0;
+            $item['asi'] = $asiKecamatan[$kecName] ?? 0;
+            $item['gizi_buruk'] = $giziKecamatan[$kecName] ?? 0;
+        }
+        unset($item);
+
+        // 4. Memanggil Data Lokasi Puskesmas
         $puskesmasList = Puskesmas::whereNotNull('latitude')->whereNotNull('longitude')->get();
 
-        // 3. Meneruskan data hasil olahan Model ke View Spasial
+        // 5. Meneruskan data hasil olahan Model ke View Spasial
         return view('pages.pemetaan', [
-            'kecamatan' => $dataAgregasi['kecamatan'],
-            'cakupan' => $dataAgregasi['cakupan'],
+            'kecamatan' => array_values($kecamatan),
+            'cakupan' => $cakupan,
             'puskesmasList' => $puskesmasList,
         ]);
     }

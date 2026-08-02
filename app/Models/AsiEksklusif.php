@@ -22,8 +22,42 @@ class AsiEksklusif extends Model
         'persentase_asi' => 'float',
     ];
 
+    // ===== RELASI ELOQUENT =====
+
+    /**
+     * Relasi ke Model Puskesmas
+     */
     public function puskesmas()
     {
         return $this->belongsTo(Puskesmas::class, 'puskesmas_id');
+    }
+
+    // ===== LOGIKA MODEL: AGREGASI RATA-RATA PER KECAMATAN =====
+
+    /**
+     * Logika Model: Agregasi Persentase Pemberian ASI Eksklusif per Kecamatan
+     */
+    public static function getAgregasiPerKecamatan()
+    {
+        $records = self::with('puskesmas')->get();
+        $kecMap = [];
+
+        foreach ($records as $rec) {
+            if ($rec->puskesmas && $rec->puskesmas->kecamatan) {
+                $kecName = $rec->puskesmas->kecamatan;
+                if (!isset($kecMap[$kecName])) {
+                    $kecMap[$kecName] = ['sum' => 0, 'count' => 0];
+                }
+                $kecMap[$kecName]['sum'] += $rec->persentase_asi;
+                $kecMap[$kecName]['count']++;
+            }
+        }
+
+        $result = [];
+        foreach ($kecMap as $kecName => $val) {
+            $result[$kecName] = $val['count'] > 0 ? round($val['sum'] / $val['count'], 1) : 0;
+        }
+
+        return $result;
     }
 }

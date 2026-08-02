@@ -122,9 +122,9 @@ class KasusPneumonia extends Model
     }
 
     /**
-     * Logika Model: Agregasi Data Kasus & Indikator Kesehatan per Kecamatan
+     * Logika Model: Agregasi Data Kasus Pneumonia & Cakupan Penemuan per Kecamatan
      * Menggabungkan & menjumlahkan secara akumulatif (+=) data beberapa Puskesmas
-     * yang berada di bawah kecamatan yang sama untuk kebutuhan visualisasi spasial peta.
+     * yang berada di bawah kecamatan yang sama.
      */
     public static function getAgregasiPerKecamatan()
     {
@@ -132,21 +132,14 @@ class KasusPneumonia extends Model
         $cakupan = [];
 
         try {
-            // 1. Ambil data agregasi per Puskesmas dari database
+            // 1. Ambil data agregasi per Puskesmas milik KasusPneumonia
             $kasusData = self::getAgregasiPerPuskesmas();
 
-            // 2. Ambil data faktor risiko & imunisasi pendukung
-            $idlData = ImunisasiDasarLengkap::with('puskesmas')->get()->keyBy('puskesmas_id');
-            $pcvData = VaksinasiPcv::with('puskesmas')->get()->keyBy('puskesmas_id');
-            $asiData = AsiEksklusif::with('puskesmas')->get()->keyBy('puskesmas_id');
-            $giziData = BalitaGiziBuruk::with('puskesmas')->get()->keyBy('puskesmas_id');
-
-            // 3. Akumulasi penjumlahan data per Kecamatan
+            // 2. Akumulasi penjumlahan data Kasus Pneumonia per Kecamatan
             $kecMap = [];
             foreach ($kasusData as $kd) {
                 if ($kd->puskesmas && $kd->puskesmas->kecamatan) {
                     $kecName = $kd->puskesmas->kecamatan;
-                    $pkmId = $kd->puskesmas_id;
 
                     if (!isset($kecMap[$kecName])) {
                         $kecMap[$kecName] = [
@@ -158,14 +151,10 @@ class KasusPneumonia extends Model
                             'kasus_balita' => 0,
                             'target' => 0,
                             'populasi' => 0,
-                            'imunisasi_sum' => 0, 'imunisasi_count' => 0,
-                            'pcv_sum' => 0, 'pcv_count' => 0,
-                            'asi_sum' => 0, 'asi_count' => 0,
-                            'gizi_sum' => 0, 'gizi_count' => 0,
                         ];
                     }
 
-                    // Penjumlahan akumulatif per kecamatan (Puskesmas 1 + Puskesmas 2 + dst)
+                    // Penjumlahan akumulatif per kecamatan
                     $kecMap[$kecName]['kasus'] += $kd->kasus;
                     $kecMap[$kecName]['kasus_l'] += $kd->kasus_l;
                     $kecMap[$kecName]['kasus_p'] += $kd->kasus_p;
@@ -173,37 +162,15 @@ class KasusPneumonia extends Model
                     $kecMap[$kecName]['kasus_balita'] += $kd->kasus_balita;
                     $kecMap[$kecName]['target'] += $kd->target;
                     $kecMap[$kecName]['populasi'] += $kd->populasi;
-
-                    if (isset($idlData[$pkmId])) {
-                        $kecMap[$kecName]['imunisasi_sum'] += $idlData[$pkmId]->persentase_idl;
-                        $kecMap[$kecName]['imunisasi_count']++;
-                    }
-                    if (isset($pcvData[$pkmId])) {
-                        $kecMap[$kecName]['pcv_sum'] += $pcvData[$pkmId]->persentase_pcv;
-                        $kecMap[$kecName]['pcv_count']++;
-                    }
-                    if (isset($asiData[$pkmId])) {
-                        $kecMap[$kecName]['asi_sum'] += $asiData[$pkmId]->persentase_asi;
-                        $kecMap[$kecName]['asi_count']++;
-                    }
-                    if (isset($giziData[$pkmId])) {
-                        $kecMap[$kecName]['gizi_sum'] += $giziData[$pkmId]->persentase_underweight;
-                        $kecMap[$kecName]['gizi_count']++;
-                    }
                 }
             }
 
-            // 4. Perhitungan rata-rata & kalkulasi indikator akhir
+            // 3. Kalkulasi indikator akhir (Cakupan % dan Incidence Rate)
             foreach ($kecMap as $kecName => $val) {
                 $cakupanNilai = $val['target'] > 0 ? round(($val['kasus'] / $val['target']) * 100, 1) : 0;
                 $irNilai = $val['populasi'] > 0 ? round(($val['kasus'] / $val['populasi']) * 1000, 1) : 0;
 
-                $imunisasiVal = $val['imunisasi_count'] > 0 ? round($val['imunisasi_sum'] / $val['imunisasi_count'], 1) : 0;
-                $pcvVal = $val['pcv_count'] > 0 ? round($val['pcv_sum'] / $val['pcv_count'], 1) : 0;
-                $asiVal = $val['asi_count'] > 0 ? round($val['asi_sum'] / $val['asi_count'], 1) : 0;
-                $giziVal = $val['gizi_count'] > 0 ? round($val['gizi_sum'] / $val['gizi_count'], 1) : 0;
-
-                $kecamatan[] = [
+                $kecamatan[$kecName] = [
                     'nama' => $kecName,
                     'kasus' => $val['kasus'],
                     'kasus_l' => $val['kasus_l'],
@@ -211,14 +178,10 @@ class KasusPneumonia extends Model
                     'kasus_bayi' => $val['kasus_bayi'],
                     'kasus_balita' => $val['kasus_balita'],
                     'incidence_rate' => $irNilai,
-                    'imunisasi' => $imunisasiVal,
-                    'pcv' => $pcvVal,
-                    'asi' => $asiVal,
-                    'gizi_buruk' => $giziVal,
                     'has_data' => true,
                 ];
 
-                $cakupan[] = [
+                $cakupan[$kecName] = [
                     'nama' => $kecName,
                     'nilai' => $cakupanNilai,
                     'memenuhi_standar' => ($cakupanNilai >= 100),
