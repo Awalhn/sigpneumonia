@@ -41,12 +41,12 @@
         <table class="admin-table" id="userTable">
             <thead>
                 <tr>
-                    <th width="6%">No</th>
-                    <th width="24%">Nama</th>
-                    <th width="24%">Email / Username</th>
-                    <th width="16%">Role</th>
-                    <th width="16%">Puskesmas</th>
-                    <th width="14%">Aksi</th>
+                    <th width="5%">No</th>
+                    <th width="20%">Nama</th>
+                    <th width="22%">Email / Username</th>
+                    <th width="14%">Role</th>
+                    <th width="15%">Puskesmas</th>
+                    <th width="24%">Aksi</th>
                 </tr>
             </thead>
             <tbody>
@@ -72,19 +72,19 @@
                         @endif
                     </td>
                     <td>
-                        <div style="display: flex; gap: 0.35rem; flex-wrap: wrap;">
+                        <div style="display: flex; gap: 0.4rem; align-items: center; flex-wrap: wrap;">
                             @if((auth()->user()->isSuperadmin() || session()->has('impersonator_id')) && auth()->id() !== $item->id)
-                                <form action="{{ route('impersonate', $item->id) }}" method="POST" style="display: inline;">
+                                <form action="{{ route('impersonate', $item->id) }}" method="POST" style="display: inline; margin: 0;">
                                     @csrf
-                                    <button type="submit" class="btn-primary" style="padding: 0.35rem 0.6rem; font-size: 0.8rem; background-color: #0284c7; border-color: #0284c7;" title="Login sebagai user ini">
-                                        <i class="fas fa-user-ninja"></i>
+                                    <button type="submit" class="btn-action btn-impersonate" title="Login sebagai user ini">
+                                        <i class="fas fa-sign-in-alt"></i> Login
                                     </button>
                                 </form>
                             @endif
-                            <button type="button" class="btn-primary" style="padding: 0.35rem 0.65rem; font-size: 0.8rem;" onclick="openEditModal({{ $item->id }}, '{{ addslashes($item->name) }}', '{{ addslashes($item->email) }}', '{{ $item->role }}', '{{ $item->puskesmas_id }}')">
+                            <button type="button" class="btn-action btn-edit" onclick="openEditModal({{ $item->id }}, '{{ addslashes($item->name) }}', '{{ addslashes($item->email) }}', '{{ $item->role }}', '{{ $item->puskesmas_id }}')">
                                 <i class="fas fa-edit"></i> Edit
                             </button>
-                            <button type="button" class="btn-secondary" style="padding: 0.35rem 0.65rem; font-size: 0.8rem; background-color: #ef4444; color: white; border-color: #ef4444;" onclick="openDeleteModal({{ $item->id }})">
+                            <button type="button" class="btn-action btn-delete" onclick="openDeleteModal({{ $item->id }})">
                                 <i class="fas fa-trash"></i> Hapus
                             </button>
                         </div>
@@ -370,6 +370,10 @@
     font-size: 0.8rem;
     font-weight: 600;
 }
+.role-superadmin {
+    background-color: #1e293b;
+    color: #ffffff;
+}
 .role-dinkes {
     background-color: #dbeafe;
     color: #1e40af;
@@ -377,6 +381,45 @@
 .role-puskesmas {
     background-color: #dcfce7;
     color: #166534;
+}
+.btn-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 0.4rem 0.8rem;
+    font-size: 0.825rem;
+    font-weight: 600;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    min-width: 82px;
+    height: 34px;
+    text-align: center;
+    box-sizing: border-box;
+    transition: all 0.2s ease;
+    text-decoration: none;
+}
+.btn-impersonate {
+    background-color: #0284c7;
+    color: #ffffff;
+}
+.btn-impersonate:hover {
+    background-color: #0369a1;
+}
+.btn-edit {
+    background-color: #2563eb;
+    color: #ffffff;
+}
+.btn-edit:hover {
+    background-color: #1d4ed8;
+}
+.btn-delete {
+    background-color: #ef4444;
+    color: #ffffff;
+}
+.btn-delete:hover {
+    background-color: #dc2626;
 }
 .modal-overlay {
     position: fixed;
