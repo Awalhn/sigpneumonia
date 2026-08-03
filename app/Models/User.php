@@ -70,4 +70,15 @@ class User extends Authenticatable
     {
         return $this->role === 'puskesmas';
     }
+
+    // Query scope untuk mengurutkan user berdasarkan hierarki role (Superadmin -> Dinkes -> Puskesmas) dan alfabet Kecamatan Puskesmas
+    public function scopeOrderedByRoleAndLocation($query)
+    {
+        return $query->leftJoin('puskesmases', 'users.puskesmas_id', '=', 'puskesmases.id')
+            ->select('users.*')
+            ->orderByRaw("FIELD(users.role, 'superadmin', 'dinkes', 'puskesmas')")
+            ->orderByRaw("CASE WHEN users.role = 'puskesmas' THEN puskesmases.kecamatan ELSE users.name END ASC")
+            ->orderByRaw("CASE WHEN users.role = 'puskesmas' THEN puskesmases.nama_puskesmas ELSE users.name END ASC")
+            ->orderBy('users.name', 'asc');
+    }
 }

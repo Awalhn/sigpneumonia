@@ -178,7 +178,7 @@ class DinkesController extends Controller
     // Master Data - User
     public function user()
     {
-        $users = User::with('puskesmas')->orderBy('name', 'asc')->get();
+        $users = User::with('puskesmas')->orderedByRoleAndLocation()->get();
         $puskesmasList = Puskesmas::orderBy('nama_puskesmas', 'asc')->get();
         $assignedPuskesmasIds = User::whereNotNull('puskesmas_id')->pluck('puskesmas_id')->toArray();
 

@@ -32,7 +32,7 @@ class SuperadminController extends Controller
     // Halaman Master Data User (Superadmin)
     public function user()
     {
-        $users = User::with('puskesmas')->latest()->get();
+        $users = User::with('puskesmas')->orderedByRoleAndLocation()->get();
         $puskesmasList = Puskesmas::orderBy('nama_puskesmas', 'asc')->get();
         $assignedPuskesmasIds = User::whereNotNull('puskesmas_id')->pluck('puskesmas_id')->toArray();
 
@@ -92,11 +92,16 @@ class SuperadminController extends Controller
             'puskesmas_id' => [
                 'nullable',
                 'required_if:role,puskesmas',
-                'exists:puskesmas,id',
+                'exists:puskesmases,id',
                 Rule::unique('users', 'puskesmas_id')->where(function ($query) {
                     return $query->whereNotNull('puskesmas_id');
                 }),
             ],
+        ], [
+            'email.unique' => 'Email/Username ini sudah terdaftar.',
+            'password.min' => 'Password minimal 6 karakter.',
+            'puskesmas_id.required_if' => 'Puskesmas wajib dipilih untuk role Petugas Puskesmas.',
+            'puskesmas_id.unique' => 'Puskesmas ini sudah memiliki akun terdaftar. Setiap Puskesmas hanya boleh memiliki 1 akun.',
         ]);
 
         User::create([
@@ -122,11 +127,16 @@ class SuperadminController extends Controller
             'puskesmas_id' => [
                 'nullable',
                 'required_if:role,puskesmas',
-                'exists:puskesmas,id',
+                'exists:puskesmases,id',
                 Rule::unique('users', 'puskesmas_id')->ignore($user->id)->where(function ($query) {
                     return $query->whereNotNull('puskesmas_id');
                 }),
             ],
+        ], [
+            'email.unique' => 'Email/Username ini sudah terdaftar.',
+            'password.min' => 'Password minimal 6 karakter.',
+            'puskesmas_id.required_if' => 'Puskesmas wajib dipilih untuk role Petugas Puskesmas.',
+            'puskesmas_id.unique' => 'Puskesmas ini sudah memiliki akun terdaftar. Setiap Puskesmas hanya boleh memiliki 1 akun.',
         ]);
 
         $data = [
