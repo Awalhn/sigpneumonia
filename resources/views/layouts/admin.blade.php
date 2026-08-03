@@ -86,22 +86,6 @@
                         <a href="{{ route('superadmin.puskesmas') }}" class="menu-item {{ request()->routeIs('superadmin.puskesmas') ? 'active' : '' }}">Data Puskesmas & Koordinat</a>
                     </div>
                 </div>
-
-                {{-- Akses Cepat Dinkes (SUPERADMIN) --}}
-                <div class="menu-group {{ request()->is('dinkes*') ? 'active' : '' }}">
-                    <div class="menu-title" onclick="toggleMenu(this)">
-                        <span>Data Kesehatan & Peta</span>
-                        <i class="fas fa-chevron-down"></i>
-                    </div>
-                    <div class="menu-items">
-                        <a href="{{ route('dinkes.dashboard') }}" class="menu-item {{ request()->routeIs('dinkes.dashboard') ? 'active' : '' }}">Dashboard Dinkes & Peta</a>
-                        <a href="{{ route('dinkes.indikator') }}" class="menu-item {{ request()->routeIs('dinkes.indikator') ? 'active' : '' }}">Target Capaian Indikator</a>
-                        <a href="{{ route('dinkes.kepadatan') }}" class="menu-item {{ request()->routeIs('dinkes.kepadatan') ? 'active' : '' }}">Kepadatan Penduduk</a>
-                        <a href="{{ route('dinkes.artikel') }}" class="menu-item {{ request()->routeIs('dinkes.artikel*') ? 'active' : '' }}">Artikel & Berita</a>
-                        <a href="{{ route('dinkes.kasus_pneumonia') }}" class="menu-item {{ request()->routeIs('dinkes.kasus_pneumonia*') ? 'active' : '' }}">Kasus Pneumonia Balita</a>
-                        <a href="{{ route('dinkes.faktor_risiko', 'imunisasi') }}" class="menu-item {{ request()->is('dinkes/faktor-risiko*') ? 'active' : '' }}">Data Faktor Risiko</a>
-                    </div>
-                </div>
             @elseif(auth()->check() && auth()->user()->role === 'dinkes')
                 {{-- Master Data (DINKES) --}}
                 <div class="menu-group {{ request()->is('dinkes/indikator-tahunan*') || request()->is('dinkes/puskesmas*') || request()->is('dinkes/user*') || request()->is('dinkes/kepadatan-penduduk*') || request()->is('dinkes/artikel*') ? 'active' : '' }}">
