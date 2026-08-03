@@ -15,7 +15,18 @@ class UserSeeder extends Seeder
      */
     public function run(): void
     {
-        // 1. Akun Admin Dinkes
+        // 1. Akun Superadmin
+        User::updateOrCreate(
+            ['role' => 'superadmin'],
+            [
+                'name' => 'Super Administrator',
+                'email' => 'superadmin@dinkesjember.go.id',
+                'password' => Hash::make('password123'),
+                'puskesmas_id' => null,
+            ]
+        );
+
+        // 2. Akun Admin Dinkes
         User::firstOrCreate(
             ['email' => 'admin@dinkes.jember.go.id'],
             [

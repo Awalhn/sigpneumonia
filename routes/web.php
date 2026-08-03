@@ -15,6 +15,29 @@ Route::post('/login', [\App\Http\Controllers\AuthController::class, 'authenticat
 Route::post('/logout', [\App\Http\Controllers\AuthController::class, 'logout'])->name('logout');
 Route::get('/logout', [\App\Http\Controllers\AuthController::class, 'logout']);
 
+// Impersonation Routes (Akses khusus switch mode)
+Route::middleware(['auth'])->group(function () {
+    Route::post('/impersonate/{id}', [\App\Http\Controllers\AuthController::class, 'impersonate'])->name('impersonate');
+    Route::post('/stop-impersonate', [\App\Http\Controllers\AuthController::class, 'stopImpersonate'])->name('stop_impersonate');
+});
+
+// Superadmin Routes
+Route::middleware(['auth', 'role:superadmin'])->prefix('superadmin')->name('superadmin.')->group(function () {
+    Route::get('/dashboard', [\App\Http\Controllers\SuperadminController::class, 'index'])->name('dashboard');
+
+    // Master Data - User (Superadmin)
+    Route::get('/user', [\App\Http\Controllers\SuperadminController::class, 'user'])->name('user');
+    Route::post('/user', [\App\Http\Controllers\SuperadminController::class, 'storeUser'])->name('user.store');
+    Route::put('/user/{id}', [\App\Http\Controllers\SuperadminController::class, 'updateUser'])->name('user.update');
+    Route::delete('/user/{id}', [\App\Http\Controllers\SuperadminController::class, 'destroyUser'])->name('user.destroy');
+
+    // Master Data - Puskesmas (Superadmin)
+    Route::get('/puskesmas', [\App\Http\Controllers\DinkesController::class, 'puskesmas'])->name('puskesmas');
+    Route::post('/puskesmas', [\App\Http\Controllers\DinkesController::class, 'storePuskesmas'])->name('puskesmas.store');
+    Route::put('/puskesmas/{id}', [\App\Http\Controllers\DinkesController::class, 'updatePuskesmas'])->name('puskesmas.update');
+    Route::delete('/puskesmas/{id}', [\App\Http\Controllers\DinkesController::class, 'destroyPuskesmas'])->name('puskesmas.destroy');
+});
+
 // Dinkes Routes
 Route::middleware(['auth', 'role:dinkes'])->prefix('dinkes')->name('dinkes.')->group(function () {
     Route::get('/dashboard', [\App\Http\Controllers\DinkesController::class, 'index'])->name('dashboard');

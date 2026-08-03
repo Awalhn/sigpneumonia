@@ -1,0 +1,108 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\User;
+use App\Models\Puskesmas;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
+
+class SuperadminController extends Controller
+{
+    // Halaman Dashboard Superadmin
+    public function index()
+    {
+        // Hitung statistik pengguna & puskesmas
+        $totalUser = User::count();
+        $totalPuskesmas = Puskesmas::count();
+        $totalDinkes = User::where('role', 'dinkes')->count();
+        $totalPetugasPuskesmas = User::where('role', 'puskesmas')->count();
+        $totalSuperadmin = User::where('role', 'superadmin')->count();
+
+        return view('superadmin.dashboard', compact(
+            'totalUser',
+            'totalPuskesmas',
+            'totalDinkes',
+            'totalPetugasPuskesmas',
+            'totalSuperadmin'
+        ));
+    }
+
+    // Halaman Master Data User (Superadmin)
+    public function user()
+    {
+        $users = User::with('puskesmas')->latest()->get();
+        $puskesmasList = Puskesmas::orderBy('nama_puskesmas')->get();
+
+        return view('dinkes.user', compact('users', 'puskesmasList'));
+    }
+
+    // Simpan User Baru
+    public function storeUser(Request $request)
+    {
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|unique:users,email',
+            'password' => 'required|min:6',
+            'role' => 'required|in:superadmin,dinkes,puskesmas',
+            'puskesmas_id' => 'nullable|required_if:role,puskesmas|exists:puskesmas,id',
+        ]);
+
+        User::create([
+            'name' => $request->name,
+            'email' => $request->email,
+            'password' => Hash::make($request->password),
+            'role' => $request->role,
+            'puskesmas_id' => $request->role === 'puskesmas' ? $request->puskesmas_id : null,
+        ]);
+
+        return redirect()->back()->with('success', 'User berhasil ditambahkan.');
+    }
+
+    // Update Data User
+    public function updateUser(Request $request, $id)
+    {
+        $user = User::findOrFail($id);
+
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => ['required', 'email', Rule::unique('users')->ignore($user->id)],
+            'role' => 'required|in:superadmin,dinkes,puskesmas',
+            'puskesmas_id' => 'nullable|required_if:role,puskesmas|exists:puskesmas,id',
+        ]);
+
+        $data = [
+            'name' => $request->name,
+            'email' => $request->email,
+            'role' => $request->role,
+            'puskesmas_id' => $request->role === 'puskesmas' ? $request->puskesmas_id : null,
+        ];
+
+        if ($request->filled('password')) {
+            $request->validate([
+                'password' => 'min:6',
+            ]);
+            $data['password'] = Hash::make($request->password);
+        }
+
+        $user->update($data);
+
+        return redirect()->back()->with('success', 'Data user berhasil diperbarui.');
+    }
+
+    // Hapus User
+    public function destroyUser($id)
+    {
+        $user = User::findOrFail($id);
+
+        // Mencegah superadmin menghapus dirinya sendiri jika sedang login
+        if (auth()->id() === $user->id) {
+            return redirect()->back()->with('error', 'Anda tidak dapat menghapus akun Anda sendiri.');
+        }
+
+        $user->delete();
+
+        return redirect()->back()->with('success', 'User berhasil dihapus.');
+    }
+}

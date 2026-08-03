@@ -47,8 +47,27 @@ class User extends Authenticatable
         ];
     }
 
+    // Relasi ke model Puskesmas
     public function puskesmas()
     {
         return $this->belongsTo(Puskesmas::class, 'puskesmas_id');
+    }
+
+    // Helper method untuk mengecek apakah user ber-role superadmin
+    public function isSuperadmin(): bool
+    {
+        return $this->role === 'superadmin';
+    }
+
+    // Helper method untuk mengecek apakah user ber-role dinkes
+    public function isDinkes(): bool
+    {
+        return $this->role === 'dinkes';
+    }
+
+    // Helper method untuk mengecek apakah user ber-role puskesmas
+    public function isPuskesmas(): bool
+    {
+        return $this->role === 'puskesmas';
     }
 }

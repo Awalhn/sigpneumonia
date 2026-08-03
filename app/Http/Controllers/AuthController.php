@@ -17,7 +17,9 @@ class AuthController extends Controller
             $request->session()->regenerate();
 
             $role = auth()->user()->role;
-            if ($role === 'dinkes') {
+            if ($role === 'superadmin') {
+                return redirect()->intended('/superadmin/dashboard');
+            } elseif ($role === 'dinkes') {
                 return redirect()->intended('/dinkes/dashboard');
             } else {
                 return redirect()->intended('/puskesmas/dashboard');
@@ -29,8 +31,55 @@ class AuthController extends Controller
         ])->onlyInput('email');
     }
 
+    // Method untuk melakukan Impersonation (Superadmin menyamar sebagai user lain)
+    public function impersonate(Request $request, $id)
+    {
+        $currentUser = auth()->user();
+
+        // Hanya superadmin atau user yang sedang impersonating yang boleh memicu impersonate
+        if (!$currentUser->isSuperadmin() && !session()->has('impersonator_id')) {
+            abort(403, 'Aksi ini hanya diperbolehkan untuk Superadmin.');
+        }
+
+        $targetUser = \App\Models\User::findOrFail($id);
+
+        // Jika belum dalam mode impersonating, simpan ID superadmin ke session
+        if (!session()->has('impersonator_id')) {
+            session(['impersonator_id' => $currentUser->id]);
+        }
+
+        // Login sebagai user target
+        \Illuminate\Support\Facades\Auth::loginUsingId($targetUser->id);
+
+        // Redirect ke dashboard target
+        if ($targetUser->isDinkes()) {
+            return redirect('/dinkes/dashboard')->with('success', "Berhasil menyamar sebagai {$targetUser->name}.");
+        } else {
+            return redirect('/puskesmas/dashboard')->with('success', "Berhasil menyamar sebagai {$targetUser->name}.");
+        }
+    }
+
+    // Method untuk menghentikan mode Impersonation dan kembali ke akun Superadmin
+    public function stopImpersonate(Request $request)
+    {
+        if (session()->has('impersonator_id')) {
+            $impersonatorId = session('impersonator_id');
+            session()->forget('impersonator_id');
+
+            // Login kembali sebagai Superadmin
+            \Illuminate\Support\Facades\Auth::loginUsingId($impersonatorId);
+
+            return redirect('/superadmin/dashboard')->with('success', 'Kembali ke akun Superadmin.');
+        }
+
+        return redirect('/')->with('error', 'Sesi penyamaran tidak ditemukan.');
+    }
+
     public function logout(Request $request)
     {
+        // Hapus session impersonate jika ada saat logout
+        session()->forget('impersonator_id');
+
         \Illuminate\Support\Facades\Auth::logout();
 
         $request->session()->invalidate();

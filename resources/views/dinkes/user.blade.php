@@ -56,7 +56,9 @@
                     <td style="font-weight: 600; color: #1e293b;">{{ $item->name }}</td>
                     <td style="font-weight: 500; color: #3b82f6;">{{ $item->email }}</td>
                     <td>
-                        @if($item->role === 'dinkes')
+                        @if($item->role === 'superadmin')
+                            <span class="role-badge role-superadmin"><i class="fas fa-shield-alt"></i> Superadmin</span>
+                        @elseif($item->role === 'dinkes')
                             <span class="role-badge role-dinkes"><i class="fas fa-user-shield"></i> Petugas Dinkes</span>
                         @else
                             <span class="role-badge role-puskesmas"><i class="fas fa-hospital-user"></i> Petugas Puskesmas</span>
@@ -70,11 +72,19 @@
                         @endif
                     </td>
                     <td>
-                        <div style="display: flex; gap: 0.5rem;">
-                            <button type="button" class="btn-primary" style="padding: 0.35rem 0.75rem; font-size: 0.875rem;" onclick="openEditModal({{ $item->id }}, '{{ addslashes($item->name) }}', '{{ addslashes($item->email) }}', '{{ $item->role }}', '{{ $item->puskesmas_id }}')">
+                        <div style="display: flex; gap: 0.35rem; flex-wrap: wrap;">
+                            @if((auth()->user()->isSuperadmin() || session()->has('impersonator_id')) && auth()->id() !== $item->id)
+                                <form action="{{ route('impersonate', $item->id) }}" method="POST" style="display: inline;">
+                                    @csrf
+                                    <button type="submit" class="btn-primary" style="padding: 0.35rem 0.6rem; font-size: 0.8rem; background-color: #0284c7; border-color: #0284c7;" title="Login sebagai user ini">
+                                        <i class="fas fa-user-ninja"></i>
+                                    </button>
+                                </form>
+                            @endif
+                            <button type="button" class="btn-primary" style="padding: 0.35rem 0.65rem; font-size: 0.8rem;" onclick="openEditModal({{ $item->id }}, '{{ addslashes($item->name) }}', '{{ addslashes($item->email) }}', '{{ $item->role }}', '{{ $item->puskesmas_id }}')">
                                 <i class="fas fa-edit"></i> Edit
                             </button>
-                            <button type="button" class="btn-secondary" style="padding: 0.35rem 0.75rem; font-size: 0.875rem; background-color: #ef4444; color: white; border-color: #ef4444;" onclick="openDeleteModal({{ $item->id }})">
+                            <button type="button" class="btn-secondary" style="padding: 0.35rem 0.65rem; font-size: 0.8rem; background-color: #ef4444; color: white; border-color: #ef4444;" onclick="openDeleteModal({{ $item->id }})">
                                 <i class="fas fa-trash"></i> Hapus
                             </button>
                         </div>
@@ -97,7 +107,7 @@
                 <h2>Tambah Data User</h2>
                 <button type="button" class="btn-close" onclick="document.getElementById('tambahModal').style.display='none'"><i class="fas fa-times"></i></button>
             </div>
-            <form action="{{ route('dinkes.user.store') }}" method="POST">
+            <form action="{{ request()->is('superadmin*') ? route('superadmin.user.store') : route('dinkes.user.store') }}" method="POST">
                 @csrf
                 <div class="modal-body">
                     <div class="form-group">
@@ -115,6 +125,9 @@
                     <div class="form-group">
                         <label for="role">Role Akses</label>
                         <select name="role" id="role" class="form-control" required onchange="togglePuskesmasSelect('tambah')">
+                            @if(request()->is('superadmin*') || (auth()->check() && auth()->user()->isSuperadmin()))
+                                <option value="superadmin">Superadmin</option>
+                            @endif
                             <option value="dinkes">Petugas Dinkes</option>
                             <option value="puskesmas">Petugas Puskesmas</option>
                         </select>
@@ -172,6 +185,9 @@
                     <div class="form-group">
                         <label for="edit_role">Role Akses</label>
                         <select name="role" id="edit_role" class="form-control" required onchange="togglePuskesmasSelect('edit')">
+                            @if(request()->is('superadmin*') || (auth()->check() && auth()->user()->isSuperadmin()))
+                                <option value="superadmin">Superadmin</option>
+                            @endif
                             <option value="dinkes">Petugas Dinkes</option>
                             <option value="puskesmas">Petugas Puskesmas</option>
                         </select>
@@ -269,12 +285,14 @@
         }
 
         togglePuskesmasSelect('edit');
-        document.getElementById('editForm').action = '/dinkes/user/' + id;
+        const prefix = "{{ request()->is('superadmin*') ? '/superadmin/user/' : '/dinkes/user/' }}";
+        document.getElementById('editForm').action = prefix + id;
         document.getElementById('editModal').style.display = 'flex';
     }
 
     function openDeleteModal(id) {
-        document.getElementById('deleteForm').action = '/dinkes/user/' + id;
+        const prefix = "{{ request()->is('superadmin*') ? '/superadmin/user/' : '/dinkes/user/' }}";
+        document.getElementById('deleteForm').action = prefix + id;
         document.getElementById('deleteModal').style.display = 'flex';
     }
 
