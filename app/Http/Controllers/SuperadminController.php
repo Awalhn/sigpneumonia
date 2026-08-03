@@ -33,9 +33,10 @@ class SuperadminController extends Controller
     public function user()
     {
         $users = User::with('puskesmas')->latest()->get();
-        $puskesmasList = Puskesmas::orderBy('nama_puskesmas')->get();
+        $puskesmasList = Puskesmas::orderBy('nama_puskesmas', 'asc')->get();
+        $assignedPuskesmasIds = User::whereNotNull('puskesmas_id')->pluck('puskesmas_id')->toArray();
 
-        return view('dinkes.user', compact('users', 'puskesmasList'));
+        return view('dinkes.user', compact('users', 'puskesmasList', 'assignedPuskesmasIds'));
     }
 
     // Simpan User Baru
@@ -46,7 +47,14 @@ class SuperadminController extends Controller
             'email' => 'required|email|unique:users,email',
             'password' => 'required|min:6',
             'role' => 'required|in:superadmin,dinkes,puskesmas',
-            'puskesmas_id' => 'nullable|required_if:role,puskesmas|exists:puskesmas,id',
+            'puskesmas_id' => [
+                'nullable',
+                'required_if:role,puskesmas',
+                'exists:puskesmas,id',
+                Rule::unique('users', 'puskesmas_id')->where(function ($query) {
+                    return $query->whereNotNull('puskesmas_id');
+                }),
+            ],
         ]);
 
         User::create([
@@ -69,7 +77,14 @@ class SuperadminController extends Controller
             'name' => 'required|string|max:255',
             'email' => ['required', 'email', Rule::unique('users')->ignore($user->id)],
             'role' => 'required|in:superadmin,dinkes,puskesmas',
-            'puskesmas_id' => 'nullable|required_if:role,puskesmas|exists:puskesmas,id',
+            'puskesmas_id' => [
+                'nullable',
+                'required_if:role,puskesmas',
+                'exists:puskesmas,id',
+                Rule::unique('users', 'puskesmas_id')->ignore($user->id)->where(function ($query) {
+                    return $query->whereNotNull('puskesmas_id');
+                }),
+            ],
         ]);
 
         $data = [
