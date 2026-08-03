@@ -26,14 +26,6 @@
                 Anda berada di Panel Sistem Administrator Utama. Dari sini Anda dapat mengelola seluruh akun pengguna, master data fasilitas kesehatan, serta menguji tampilan sistem sebagai akun Dinkes maupun Puskesmas.
             </p>
         </div>
-        <div style="display: flex; gap: 10px;">
-            <a href="{{ route('superadmin.user') }}" class="btn-primary" style="display: inline-flex; align-items: center; gap: 8px; text-decoration: none; padding: 10px 16px; font-size: 0.875rem;">
-                <i class="fas fa-users-cog"></i> Kelola User
-            </a>
-            <a href="{{ route('dinkes.dashboard') }}" class="btn-primary" style="display: inline-flex; align-items: center; gap: 8px; text-decoration: none; padding: 10px 16px; font-size: 0.875rem; background-color: #475569;">
-                <i class="fas fa-external-link-alt"></i> Panel Dinkes
-            </a>
-        </div>
     </div>
 </div>
 
