@@ -46,17 +46,19 @@ Route::middleware(['auth', 'role:dinkes'])->prefix('dinkes')->name('dinkes.')->g
     Route::put('/indikator-tahunan/{id}', [\App\Http\Controllers\DinkesController::class, 'updateIndikator'])->name('indikator.update');
     Route::delete('/indikator-tahunan/{id}', [\App\Http\Controllers\DinkesController::class, 'destroyIndikator'])->name('indikator.destroy');
 
-    // Master Data - Puskesmas
-    Route::get('/puskesmas', [\App\Http\Controllers\DinkesController::class, 'puskesmas'])->name('puskesmas');
-    Route::post('/puskesmas', [\App\Http\Controllers\DinkesController::class, 'storePuskesmas'])->name('puskesmas.store');
-    Route::put('/puskesmas/{id}', [\App\Http\Controllers\DinkesController::class, 'updatePuskesmas'])->name('puskesmas.update');
-    Route::delete('/puskesmas/{id}', [\App\Http\Controllers\DinkesController::class, 'destroyPuskesmas'])->name('puskesmas.destroy');
-
-    // Master Data - User
-    Route::get('/user', [\App\Http\Controllers\DinkesController::class, 'user'])->name('user');
-    Route::post('/user', [\App\Http\Controllers\DinkesController::class, 'storeUser'])->name('user.store');
-    Route::put('/user/{id}', [\App\Http\Controllers\DinkesController::class, 'updateUser'])->name('user.update');
-    Route::delete('/user/{id}', [\App\Http\Controllers\DinkesController::class, 'destroyUser'])->name('user.destroy');
+    // Master Data - Puskesmas & User (Dialihkan ke Superadmin)
+    Route::get('/puskesmas', function () {
+        if (auth()->user()->isSuperadmin()) {
+            return redirect()->route('superadmin.puskesmas');
+        }
+        return redirect()->route('dinkes.dashboard')->with('error', 'Halaman kelola Puskesmas sekarang dikelola oleh Superadmin.');
+    });
+    Route::get('/user', function () {
+        if (auth()->user()->isSuperadmin()) {
+            return redirect()->route('superadmin.user');
+        }
+        return redirect()->route('dinkes.dashboard')->with('error', 'Halaman kelola User sekarang dikelola oleh Superadmin.');
+    });
 
     // Master Data - Kepadatan Penduduk
     Route::get('/kepadatan-penduduk', [\App\Http\Controllers\DinkesController::class, 'kepadatan'])->name('kepadatan');
