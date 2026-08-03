@@ -32,7 +32,7 @@ Route::middleware(['auth', 'role:superadmin'])->prefix('superadmin')->name('supe
     Route::delete('/user/{id}', [\App\Http\Controllers\SuperadminController::class, 'destroyUser'])->name('user.destroy');
 
     // Master Data - Puskesmas (Superadmin)
-    Route::get('/puskesmas', [\App\Http\Controllers\DinkesController::class, 'puskesmas'])->name('puskesmas');
+    Route::get('/puskesmas', [\App\Http\Controllers\SuperadminController::class, 'puskesmas'])->name('puskesmas');
     Route::post('/puskesmas', [\App\Http\Controllers\DinkesController::class, 'storePuskesmas'])->name('puskesmas.store');
     Route::put('/puskesmas/{id}', [\App\Http\Controllers\DinkesController::class, 'updatePuskesmas'])->name('puskesmas.update');
     Route::delete('/puskesmas/{id}', [\App\Http\Controllers\DinkesController::class, 'destroyPuskesmas'])->name('puskesmas.destroy');

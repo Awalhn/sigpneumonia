@@ -36,7 +36,49 @@ class SuperadminController extends Controller
         $puskesmasList = Puskesmas::orderBy('nama_puskesmas', 'asc')->get();
         $assignedPuskesmasIds = User::whereNotNull('puskesmas_id')->pluck('puskesmas_id')->toArray();
 
-        return view('dinkes.user', compact('users', 'puskesmasList', 'assignedPuskesmasIds'));
+        return view('superadmin.user', compact('users', 'puskesmasList', 'assignedPuskesmasIds'));
+    }
+
+    // Halaman Master Data Puskesmas (Superadmin)
+    public function puskesmas()
+    {
+        $puskesmasList = Puskesmas::orderBy('kecamatan', 'asc')->orderBy('nama_puskesmas', 'asc')->get();
+        $kecamatanList = $this->getGeojsonKecamatanList();
+
+        return view('superadmin.puskesmas', compact('puskesmasList', 'kecamatanList'));
+    }
+
+    // Helper untuk mengekstrak daftar Kecamatan Jember
+    private function getGeojsonKecamatanList()
+    {
+        $geojsonPath = public_path('misc/kecamatan-jember.geojson');
+        $kecamatanList = [];
+
+        if (file_exists($geojsonPath)) {
+            $geojson = json_decode(file_get_contents($geojsonPath), true);
+            if (isset($geojson['features']) && is_array($geojson['features'])) {
+                foreach ($geojson['features'] as $feature) {
+                    $props = $feature['properties'] ?? [];
+                    $nama = $props['NAME_3'] ?? $props['name'] ?? $props['NAMOBJ'] ?? null;
+                    if ($nama) {
+                        $kecamatanList[] = trim($nama);
+                    }
+                }
+                $kecamatanList = array_values(array_unique($kecamatanList));
+                sort($kecamatanList);
+            }
+        }
+
+        if (empty($kecamatanList)) {
+            $kecamatanList = [
+                'Ajung', 'Ambulu', 'Arjasa', 'Balung', 'Bangsalsari', 'Gumukmas', 'Jelbuk', 'Jenggawah',
+                'Jombang', 'Kalisat', 'Kaliwates', 'Kencong', 'Ledokombo', 'Mayang', 'Mumbulsari', 'Pakusari',
+                'Panti', 'Patrang', 'Puger', 'Rambipuji', 'Semboro', 'Silo', 'Sukorambi', 'Sukowono',
+                'Sumberbaru', 'Sumberjambe', 'Sumbersari', 'Tanggul', 'Tempurejo', 'Umbulsari', 'Wuluhan'
+            ];
+        }
+
+        return $kecamatanList;
     }
 
     // Simpan User Baru

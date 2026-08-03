@@ -81,7 +81,7 @@
                 <h2>Tambah Data Puskesmas</h2>
                 <button type="button" class="btn-close" onclick="document.getElementById('tambahModal').style.display='none'"><i class="fas fa-times"></i></button>
             </div>
-            <form action="{{ route('dinkes.puskesmas.store') }}" method="POST">
+            <form action="{{ request()->is('superadmin*') ? route('superadmin.puskesmas.store') : (Route::has('dinkes.puskesmas.store') ? route('dinkes.puskesmas.store') : '#') }}" method="POST">
                 @csrf
                 <div class="modal-body">
                     <div class="form-group">
@@ -216,13 +216,15 @@
         document.getElementById('edit_nama_puskesmas').value = nama;
         document.getElementById('edit_latitude').value = lat || '';
         document.getElementById('edit_longitude').value = lng || '';
-        document.getElementById('editForm').action = '/dinkes/puskesmas/' + id;
+        const prefix = "{{ request()->is('superadmin*') ? '/superadmin/puskesmas/' : '/dinkes/puskesmas/' }}";
+        document.getElementById('editForm').action = prefix + id;
         document.getElementById('editModal').style.display = 'flex';
     }
 
     function openDeleteModal(id, nama) {
         document.getElementById('deletePuskesmasNama').textContent = nama ? nama : 'Puskesmas ini';
-        document.getElementById('deleteForm').action = '/dinkes/puskesmas/' + id;
+        const prefix = "{{ request()->is('superadmin*') ? '/superadmin/puskesmas/' : '/dinkes/puskesmas/' }}";
+        document.getElementById('deleteForm').action = prefix + id;
         document.getElementById('deleteModal').style.display = 'flex';
     }
 
