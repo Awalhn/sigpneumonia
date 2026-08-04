@@ -11,10 +11,10 @@
         {{-- Text Overlay --}}
         <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; align-items: center; padding-left: clamp(1rem, 8vw, 6rem);">
             <div class="hero-content" style="max-width: clamp(500px, 55vw, 800px); text-align: left;">
-                <h1 class="hero-title scroll-animate-left" style="font-size: clamp(2.2rem, 3.5vw, 4rem); font-weight: 800; margin-bottom: 1.25rem; line-height: 1.2; text-shadow: 2px 2px 8px rgba(0,0,0,0.4);">
+                <h1 class="hero-title animate-banner-left" style="font-size: clamp(2.2rem, 3.5vw, 4rem); font-weight: 800; margin-bottom: 1.25rem; line-height: 1.2; text-shadow: 2px 2px 8px rgba(0,0,0,0.4);">
                     Sistem Informasi Geografis<br>Pneumonia pada Balita
                 </h1>
-                <p class="hero-description scroll-animate-left" style="font-size: clamp(1.1rem, 1.5vw, 1.5rem); line-height: 1.6; color: rgba(255,255,255,0.95); text-shadow: 1px 1px 5px rgba(0,0,0,0.5); font-weight: 500;">
+                <p class="hero-description animate-banner-left" style="font-size: clamp(1.1rem, 1.5vw, 1.5rem); line-height: 1.6; color: rgba(255,255,255,0.95); text-shadow: 1px 1px 5px rgba(0,0,0,0.5); font-weight: 500;">
                     Sistem Informasi Geografis terpadu untuk memetakan, memantau, 
                     dan mempercepat penanganan kasus pneumonia balita berbasis data 
                     spasial di wilayah Kabupaten Jember
@@ -26,6 +26,24 @@
     {{-- Menu Utama --}}
 @push('styles')
 <style>
+    /* ===== ANIMASI EFEK MUNCL DARI KIRI PADA TEKS BANNER ===== */
+    .animate-banner-left {
+        opacity: 0;
+        transform: translateX(-90px);
+        transition: opacity 1.1s cubic-bezier(0.16, 1, 0.3, 1), transform 1.1s cubic-bezier(0.16, 1, 0.3, 1);
+        will-change: opacity, transform;
+    }
+    .hero-title.animate-banner-left {
+        transition-delay: 0.15s;
+    }
+    .hero-description.animate-banner-left {
+        transition-delay: 0.38s;
+    }
+    .animate-banner-left.show-animate {
+        opacity: 1;
+        transform: translateX(0);
+    }
+
     .custom-card {
         background: #6C7FE8 !important;
         border: none !important;
@@ -763,6 +781,26 @@
             renderDots();
             updateSlider();
             startAutoSlide();
+        }
+
+        // ===== LOGIKA INTERSECTION OBSERVER ANIMASI BANNER DARI KIRI =====
+        const animatedEls = document.querySelectorAll('.animate-banner-left');
+        if ('IntersectionObserver' in window) {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('show-animate');
+                    } else {
+                        entry.target.classList.remove('show-animate');
+                    }
+                });
+            }, {
+                threshold: 0.15
+            });
+
+            animatedEls.forEach(el => observer.observe(el));
+        } else {
+            animatedEls.forEach(el => el.classList.add('show-animate'));
         }
     });
 </script>
