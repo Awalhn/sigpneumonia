@@ -191,6 +191,9 @@
 @push('styles')
 <link href="https://cdn.jsdelivr.net/npm/tom-select@2.2.2/dist/css/tom-select.css" rel="stylesheet">
 <style>
+#tambahModal .modal-content {
+    min-height: 320px !important;
+}
 .ts-wrapper, .ts-wrapper.form-control {
     width: 100% !important;
     padding: 0 !important;
@@ -203,7 +206,7 @@
     z-index: 1050 !important;
 }
 .ts-dropdown .ts-dropdown-content {
-    max-height: 180px !important;
+    max-height: 135px !important;
     overflow-y: auto !important;
 }
 .ts-control {
