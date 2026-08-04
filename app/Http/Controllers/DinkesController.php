@@ -395,8 +395,17 @@ class DinkesController extends Controller
                 }
             }
 
+            // Hitung status kelengkapan data per tahun
             $status = ($completeMonthsCount >= 12) ? 'Lengkap' : 'Belum Lengkap';
-            $isVerified = KasusPneumonia::where('tahun', $y)->where('is_verified', true)->exists();
+
+            // Hitung jumlah record yang sudah terverifikasi pada tahun ini (12 bulan x jumlah Puskesmas)
+            $totalExpectedRecords = $totalPuskesmas * 12;
+            $verifiedCount = KasusPneumonia::where('tahun', $y)
+                ->where('is_verified', true)
+                ->count();
+
+            // Status verifikasi tahun bernilai true jika seluruh 12 bulan dan seluruh Puskesmas sudah terverifikasi
+            $isVerified = ($totalExpectedRecords > 0 && $verifiedCount >= $totalExpectedRecords);
 
             $periodeList[] = [
                 'tahun' => $y,

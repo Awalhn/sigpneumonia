@@ -42,10 +42,10 @@
             <thead>
                 <tr>
                     <th width="8%">No</th>
-                    <th width="18%">Tahun</th>
-                    <th width="26%">Status</th>
-                    <th width="28%">Aksi</th>
-                    <th width="20%">Verifikasi</th>
+                    <th width="24%">Tahun</th>
+                    <th width="24%">Status Data</th>
+                    <th width="24%">Status Verifikasi</th>
+                    <th width="20%">Aksi</th>
                 </tr>
             </thead>
             <tbody>
@@ -53,6 +53,7 @@
                 <tr>
                     <td>{{ $index + 1 }}</td>
                     <td style="font-weight: 700; color: #0f172a; font-size: 1.05rem;">{{ $item['tahun'] }}</td>
+                    <!-- Status Data Input Tahun -->
                     <td>
                         @if($item['status'] === 'Lengkap')
                             <span class="status-badge status-lengkap"><i class="fas fa-check-circle"></i> Lengkap</span>
@@ -60,6 +61,15 @@
                             <span class="status-badge status-belum"><i class="fas fa-exclamation-circle"></i> Belum Lengkap</span>
                         @endif
                     </td>
+                    <!-- Status Verifikasi Tahun -->
+                    <td>
+                        @if($item['is_verified'])
+                            <span class="status-badge status-lengkap"><i class="fas fa-check-circle"></i> Terverifikasi</span>
+                        @else
+                            <span class="status-badge status-belum"><i class="fas fa-exclamation-circle"></i> Belum Verifikasi</span>
+                        @endif
+                    </td>
+                    <!-- Aksi -->
                     <td>
                         <div style="display: flex; gap: 0.5rem; align-items: center;">
                             <a href="{{ route('dinkes.kasus_pneumonia.bulan', $item['tahun']) }}" class="btn-aksi btn-aksi-edit" title="Pilih Bulan">
@@ -75,20 +85,6 @@
                                 <span>Hapus</span>
                             </button>
                         </div>
-                    </td>
-                    <td>
-                        <form action="{{ route('dinkes.kasus_pneumonia.verifikasi', $item['tahun']) }}" method="POST" style="margin: 0;">
-                            @csrf
-                            @if($item['is_verified'])
-                                <button type="submit" class="btn-verifikasi verifikasi-verified" title="Klik untuk membatalkan verifikasi">
-                                    Verifikasi
-                                </button>
-                            @else
-                                <button type="submit" class="btn-verifikasi verifikasi-unverified" title="Klik untuk melakukan verifikasi">
-                                    Verifikasi
-                                </button>
-                            @endif
-                        </form>
                     </td>
                 </tr>
                 @empty
