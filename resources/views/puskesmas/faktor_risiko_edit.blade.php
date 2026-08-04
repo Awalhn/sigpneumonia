@@ -58,7 +58,7 @@
                 <input type="number" name="total_capaian" id="input2" value="{{ $capaianVal }}" class="form-control-custom" min="0" oninput="calculatePercentage()" placeholder="Masukkan total capaian">
             </div>
 
-            <div class="form-group-custom highlight-box">
+            <div class="form-group-custom" style="background-color: #f8fafc; padding: 1rem; border-radius: 8px; border: 1px solid #e2e8f0;">
                 <label>{{ $labelPersen }}</label>
                 <div id="persenDisplay" style="font-size: 1.35rem; font-weight: 700; color: #2563eb;">
                     {{ $persenVal }}
@@ -73,16 +73,16 @@
             @endphp
 
             <div class="form-group-custom">
-                <label for="jumlah_sasaran">Jumlah Sasaran</label>
+                <label for="jumlah_sasaran">Jumlah Sasaran ASI Eksklusif</label>
                 <input type="number" name="jumlah_sasaran" id="input1" value="{{ $sasaranVal }}" class="form-control-custom" min="0" oninput="calculatePercentage()" placeholder="Masukkan jumlah sasaran">
             </div>
 
             <div class="form-group-custom">
-                <label for="total_capaian">Total Capaian</label>
-                <input type="number" name="total_capaian" id="input2" value="{{ $capaianVal }}" class="form-control-custom" min="0" oninput="calculatePercentage()" placeholder="Masukkan total capaian">
+                <label for="total_capaian">Bayi Diberi ASI Eksklusif</label>
+                <input type="number" name="total_capaian" id="input2" value="{{ $capaianVal }}" class="form-control-custom" min="0" oninput="calculatePercentage()" placeholder="Masukkan jumlah bayi diberi ASI eksklusif">
             </div>
 
-            <div class="form-group-custom highlight-box">
+            <div class="form-group-custom" style="background-color: #f8fafc; padding: 1rem; border-radius: 8px; border: 1px solid #e2e8f0;">
                 <label>Persentase ASI Eksklusif</label>
                 <div id="persenDisplay" style="font-size: 1.35rem; font-weight: 700; color: #2563eb;">
                     {{ $persenVal }}
@@ -97,16 +97,16 @@
             @endphp
 
             <div class="form-group-custom">
-                <label for="jumlah_sasaran">Jumlah Sasaran</label>
-                <input type="number" name="jumlah_sasaran" id="input1" value="{{ $sasaranVal }}" class="form-control-custom" min="0" oninput="calculatePercentage()" placeholder="Masukkan jumlah sasaran">
+                <label for="jumlah_sasaran">Jumlah Balita Ditimbang</label>
+                <input type="number" name="jumlah_sasaran" id="input1" value="{{ $sasaranVal }}" class="form-control-custom" min="0" oninput="calculatePercentage()" placeholder="Masukkan jumlah balita ditimbang">
             </div>
 
             <div class="form-group-custom">
-                <label for="total_underweight">Total Underweight</label>
-                <input type="number" name="total_underweight" id="input2" value="{{ $underweightVal }}" class="form-control-custom" min="0" oninput="calculatePercentage()" placeholder="Masukkan total underweight">
+                <label for="total_underweight">Balita Underweight (Gizi Buruk/Kurang)</label>
+                <input type="number" name="total_underweight" id="input2" value="{{ $underweightVal }}" class="form-control-custom" min="0" oninput="calculatePercentage()" placeholder="Masukkan jumlah balita underweight">
             </div>
 
-            <div class="form-group-custom highlight-box">
+            <div class="form-group-custom" style="background-color: #f8fafc; padding: 1rem; border-radius: 8px; border: 1px solid #e2e8f0;">
                 <label>Persentase Balita Underweight</label>
                 <div id="persenDisplay" style="font-size: 1.35rem; font-weight: 700; color: #2563eb;">
                     {{ $persenVal }}

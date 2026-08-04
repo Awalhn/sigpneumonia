@@ -251,11 +251,58 @@
 .btn-aksi-edit:hover {
     background-color: #2563eb;
 }
+.btn-aksi-deadline {
+    background-color: #8b5cf6 !important;
+}
+.btn-aksi-deadline:hover {
+    background-color: #7c3aed !important;
+}
 .btn-aksi-cetak {
     background-color: #0284c7;
 }
 .btn-aksi-cetak:hover {
     background-color: #0369a1;
+}
+.badge-deadline-active {
+    background-color: #e0e7ff;
+    color: #3730a3;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    display: inline-block;
+}
+.badge-deadline-locked {
+    background-color: #fee2e2;
+    color: #991b1b;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    display: inline-block;
+}
+.badge-deadline-unlocked {
+    background-color: #dcfce7;
+    color: #166534;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    display: inline-block;
+}
+.btn-toggle-unlock {
+    background-color: #6366f1;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    padding: 2px 8px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+.btn-toggle-unlock:hover {
+    background-color: #4f46e5;
 }
 .btn-aksi-hapus {
     background-color: #ef4444;

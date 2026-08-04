@@ -476,6 +476,9 @@ class DinkesController extends Controller
             // Status verifikasi bulan bernilai true jika seluruh Puskesmas sudah terverifikasi
             $isVerified = ($totalPuskesmas > 0 && $verifiedCount >= $totalPuskesmas);
 
+            // Cek status deadline pengisian kasus bulan ini
+            $deadlineInfo = \App\Models\PengaturanDeadline::checkDeadlineStatus($tahun, $b, 'kasus');
+
             $bulanList[] = [
                 'bulan_num' => $b,
                 'bulan_name' => $monthNames[$b],
@@ -484,6 +487,7 @@ class DinkesController extends Controller
                 'verified_count' => $verifiedCount,
                 'is_verified' => $isVerified,
                 'total_count' => $totalPuskesmas,
+                'deadline_info' => $deadlineInfo,
             ];
         }
 
@@ -1031,5 +1035,58 @@ class DinkesController extends Controller
         $artikel->delete();
 
         return redirect()->route('dinkes.artikel')->with('success', 'Artikel & Berita berhasil dihapus.');
+    }
+
+    // ===== FUNGSI PENGATURAN DEADLINE (DINKES) =====
+    public function storeDeadline(Request $request)
+    {
+        $request->validate([
+            'tahun' => 'required|integer',
+            'bulan' => 'nullable|integer',
+            'tipe' => 'required|string',
+            'tanggal_deadline' => 'nullable',
+            'action' => 'nullable|string',
+        ]);
+
+        if ($request->input('action') === 'reset') {
+            \App\Models\PengaturanDeadline::where('tahun', (int)$request->tahun)
+                ->where('bulan', $request->filled('bulan') ? (int)$request->bulan : null)
+                ->where('tipe', $request->tipe)
+                ->delete();
+
+            return redirect()->back()->with('success', 'Batas waktu (deadline) berhasil di-reset (dihapus).');
+        }
+
+        $request->validate([
+            'tanggal_deadline' => 'required|date',
+        ]);
+
+        \App\Models\PengaturanDeadline::updateOrCreate(
+            [
+                'tahun' => (int)$request->tahun,
+                'bulan' => $request->filled('bulan') ? (int)$request->bulan : null,
+                'tipe' => $request->tipe,
+            ],
+            [
+                'tanggal_deadline' => $request->tanggal_deadline,
+                'is_unlocked' => false, // Reset unlock ketika tanggal deadline baru disimpan
+            ]
+        );
+
+        return redirect()->back()->with('success', 'Batas waktu (deadline) pengisian data berhasil diperbarui.');
+    }
+
+    public function toggleUnlockDeadline(Request $request)
+    {
+        $request->validate([
+            'record_id' => 'required|integer|exists:pengaturan_deadlines,id',
+        ]);
+
+        $dl = \App\Models\PengaturanDeadline::findOrFail($request->record_id);
+        $dl->is_unlocked = !$dl->is_unlocked;
+        $dl->save();
+
+        $statusText = $dl->is_unlocked ? 'dibuka kembali (dispensasi)' : 'dikunci kembali';
+        return redirect()->back()->with('success', "Akses pengisian data berhasil {$statusText}.");
     }
 }

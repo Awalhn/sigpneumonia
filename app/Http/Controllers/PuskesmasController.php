@@ -186,7 +186,10 @@ class PuskesmasController extends Controller
             ->where('puskesmas_id', $puskesmas->id)
             ->first();
 
-        return view('puskesmas.kasus_pneumonia_edit', compact('tahun', 'bulan', 'namaBulan', 'puskesmas', 'record'));
+        // Cek status deadline pengisian kasus bulan ini
+        $deadlineInfo = \App\Models\PengaturanDeadline::checkDeadlineStatus($tahun, $bulan, 'kasus');
+
+        return view('puskesmas.kasus_pneumonia_edit', compact('tahun', 'bulan', 'namaBulan', 'puskesmas', 'record', 'deadlineInfo'));
     }
 
     public function updateKasusPneumoniaBulan(Request $request, $tahun, $bulan)
@@ -196,6 +199,12 @@ class PuskesmasController extends Controller
 
         if (!$puskesmas) {
             return redirect()->back()->withErrors(['error' => 'Akun Anda belum terhubung dengan data Puskesmas.']);
+        }
+
+        // Cek apakah pengisian data sudah melewati deadline dan terkunci
+        $deadlineInfo = \App\Models\PengaturanDeadline::checkDeadlineStatus($tahun, $bulan, 'kasus');
+        if ($deadlineInfo['is_locked']) {
+            return redirect()->back()->withErrors(['error' => 'Akses pengisian data untuk periode ini telah ditutup karena melewati batas waktu (deadline). Silakan hubungi Admin Dinkes.']);
         }
 
         $request->validate([
@@ -234,7 +243,7 @@ class PuskesmasController extends Controller
         );
 
         return redirect()->route('puskesmas.kasus_pneumonia.bulan', $tahun)
-            ->with('success', "Data Kasus Pneumonia pada Balita bulan {$this->getMonthNames()[$bulan]} {$tahun} berhasil disimpan.");
+            ->with('success', "Data Kasus Pneumonia pada Balita bulan {$this->getMonthNames()[$bulan]} {$tahun} berhasil diperbarui.");
     }
 
     // Data Faktor Risiko (Puskesmas Scoped)

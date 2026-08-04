@@ -94,6 +94,10 @@ Route::middleware(['auth', 'role:dinkes'])->prefix('dinkes')->name('dinkes.')->g
     Route::put('/faktor-risiko/{tipe}/{tahun}', [\App\Http\Controllers\DinkesController::class, 'updateFaktorRisiko'])->name('faktor_risiko.update');
     Route::post('/faktor-risiko/{tipe}/{tahun}/verifikasi', [\App\Http\Controllers\DinkesController::class, 'toggleVerifikasiFaktorRisiko'])->name('faktor_risiko.verifikasi');
     Route::delete('/faktor-risiko/{tipe}/{tahun}', [\App\Http\Controllers\DinkesController::class, 'destroyFaktorRisikoTahun'])->name('faktor_risiko.destroy_tahun');
+
+    // Pengaturan Deadline Pengisian Data
+    Route::post('/deadline/store', [\App\Http\Controllers\DinkesController::class, 'storeDeadline'])->name('deadline.store');
+    Route::post('/deadline/toggle-unlock', [\App\Http\Controllers\DinkesController::class, 'toggleUnlockDeadline'])->name('deadline.toggle_unlock');
 });
 
 // Puskesmas Routes
