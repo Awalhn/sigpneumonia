@@ -44,7 +44,7 @@
         </div>
 
         <div class="table-scroll-container">
-            <table class="admin-table" id="kasusTable" style="min-width: 1950px;">
+            <table class="admin-table" id="kasusTable" style="min-width: 2100px;">
                 <thead>
                     <tr>
                         <th rowspan="4" style="vertical-align: middle; text-align: center; width: 40px;">No</th>
@@ -55,6 +55,7 @@
                         <th rowspan="4" style="vertical-align: middle; text-align: center; width: 90px;">Jumlah Kematian</th>
                         <th rowspan="4" style="vertical-align: middle; text-align: center; width: 100px;">Incidence Rate</th>
                         <th rowspan="4" style="vertical-align: middle; text-align: center; width: 100px;">Cakupan Penemuan</th>
+                        <th rowspan="4" style="vertical-align: middle; text-align: center; width: 120px;">Verifikasi</th>
                     </tr>
                     <tr>
                         <th colspan="4" style="text-align: center; background-color: #0284c7; color: white;">Pneumonia</th>
@@ -156,10 +157,22 @@
                         <!-- IR & Cakupan -->
                         <td style="text-align: center; font-weight: 600; color: #1e293b;" id="ir-{{ $pkm->id }}">-</td>
                         <td style="text-align: center; font-weight: 600; color: #1e293b;" id="cakupan-{{ $pkm->id }}">-</td>
+
+                        <!-- Tombol Verifikasi per Puskesmas -->
+                        <td style="text-align: center; vertical-align: middle;">
+                            <input type="hidden" name="is_verified[{{ $pkm->id }}]" id="is-verified-input-{{ $pkm->id }}" value="{{ ($rec && $rec->is_verified) ? '1' : '0' }}">
+                            <button type="button" 
+                                    id="btn-verifikasi-{{ $pkm->id }}" 
+                                    class="btn-verifikasi {{ ($rec && $rec->is_verified) ? 'verifikasi-verified' : 'verifikasi-unverified' }}" 
+                                    onclick="toggleRowVerification({{ $pkm->id }})"
+                                    title="Klik untuk mengubah status verifikasi Puskesmas">
+                                {{ ($rec && $rec->is_verified) ? 'Terverifikasi' : 'Belum Verifikasi' }}
+                            </button>
+                        </td>
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="22" style="text-align: center; color: #6b7280; padding: 2rem;">Tidak ada data puskesmas.</td>
+                        <td colspan="23" style="text-align: center; color: #6b7280; padding: 2rem;">Tidak ada data puskesmas.</td>
                     </tr>
                     @endforelse
                 </tbody>
@@ -171,6 +184,25 @@
 
 @push('scripts')
 <script>
+    // ===== FUNGSI TOGGLE STATUS VERIFIKASI PER PUSKESMAS =====
+    function toggleRowVerification(id) {
+        const input = document.getElementById('is-verified-input-' + id);
+        const btn = document.getElementById('btn-verifikasi-' + id);
+        if (!input || !btn) return;
+
+        if (input.value === '1') {
+            input.value = '0';
+            btn.classList.remove('verifikasi-verified');
+            btn.classList.add('verifikasi-unverified');
+            btn.textContent = 'Belum Verifikasi';
+        } else {
+            input.value = '1';
+            btn.classList.remove('verifikasi-unverified');
+            btn.classList.add('verifikasi-verified');
+            btn.textContent = 'Terverifikasi';
+        }
+    }
+
     document.addEventListener("DOMContentLoaded", function() {
         // Initial calculation on load
         document.querySelectorAll('tr[id^="row-"]').forEach(tr => {
@@ -348,6 +380,31 @@
 .alert-danger ul {
     margin: 0;
     padding-left: 1.5rem;
+}
+
+/* Style Tombol Verifikasi per Puskesmas */
+.btn-verifikasi {
+    padding: 0.4rem 0.85rem;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: white;
+    white-space: nowrap;
+}
+.verifikasi-verified {
+    background-color: #10b981;
+}
+.verifikasi-verified:hover {
+    background-color: #059669;
+}
+.verifikasi-unverified {
+    background-color: #ef4444;
+}
+.verifikasi-unverified:hover {
+    background-color: #dc2626;
 }
 </style>
 @endpush

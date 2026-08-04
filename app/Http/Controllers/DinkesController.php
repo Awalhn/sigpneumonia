@@ -501,6 +501,9 @@ class DinkesController extends Controller
         $populasiBalita = $request->input('populasi_balita', []);
         $jumlahKematian = $request->input('jumlah_kematian', []);
 
+        // Ambil input data status verifikasi per Puskesmas
+        $isVerified = $request->input('is_verified', []);
+
         foreach ($puskesmasList as $pkm) {
             $id = $pkm->id;
             $getVal = function($arr, $key) {
@@ -525,6 +528,8 @@ class DinkesController extends Controller
                     'pneumonia_berat_1_5_p' => $getVal($pneumoniaBerat15P, $id),
                     'populasi_balita' => $getVal($populasiBalita, $id),
                     'jumlah_kematian' => $getVal($jumlahKematian, $id),
+                    // Menyimpan status verifikasi individual per record Puskesmas
+                    'is_verified' => isset($isVerified[$id]) ? (bool)$isVerified[$id] : false,
                 ]
             );
         }
