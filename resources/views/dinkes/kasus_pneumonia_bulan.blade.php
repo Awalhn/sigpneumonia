@@ -44,9 +44,10 @@
             <thead>
                 <tr>
                     <th width="8%">No</th>
-                    <th width="32%">Bulan</th>
-                    <th width="36%">Status</th>
-                    <th width="24%">Aksi</th>
+                    <th width="24%">Bulan</th>
+                    <th width="24%">Status Data</th>
+                    <th width="24%">Status Verifikasi</th>
+                    <th width="20%">Aksi</th>
                 </tr>
             </thead>
             <tbody>
@@ -54,11 +55,20 @@
                 <tr>
                     <td>{{ $index + 1 }}</td>
                     <td style="font-weight: 600; color: #0f172a; font-size: 1rem;">{{ $item['bulan_name'] }}</td>
+                    <!-- Status Data Input -->
                     <td>
                         @if($item['status'] === 'Lengkap')
                             <span class="status-badge status-lengkap"><i class="fas fa-check-circle"></i> Lengkap</span>
                         @else
                             <span class="status-badge status-belum"><i class="fas fa-exclamation-circle"></i> Belum Lengkap</span>
+                        @endif
+                    </td>
+                    <!-- Status Verifikasi per Bulan -->
+                    <td>
+                        @if($item['is_verified'])
+                            <span class="status-badge status-lengkap"><i class="fas fa-check-circle"></i> Terverifikasi</span>
+                        @else
+                            <span class="status-badge status-belum"><i class="fas fa-exclamation-circle"></i> Belum Verifikasi</span>
                         @endif
                     </td>
                     <td>

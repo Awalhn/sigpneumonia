@@ -455,13 +455,25 @@ class DinkesController extends Controller
                 })
                 ->count();
 
+            // Hitung status kelengkapan data per Puskesmas
             $status = ($totalPuskesmas > 0 && $filledCount >= $totalPuskesmas) ? 'Lengkap' : 'Belum Lengkap';
+
+            // Hitung jumlah Puskesmas yang sudah terverifikasi pada bulan ini
+            $verifiedCount = KasusPneumonia::where('tahun', $tahun)
+                ->where('bulan', $b)
+                ->where('is_verified', true)
+                ->count();
+
+            // Status verifikasi bulan bernilai true jika seluruh Puskesmas sudah terverifikasi
+            $isVerified = ($totalPuskesmas > 0 && $verifiedCount >= $totalPuskesmas);
 
             $bulanList[] = [
                 'bulan_num' => $b,
                 'bulan_name' => $monthNames[$b],
                 'status' => $status,
                 'filled_count' => $filledCount,
+                'verified_count' => $verifiedCount,
+                'is_verified' => $isVerified,
                 'total_count' => $totalPuskesmas,
             ];
         }
