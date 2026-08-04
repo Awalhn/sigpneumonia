@@ -755,6 +755,8 @@ class DinkesController extends Controller
 
     public function updateFaktorRisiko(Request $request, $tipe, $tahun)
     {
+        $isVerified = $request->input('is_verified', []);
+
         if ($tipe === 'imunisasi') {
             $puskesmasList = Puskesmas::all();
             $surviving = $request->input('surviving_infant', []);
@@ -776,6 +778,7 @@ class DinkesController extends Controller
                         'surviving_infant' => $s,
                         'total_capaian' => $c,
                         'persentase_idl' => $persen,
+                        'is_verified' => isset($isVerified[$id]) ? (bool)$isVerified[$id] : false,
                     ]
                 );
             }
@@ -805,6 +808,7 @@ class DinkesController extends Controller
                         'surviving_infant' => $s,
                         'total_capaian' => $c,
                         'persentase_pcv' => $persen,
+                        'is_verified' => isset($isVerified[$id]) ? (bool)$isVerified[$id] : false,
                     ]
                 );
             }
@@ -834,6 +838,7 @@ class DinkesController extends Controller
                         'jumlah_sasaran' => $s,
                         'total_capaian' => $c,
                         'persentase_asi' => $persen,
+                        'is_verified' => isset($isVerified[$id]) ? (bool)$isVerified[$id] : false,
                     ]
                 );
             }
@@ -863,6 +868,7 @@ class DinkesController extends Controller
                         'jumlah_sasaran' => $s,
                         'total_underweight' => $u,
                         'persentase_underweight' => $persen,
+                        'is_verified' => isset($isVerified[$id]) ? (bool)$isVerified[$id] : false,
                     ]
                 );
             }

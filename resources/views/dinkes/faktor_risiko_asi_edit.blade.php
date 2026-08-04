@@ -36,11 +36,12 @@
             <table class="table-custom" id="asiTable">
                 <thead>
                     <tr>
-                        <th width="7%">No</th>
-                        <th width="28%">Puskesmas</th>
-                        <th width="22%">Jumlah Sasaran</th>
-                        <th width="22%">Total Capaian</th>
-                        <th width="21%">Persentase ASI Eksklusif</th>
+                        <th width="6%">No</th>
+                        <th width="24%">Puskesmas</th>
+                        <th width="20%">Jumlah Sasaran</th>
+                        <th width="20%">Total Capaian</th>
+                        <th width="18%">Persentase ASI Eksklusif</th>
+                        <th width="12%">Verifikasi</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -77,6 +78,17 @@
                             <td id="persen-{{ $pkm->id }}" style="font-weight: 600; color: #1e293b; font-size: 0.95rem;">
                                 {{ $persenVal }}
                             </td>
+                            <!-- Tombol Verifikasi per Puskesmas -->
+                            <td style="text-align: center; vertical-align: middle;">
+                                <input type="hidden" name="is_verified[{{ $pkm->id }}]" id="is-verified-input-{{ $pkm->id }}" value="{{ ($rec && $rec->is_verified) ? '1' : '0' }}">
+                                <button type="button" 
+                                        id="btn-verifikasi-{{ $pkm->id }}" 
+                                        class="btn-verifikasi {{ ($rec && $rec->is_verified) ? 'verifikasi-verified' : 'verifikasi-unverified' }}" 
+                                        onclick="toggleRowVerification({{ $pkm->id }})"
+                                        title="Klik untuk mengubah status verifikasi Puskesmas">
+                                    {{ ($rec && $rec->is_verified) ? 'Terverifikasi' : 'Belum Verifikasi' }}
+                                </button>
+                            </td>
                         </tr>
                     @endforeach
                 </tbody>
@@ -88,6 +100,25 @@
 
 @push('scripts')
 <script>
+    // ===== FUNGSI TOGGLE STATUS VERIFIKASI PER PUSKESMAS =====
+    function toggleRowVerification(id) {
+        const input = document.getElementById('is-verified-input-' + id);
+        const btn = document.getElementById('btn-verifikasi-' + id);
+        if (!input || !btn) return;
+
+        if (input.value === '1') {
+            input.value = '0';
+            btn.classList.remove('verifikasi-verified');
+            btn.classList.add('verifikasi-unverified');
+            btn.textContent = 'Belum Verifikasi';
+        } else {
+            input.value = '1';
+            btn.classList.remove('verifikasi-unverified');
+            btn.classList.add('verifikasi-verified');
+            btn.textContent = 'Terverifikasi';
+        }
+    }
+
     function calculatePercentage(id) {
         const sasaranEl = document.querySelector(`input[name="jumlah_sasaran[${id}]"]`);
         const capaianEl = document.querySelector(`input[name="total_capaian[${id}]"]`);
@@ -211,6 +242,31 @@
     background-color: #ffffff;
     border-color: #2563eb;
     box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+/* Style Tombol Verifikasi per Puskesmas */
+.btn-verifikasi {
+    padding: 0.4rem 0.85rem;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: white;
+    white-space: nowrap;
+}
+.verifikasi-verified {
+    background-color: #10b981;
+}
+.verifikasi-verified:hover {
+    background-color: #059669;
+}
+.verifikasi-unverified {
+    background-color: #ef4444;
+}
+.verifikasi-unverified:hover {
+    background-color: #dc2626;
 }
 </style>
 @endpush
