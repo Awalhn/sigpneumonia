@@ -172,6 +172,18 @@ class PuskesmasController extends Controller
         return view('puskesmas.kasus_pneumonia_bulan', compact('tahun', 'bulanList'));
     }
 
+    // Data Kasus - Kasus Pneumonia pada Balita (Rekapan Tahunan Akumulasi 12 Bulan)
+    public function rekapanKasusPneumoniaTahun($tahun)
+    {
+        $user = auth()->user();
+        $puskesmasId = $user->puskesmas_id;
+
+        // Memanggil logika agregasi model KasusPneumonia untuk 1 Puskesmas spesifik
+        $rekapanData = KasusPneumonia::getRekapanTahunanPuskesmasId($tahun, $puskesmasId);
+
+        return view('puskesmas.kasus_pneumonia_rekapan', compact('tahun', 'rekapanData'));
+    }
+
     // Data Kasus - Kasus Pneumonia pada Balita (Tingkat 3: Form Input Vertikal Khusus Puskesmas)
     public function editKasusPneumoniaBulan($tahun, $bulan)
     {

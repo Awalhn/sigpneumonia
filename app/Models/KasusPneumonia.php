@@ -222,4 +222,148 @@ class KasusPneumonia extends Model
             'cakupan' => $cakupan,
         ];
     }
+
+    /**
+     * Logika Model: Agregasi Rekapan Tahunan per Puskesmas (Seluruh 12 Bulan dalam 1 Tahun)
+     * Menjumlahkan akumulasi seluruh bulan (Januari - Desember) untuk setiap indikator Puskesmas.
+     */
+    public static function getRekapanTahunanPerPuskesmas($tahun)
+    {
+        // Memuat daftar Puskesmas yang diurutkan berdasarkan kecamatan dan nama puskesmas
+        $puskesmasList = Puskesmas::orderBy('kecamatan', 'asc')->orderBy('nama_puskesmas', 'asc')->get();
+
+        // Mengambil seluruh record KasusPneumonia pada tahun yang disaring
+        $records = self::where('tahun', $tahun)->get()->groupBy('puskesmas_id');
+
+        $rekapan = [];
+
+        foreach ($puskesmasList as $pkm) {
+            $pkmRecords = $records->get($pkm->id, collect());
+
+            // Menghitung akumulasi SUM untuk seluruh kolom data 12 bulan
+            $target = $pkmRecords->sum('target_penemuan_kasus_pneumonia');
+            $populasi = $pkmRecords->max('populasi_balita') ?: $pkmRecords->sum('populasi_balita');
+            
+            $p_kurang_1_l = $pkmRecords->sum('pneumonia_kurang_1_l');
+            $p_kurang_1_p = $pkmRecords->sum('pneumonia_kurang_1_p');
+            $p_1_5_l = $pkmRecords->sum('pneumonia_1_5_l');
+            $p_1_5_p = $pkmRecords->sum('pneumonia_1_5_p');
+
+            $pb_kurang_1_l = $pkmRecords->sum('pneumonia_berat_kurang_1_l');
+            $pb_kurang_1_p = $pkmRecords->sum('pneumonia_berat_kurang_1_p');
+            $pb_1_5_l = $pkmRecords->sum('pneumonia_berat_1_5_l');
+            $pb_1_5_p = $pkmRecords->sum('pneumonia_berat_1_5_p');
+
+            $kematian = $pkmRecords->sum('jumlah_kematian');
+
+            // Kalkulasi subtotal per kelompok usia & gender
+            $sub_kurang_1_l = $p_kurang_1_l + $pb_kurang_1_l;
+            $sub_kurang_1_p = $p_kurang_1_p + $pb_kurang_1_p;
+            $sub_1_5_l = $p_1_5_l + $pb_1_5_l;
+            $sub_1_5_p = $p_1_5_p + $pb_1_5_p;
+
+            $subtotal_l = $sub_kurang_1_l + $sub_1_5_l;
+            $subtotal_p = $sub_kurang_1_p + $sub_1_5_p;
+
+            $totalKasus = $subtotal_l + $subtotal_p;
+
+            // Kalkulasi Indikator Derivatif (Incidence Rate & Cakupan Penemuan SPM)
+            $ir = $populasi > 0 ? round(($totalKasus / $populasi) * 1000, 1) : 0;
+            $cakupan = $target > 0 ? round(($totalKasus / $target) * 100, 1) : 0;
+
+            $rekapan[] = [
+                'puskesmas' => $pkm,
+                'target' => $target,
+                'populasi' => $populasi,
+                'p_kurang_1_l' => $p_kurang_1_l,
+                'p_kurang_1_p' => $p_kurang_1_p,
+                'p_1_5_l' => $p_1_5_l,
+                'p_1_5_p' => $p_1_5_p,
+                'pb_kurang_1_l' => $pb_kurang_1_l,
+                'pb_kurang_1_p' => $pb_kurang_1_p,
+                'pb_1_5_l' => $pb_1_5_l,
+                'pb_1_5_p' => $pb_1_5_p,
+                'sub_kurang_1_l' => $sub_kurang_1_l,
+                'sub_kurang_1_p' => $sub_kurang_1_p,
+                'sub_1_5_l' => $sub_1_5_l,
+                'sub_1_5_p' => $sub_1_5_p,
+                'subtotal_l' => $subtotal_l,
+                'subtotal_p' => $subtotal_p,
+                'total_kasus' => $totalKasus,
+                'kematian' => $kematian,
+                'incidence_rate' => $ir,
+                'cakupan' => $cakupan,
+            ];
+        }
+
+        return $rekapan;
+    }
+
+    /**
+     * Logika Model: Agregasi Rekapan Tahunan untuk 1 Puskesmas Spesifik
+     */
+    public static function getRekapanTahunanPuskesmasId($tahun, $puskesmasId)
+    {
+        $pkm = Puskesmas::find($puskesmasId);
+        if (!$pkm) return null;
+
+        $pkmRecords = self::where('tahun', $tahun)
+            ->where('puskesmas_id', $puskesmasId)
+            ->get();
+
+        // Menghitung akumulasi SUM untuk seluruh kolom data 12 bulan
+        $target = $pkmRecords->sum('target_penemuan_kasus_pneumonia');
+        $populasi = $pkmRecords->max('populasi_balita') ?: $pkmRecords->sum('populasi_balita');
+        
+        $p_kurang_1_l = $pkmRecords->sum('pneumonia_kurang_1_l');
+        $p_kurang_1_p = $pkmRecords->sum('pneumonia_kurang_1_p');
+        $p_1_5_l = $pkmRecords->sum('pneumonia_1_5_l');
+        $p_1_5_p = $pkmRecords->sum('pneumonia_1_5_p');
+
+        $pb_kurang_1_l = $pkmRecords->sum('pneumonia_berat_kurang_1_l');
+        $pb_kurang_1_p = $pkmRecords->sum('pneumonia_berat_kurang_1_p');
+        $pb_1_5_l = $pkmRecords->sum('pneumonia_berat_1_5_l');
+        $pb_1_5_p = $pkmRecords->sum('pneumonia_berat_1_5_p');
+
+        $kematian = $pkmRecords->sum('jumlah_kematian');
+
+        // Kalkulasi subtotal per kelompok usia & gender
+        $sub_kurang_1_l = $p_kurang_1_l + $pb_kurang_1_l;
+        $sub_kurang_1_p = $p_kurang_1_p + $pb_kurang_1_p;
+        $sub_1_5_l = $p_1_5_l + $pb_1_5_l;
+        $sub_1_5_p = $p_1_5_p + $pb_1_5_p;
+
+        $subtotal_l = $sub_kurang_1_l + $sub_1_5_l;
+        $subtotal_p = $sub_kurang_1_p + $sub_1_5_p;
+
+        $totalKasus = $subtotal_l + $subtotal_p;
+
+        // Kalkulasi Indikator Derivatif (Incidence Rate & Cakupan Penemuan SPM)
+        $ir = $populasi > 0 ? round(($totalKasus / $populasi) * 1000, 1) : 0;
+        $cakupan = $target > 0 ? round(($totalKasus / $target) * 100, 1) : 0;
+
+        return [
+            'puskesmas' => $pkm,
+            'target' => $target,
+            'populasi' => $populasi,
+            'p_kurang_1_l' => $p_kurang_1_l,
+            'p_kurang_1_p' => $p_kurang_1_p,
+            'p_1_5_l' => $p_1_5_l,
+            'p_1_5_p' => $p_1_5_p,
+            'pb_kurang_1_l' => $pb_kurang_1_l,
+            'pb_kurang_1_p' => $pb_kurang_1_p,
+            'pb_1_5_l' => $pb_1_5_l,
+            'pb_1_5_p' => $pb_1_5_p,
+            'sub_kurang_1_l' => $sub_kurang_1_l,
+            'sub_kurang_1_p' => $sub_kurang_1_p,
+            'sub_1_5_l' => $sub_1_5_l,
+            'sub_1_5_p' => $sub_1_5_p,
+            'subtotal_l' => $subtotal_l,
+            'subtotal_p' => $subtotal_p,
+            'total_kasus' => $totalKasus,
+            'kematian' => $kematian,
+            'incidence_rate' => $ir,
+            'cakupan' => $cakupan,
+        ];
+    }
 }

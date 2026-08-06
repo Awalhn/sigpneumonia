@@ -88,13 +88,13 @@
                 </div>
             @elseif(auth()->check() && auth()->user()->role === 'dinkes')
                 {{-- Master Data (DINKES) --}}
-                <div class="menu-group {{ request()->is('dinkes/indikator-tahunan*') || request()->is('dinkes/kepadatan-penduduk*') || request()->is('dinkes/artikel*') ? 'active' : '' }}">
+                <div class="menu-group {{ request()->is('dinkes/standar-cakupan*') || request()->is('dinkes/kepadatan-penduduk*') || request()->is('dinkes/artikel*') ? 'active' : '' }}">
                     <div class="menu-title" onclick="toggleMenu(this)">
                         <span>Master Data</span>
                         <i class="fas fa-chevron-down"></i>
                     </div>
                     <div class="menu-items">
-                        <a href="{{ route('dinkes.indikator') }}" class="menu-item {{ request()->routeIs('dinkes.indikator') ? 'active' : '' }}">Target Capaian Indikator Tahunan</a>
+                        <a href="{{ route('dinkes.indikator') }}" class="menu-item {{ request()->routeIs('dinkes.indikator') ? 'active' : '' }}">Standar Cakupan Penemuan Pneumonia pada Balita</a>
                         <a href="{{ route('dinkes.kepadatan') }}" class="menu-item {{ request()->routeIs('dinkes.kepadatan') ? 'active' : '' }}">Kepadatan Penduduk</a>
                         <a href="{{ route('dinkes.artikel') }}" class="menu-item {{ request()->routeIs('dinkes.artikel*') ? 'active' : '' }}">Artikel & Berita</a>
                     </div>

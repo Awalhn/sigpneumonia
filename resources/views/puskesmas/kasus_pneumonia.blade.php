@@ -60,6 +60,10 @@
                                 <i class="fas fa-edit"></i>
                                 <span>Edit</span>
                             </a>
+                            <a href="{{ route('puskesmas.kasus_pneumonia.rekapan', $item['tahun']) }}" class="btn-aksi btn-aksi-cetak" title="Lihat Rekapan Tahunan">
+                                <i class="fas fa-chart-bar"></i>
+                                <span>Rekapan</span>
+                            </a>
                         </div>
                     </td>
                 </tr>

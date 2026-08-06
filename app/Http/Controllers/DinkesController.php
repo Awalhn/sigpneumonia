@@ -45,7 +45,7 @@ class DinkesController extends Controller
             'standar' => $request->standar,
         ]);
 
-        return redirect()->back()->with('success', 'Data target capaian indikator berhasil ditambahkan.');
+        return redirect()->back()->with('success', 'Data standar cakupan penemuan pneumonia pada balita berhasil ditambahkan.');
     }
 
     public function updateIndikator(Request $request, $id)
@@ -65,7 +65,7 @@ class DinkesController extends Controller
             'standar' => $request->standar,
         ]);
 
-        return redirect()->back()->with('success', 'Data target capaian indikator berhasil diperbarui.');
+        return redirect()->back()->with('success', 'Data standar cakupan penemuan pneumonia pada balita berhasil diperbarui.');
     }
 
     public function destroyIndikator($id)
@@ -73,7 +73,7 @@ class DinkesController extends Controller
         $indikator = IndikatorTahunan::findOrFail($id);
         $indikator->delete();
 
-        return redirect()->back()->with('success', 'Data target capaian indikator berhasil dihapus.');
+        return redirect()->back()->with('success', 'Data standar cakupan penemuan pneumonia pada balita berhasil dihapus.');
     }
 
     // Helper untuk mengekstrak 31 Kecamatan dari GeoJSON
@@ -492,6 +492,15 @@ class DinkesController extends Controller
         }
 
         return view('dinkes.kasus_pneumonia_bulan', compact('tahun', 'bulanList'));
+    }
+
+    // Data Kasus - Kasus Pneumonia pada Balita (Rekapan Tahunan Akumulasi 12 Bulan)
+    public function rekapanKasusPneumoniaTahun($tahun)
+    {
+        // Memanggil logika agregasi model KasusPneumonia untuk mendapatkan rekapan 1 tahun penuh
+        $rekapanData = KasusPneumonia::getRekapanTahunanPerPuskesmas($tahun);
+
+        return view('dinkes.kasus_pneumonia_rekapan', compact('tahun', 'rekapanData'));
     }
 
     // Data Kasus - Kasus Pneumonia pada Balita (Langkah 3: Form Input Puskesmas per Bulan)

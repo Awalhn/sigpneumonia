@@ -76,10 +76,10 @@
                                 <i class="fas fa-edit"></i>
                                 <span>Edit</span>
                             </a>
-                            <button type="button" class="btn-aksi btn-aksi-cetak" onclick="window.print()" title="Cetak Data">
-                                <i class="fas fa-print"></i>
-                                <span>Cetak</span>
-                            </button>
+                            <a href="{{ route('dinkes.kasus_pneumonia.rekapan', $item['tahun']) }}" class="btn-aksi btn-aksi-cetak" title="Lihat Rekapan Tahunan">
+                                <i class="fas fa-chart-bar"></i>
+                                <span>Rekapan</span>
+                            </a>
                             <button type="button" class="btn-aksi btn-aksi-hapus" onclick="openDeleteModal({{ $item['tahun'] }})" title="Hapus Periode">
                                 <i class="fas fa-trash"></i>
                                 <span>Hapus</span>

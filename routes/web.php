@@ -41,10 +41,10 @@ Route::middleware(['auth', 'role:superadmin'])->prefix('superadmin')->name('supe
 // Dinkes Routes
 Route::middleware(['auth', 'role:dinkes'])->prefix('dinkes')->name('dinkes.')->group(function () {
     Route::get('/dashboard', [\App\Http\Controllers\DinkesController::class, 'index'])->name('dashboard');
-    Route::get('/indikator-tahunan', [\App\Http\Controllers\DinkesController::class, 'indikator'])->name('indikator');
-    Route::post('/indikator-tahunan', [\App\Http\Controllers\DinkesController::class, 'storeIndikator'])->name('indikator.store');
-    Route::put('/indikator-tahunan/{id}', [\App\Http\Controllers\DinkesController::class, 'updateIndikator'])->name('indikator.update');
-    Route::delete('/indikator-tahunan/{id}', [\App\Http\Controllers\DinkesController::class, 'destroyIndikator'])->name('indikator.destroy');
+    Route::get('/standar-cakupan', [\App\Http\Controllers\DinkesController::class, 'indikator'])->name('indikator');
+    Route::post('/standar-cakupan', [\App\Http\Controllers\DinkesController::class, 'storeIndikator'])->name('indikator.store');
+    Route::put('/standar-cakupan/{id}', [\App\Http\Controllers\DinkesController::class, 'updateIndikator'])->name('indikator.update');
+    Route::delete('/standar-cakupan/{id}', [\App\Http\Controllers\DinkesController::class, 'destroyIndikator'])->name('indikator.destroy');
 
     // Master Data - Puskesmas & User (Dialihkan ke Superadmin)
     Route::get('/puskesmas', function () {
@@ -79,6 +79,7 @@ Route::middleware(['auth', 'role:dinkes'])->prefix('dinkes')->name('dinkes.')->g
     Route::get('/kasus-pneumonia', [\App\Http\Controllers\DinkesController::class, 'kasusPneumonia'])->name('kasus_pneumonia');
     Route::post('/kasus-pneumonia/tahun', [\App\Http\Controllers\DinkesController::class, 'storeTahunKasusPneumonia'])->name('kasus_pneumonia.store_tahun');
     Route::get('/kasus-pneumonia/{tahun}', [\App\Http\Controllers\DinkesController::class, 'bulanKasusPneumonia'])->name('kasus_pneumonia.bulan');
+    Route::get('/kasus-pneumonia/{tahun}/rekapan', [\App\Http\Controllers\DinkesController::class, 'rekapanKasusPneumoniaTahun'])->name('kasus_pneumonia.rekapan');
     Route::get('/kasus-pneumonia/{tahun}/edit', function ($tahun) {
         return redirect()->route('dinkes.kasus_pneumonia.bulan', $tahun);
     });
@@ -108,6 +109,7 @@ Route::middleware(['auth', 'role:puskesmas'])->prefix('puskesmas')->name('puskes
     Route::get('/kasus-pneumonia', [\App\Http\Controllers\PuskesmasController::class, 'kasusPneumonia'])->name('kasus_pneumonia');
     Route::post('/kasus-pneumonia/tahun', [\App\Http\Controllers\PuskesmasController::class, 'storeTahunKasusPneumonia'])->name('kasus_pneumonia.store_tahun');
     Route::get('/kasus-pneumonia/{tahun}', [\App\Http\Controllers\PuskesmasController::class, 'bulanKasusPneumonia'])->name('kasus_pneumonia.bulan');
+    Route::get('/kasus-pneumonia/{tahun}/rekapan', [\App\Http\Controllers\PuskesmasController::class, 'rekapanKasusPneumoniaTahun'])->name('kasus_pneumonia.rekapan');
     Route::get('/kasus-pneumonia/{tahun}/{bulan}/edit', [\App\Http\Controllers\PuskesmasController::class, 'editKasusPneumoniaBulan'])->name('kasus_pneumonia.edit_bulan');
     Route::put('/kasus-pneumonia/{tahun}/{bulan}', [\App\Http\Controllers\PuskesmasController::class, 'updateKasusPneumoniaBulan'])->name('kasus_pneumonia.update_bulan');
 

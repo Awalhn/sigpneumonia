@@ -417,3 +417,52 @@ body {
     box-shadow: 0 2px 4px rgba(245, 158, 11, 0.25);
 }
 
+/* Container Scroll Tabel (Sticky Header Support) */
+.table-scroll-container {
+    direction: rtl;
+    overflow-x: auto;
+    overflow-y: auto;
+    max-height: 70vh;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+}
+.table-scroll-container > table {
+    direction: ltr;
+}
+
+/* Styling Khusus Tabel Rekapan Tahunan (Sticky Header & Full Blue Theme seperti Form Edit) */
+.admin-table-rekapan {
+    border-collapse: separate !important;
+    border-spacing: 0 !important;
+    width: 100%;
+}
+
+.admin-table-rekapan thead {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+}
+
+.admin-table-rekapan th {
+    background-color: #0284c7 !important;
+    color: white !important;
+    font-size: 0.88rem;
+    font-weight: 700;
+    padding: 0.75rem 0.5rem;
+    border: none !important;
+    box-shadow: inset 0 0 0 1px #0369a1 !important;
+    background-clip: padding-box !important;
+    border-radius: 0 !important;
+}
+
+.admin-table-rekapan td {
+    padding: 0.75rem 0.6rem;
+    border-bottom: 1px solid var(--admin-border);
+    border-right: 1px solid var(--admin-border);
+}
+
+.admin-table-rekapan td:first-child {
+    border-left: 1px solid var(--admin-border);
+}
+

@@ -1,10 +1,10 @@
 @extends('layouts.admin')
 
-@section('title', 'Target Capaian Indikator Tahunan')
+@section('title', 'Standar Cakupan Penemuan Pneumonia pada Balita')
 
 @section('breadcrumb')
     <div class="breadcrumb">
-        Master Data <span>></span> Target Capaian Indikator Tahunan
+        Master Data <span>></span> Standar Cakupan Penemuan Pneumonia pada Balita
     </div>
 @endsection
 
@@ -41,7 +41,7 @@
                 <tr>
                     <th width="5%">No</th>
                     <th width="30%">Tahun</th>
-                    <th>Standar Indikator Tahunan</th>
+                    <th>Standar Cakupan Penemuan Pneumonia pada Balita</th>
                     <th width="15%">Aksi</th>
                 </tr>
             </thead>
@@ -73,7 +73,7 @@
     <div id="tambahModal" class="modal-overlay" style="display: none;">
         <div class="modal-content">
             <div class="modal-header">
-                <h2>Tambah Target Capaian Indikator Tahunan</h2>
+                <h2>Tambah Standar Cakupan Penemuan Pneumonia pada Balita</h2>
                 <button type="button" class="btn-close" onclick="document.getElementById('tambahModal').style.display='none'"><i class="fas fa-times"></i></button>
             </div>
             <form action="{{ route('dinkes.indikator.store') }}" method="POST">
@@ -90,7 +90,7 @@
                         </select>
                     </div>
                     <div class="form-group">
-                        <label for="standar">Standar Indikator Tahunan (%)</label>
+                        <label for="standar">Standar Cakupan Penemuan Pneumonia pada Balita (%)</label>
                         <input type="number" step="any" name="standar" id="standar" class="form-control" min="0" max="100" required placeholder="Contoh: 15.5">
                     </div>
                 </div>
@@ -108,7 +108,7 @@
     <div id="editModal" class="modal-overlay" style="display: none;">
         <div class="modal-content">
             <div class="modal-header">
-                <h2>Edit Target Capaian Indikator Tahunan</h2>
+                <h2>Edit Standar Cakupan Penemuan Pneumonia pada Balita</h2>
                 <button type="button" class="btn-close" onclick="document.getElementById('editModal').style.display='none'"><i class="fas fa-times"></i></button>
             </div>
             <form id="editForm" action="" method="POST">
@@ -126,7 +126,7 @@
                         </select>
                     </div>
                     <div class="form-group">
-                        <label for="edit_standar">Standar Indikator Tahunan (%)</label>
+                        <label for="edit_standar">Standar Cakupan Penemuan Pneumonia pada Balita (%)</label>
                         <input type="number" step="any" name="standar" id="edit_standar" class="form-control" min="0" max="100" required placeholder="Contoh: 15.5">
                     </div>
                 </div>
@@ -146,7 +146,7 @@
                 <button type="button" class="btn-close" onclick="document.getElementById('deleteModal').style.display='none'"><i class="fas fa-times"></i></button>
             </div>
             <div class="modal-body">
-                <p style="margin: 0; color: #374151;">Apakah Anda yakin ingin menghapus data target capaian indikator tahunan ini?</p>
+                <p style="margin: 0; color: #374151;">Apakah Anda yakin ingin menghapus data standar cakupan penemuan pneumonia pada balita ini?</p>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn-secondary" onclick="document.getElementById('deleteModal').style.display='none'">Batal</button>
@@ -185,12 +185,12 @@
             document.getElementById('edit_tahun').value = tahun;
         }
         document.getElementById('edit_standar').value = standar;
-        document.getElementById('editForm').action = '/dinkes/indikator-tahunan/' + id;
+        document.getElementById('editForm').action = '/dinkes/standar-cakupan/' + id;
         document.getElementById('editModal').style.display = 'flex';
     }
 
     function openDeleteModal(id) {
-        document.getElementById('deleteForm').action = '/dinkes/indikator-tahunan/' + id;
+        document.getElementById('deleteForm').action = '/dinkes/standar-cakupan/' + id;
         document.getElementById('deleteModal').style.display = 'flex';
     }
 </script>
