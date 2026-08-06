@@ -18,31 +18,12 @@
                 </h2>
                 <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 1rem;">Wilayah berdasarkan standar indikator cakupan penemuan pneumonia</p>
                 
-                {{-- Filter Peta 1 --}}
+                {{-- Filter Peta 1 (Hanya per Tahun) --}}
                 <form action="{{ route('pemetaan') }}" method="GET" class="map-filter-form">
                     <div style="display: flex; gap: 1rem; margin-bottom: 1rem; align-items: flex-end;">
                         <div>
-                            <label for="filterBulanCakupan" style="font-size: 0.8rem; font-weight: 600; color: var(--gray-600); display: block; margin-bottom: 0.25rem;">Bulan</label>
-                            <select id="filterBulanCakupan" name="bulan_cakupan" style="padding: 0.4rem 2rem 0.4rem 0.75rem; border: 1px solid var(--gray-300); border-radius: 6px; font-size: 0.85rem; outline: none; background: white;">
-                                <option value="">Semua Bulan</option>
-                                <option value="1" {{ ($bulanCakupan == '1') ? 'selected' : '' }}>Januari</option>
-                                <option value="2" {{ ($bulanCakupan == '2') ? 'selected' : '' }}>Februari</option>
-                                <option value="3" {{ ($bulanCakupan == '3') ? 'selected' : '' }}>Maret</option>
-                                <option value="4" {{ ($bulanCakupan == '4') ? 'selected' : '' }}>April</option>
-                                <option value="5" {{ ($bulanCakupan == '5') ? 'selected' : '' }}>Mei</option>
-                                <option value="6" {{ ($bulanCakupan == '6') ? 'selected' : '' }}>Juni</option>
-                                <option value="7" {{ ($bulanCakupan == '7') ? 'selected' : '' }}>Juli</option>
-                                <option value="8" {{ ($bulanCakupan == '8') ? 'selected' : '' }}>Agustus</option>
-                                <option value="9" {{ ($bulanCakupan == '9') ? 'selected' : '' }}>September</option>
-                                <option value="10" {{ ($bulanCakupan == '10') ? 'selected' : '' }}>Oktober</option>
-                                <option value="11" {{ ($bulanCakupan == '11') ? 'selected' : '' }}>November</option>
-                                <option value="12" {{ ($bulanCakupan == '12') ? 'selected' : '' }}>Desember</option>
-                            </select>
-                        </div>
-                        <div>
                             <label for="filterTahunCakupan" style="font-size: 0.8rem; font-weight: 600; color: var(--gray-600); display: block; margin-bottom: 0.25rem;">Tahun</label>
                             <select id="filterTahunCakupan" name="tahun_cakupan" style="padding: 0.4rem 2rem 0.4rem 0.75rem; border: 1px solid var(--gray-300); border-radius: 6px; font-size: 0.85rem; outline: none; background: white;">
-                                <option value="">Semua Tahun</option>
                                 @foreach($tahunList as $t)
                                     <option value="{{ $t }}" {{ ($tahunCakupan == $t) ? 'selected' : '' }}>{{ $t }}</option>
                                 @endforeach
@@ -1185,7 +1166,12 @@
             if (!form) return;
 
             form.querySelectorAll('select').forEach(select => {
-                select.value = '';
+                const emptyOption = select.querySelector('option[value=""]');
+                if (emptyOption) {
+                    select.value = '';
+                } else if (select.options.length > 0) {
+                    select.selectedIndex = 0;
+                }
             });
 
             form.dispatchEvent(new Event('submit', { cancelable: true }));

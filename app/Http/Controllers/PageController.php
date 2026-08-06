@@ -99,9 +99,8 @@ class PageController extends Controller
      */
     public function pemetaan(Request $request)
     {
-        // Parameter filter per peta (atau global)
+        // Parameter filter per peta (Cakupan menggunakan filter tahunan)
         $tahunCakupan = $request->input('tahun_cakupan', $request->input('tahun'));
-        $bulanCakupan = $request->input('bulan_cakupan', $request->input('bulan'));
 
         $tahunKasus = $request->input('tahun_kasus', $request->input('tahun'));
         $bulanKasus = $request->input('bulan_kasus', $request->input('bulan'));
@@ -114,17 +113,19 @@ class PageController extends Controller
             $tahunList = collect([date('Y')]);
         }
 
-        // 2. Memanggil Logika Model KasusPneumonia (Agregasi Kasus & Cakupan Penemuan per Kecamatan)
+        // Jika filter tahun cakupan tidak ditentukan, default ke tahun terbaru
+        if (!$tahunCakupan) {
+            $tahunCakupan = $tahunList->first();
+        }
+
+        // 2. Memanggil Logika Model KasusPneumonia:
+        // Peta Kasus: Sesuai filter tahun & bulan kasus
         $kasusAgregasi = \App\Models\KasusPneumonia::getAgregasiPerKecamatan($tahunKasus, $bulanKasus);
         $kecamatan = $kasusAgregasi['kecamatan'] ?? [];
 
-        // Logika khusus Peta 1 Cakupan jika filternya berbeda dari Peta Kasus
-        if ($tahunCakupan !== $tahunKasus || $bulanCakupan !== $bulanKasus) {
-            $cakupanAgregasi = \App\Models\KasusPneumonia::getAgregasiPerKecamatan($tahunCakupan, $bulanCakupan);
-            $cakupan = array_values($cakupanAgregasi['cakupan'] ?? []);
-        } else {
-            $cakupan = array_values($kasusAgregasi['cakupan'] ?? []);
-        }
+        // Peta Cakupan: Akumulasi tahunan murni per tahun (seluruh bulan)
+        $cakupanAgregasi = \App\Models\KasusPneumonia::getAgregasiPerKecamatan($tahunCakupan, null);
+        $cakupan = array_values($cakupanAgregasi['cakupan'] ?? []);
 
         // 3. Memanggil Logika Model Indikator Faktor Risiko & Imunisasi Pendukung Masing-Masing
         $idlKecamatan = \App\Models\ImunisasiDasarLengkap::getAgregasiPerKecamatan($tahunFaktor);
@@ -178,7 +179,6 @@ class PageController extends Controller
             'puskesmasList' => $puskesmasList,
             'tahunList' => $tahunList,
             'tahunCakupan' => $tahunCakupan,
-            'bulanCakupan' => $bulanCakupan,
             'tahunKasus' => $tahunKasus,
             'bulanKasus' => $bulanKasus,
             'tahunFaktor' => $tahunFaktor,
