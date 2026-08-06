@@ -234,7 +234,50 @@
 @endsection
 
 @push('scripts')
+<script src="https://unpkg.com/simple-statistics@7.8.3/dist/simple-statistics.min.js"></script>
 <script>
+    // ===== HELPER KLASIFIKASI JENKS NATURAL BREAKS (SIMPLE STATISTICS) =====
+    function getJenksBreaks(dataArray, k = 3) {
+        const values = (dataArray || [])
+            .map(v => Number(v))
+            .filter(v => !isNaN(v) && v !== null && v !== undefined && v > 0);
+
+        if (values.length === 0) {
+            return [0, 0, 0, 0];
+        }
+
+        try {
+            const uniqueValues = Array.from(new Set(values)).sort((a, b) => a - b);
+            const numClasses = Math.min(k, uniqueValues.length);
+            
+            if (numClasses <= 1) {
+                const minVal = Math.min(...values);
+                const maxVal = Math.max(...values);
+                return [minVal, maxVal, maxVal, maxVal];
+            }
+
+            const clusters = ss.ckmeans(values, numClasses);
+            const breaks = [clusters[0][0]];
+            for (let i = 0; i < clusters.length; i++) {
+                breaks.push(clusters[i][clusters[i].length - 1]);
+            }
+            while (breaks.length < 4) {
+                breaks.push(breaks[breaks.length - 1]);
+            }
+            return breaks;
+        } catch (e) {
+            console.error('Error calculating Jenks breaks:', e);
+            const minVal = Math.min(...values);
+            const maxVal = Math.max(...values);
+            return [minVal, maxVal, maxVal, maxVal];
+        }
+    }
+
+    // Helper untuk menyelaraskan format nama kecamatan (misal: "Gumuk Mas" vs "Gumukmas")
+    function normalizeKecName(name) {
+        return (name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    }
+
     // ===== PETA 1: Cakupan Penemuan Pneumonia =====
     const mapCakupan = L.map('mapCakupan', {
         center: [-8.1845, 113.6681],
@@ -254,8 +297,9 @@
     let geojsonCakupanLayer = null;
 
     function getCakupanColor(kecName) {
-        // Logika pewarnaan dikosongkan sementara
-        return '#cbd5e1';
+        const data = cakupanData.find(c => normalizeKecName(c.nama) === normalizeKecName(kecName));
+        if (!data || !data.has_data) return '#cbd5e1';
+        return data.memenuhi_standar ? '#2ecc71' : '#e74c3c';
     }
 
     function renderCakupanMap() {
@@ -276,7 +320,7 @@
             },
             onEachFeature: function(feature, layer) {
                 const kecName = feature.properties.NAME_3 || feature.properties.name || feature.properties.NAMOBJ || 'Unknown';
-                const data = cakupanData.find(c => c.nama.toLowerCase() === kecName.toLowerCase());
+                const data = cakupanData.find(c => normalizeKecName(c.nama) === normalizeKecName(kecName));
                 const status = data ? (data.memenuhi_standar ? '✅ Memenuhi Standar' : '❌ Tidak Memenuhi Standar') : 'Belum ada data';
                 const nilai = data ? data.nilai + '%' : '-';
 
@@ -418,23 +462,30 @@
                 </div>
             `;
         } else {
+            const allKasusValues = kecamatanData.map(k => k.kasus || 0);
+            const breaks = getJenksBreaks(allKasusValues, 3);
+            const b0 = Math.round(breaks[0]).toLocaleString('id-ID');
+            const b1 = Math.round(breaks[1]).toLocaleString('id-ID');
+            const b2 = Math.round(breaks[2]).toLocaleString('id-ID');
+            const b3 = Math.round(breaks[3]).toLocaleString('id-ID');
+
             div.innerHTML = `
-                <div class="map-legend-title">Tingkat Total Kasus</div>
+                <div class="map-legend-title">Tingkat Total Kasus (Jenks)</div>
                 <div class="map-legend-item">
                     <span class="map-legend-color" style="background:#e74c3c"></span>
-                    <span>Tinggi</span>
+                    <span>Tinggi (&gt; ${b2} s/d ${b3})</span>
                 </div>
                 <div class="map-legend-item">
                     <span class="map-legend-color" style="background:#f1c40f"></span>
-                    <span>Sedang</span>
+                    <span>Sedang (&gt; ${b1} s/d ${b2})</span>
                 </div>
                 <div class="map-legend-item">
                     <span class="map-legend-color" style="background:#2ecc71"></span>
-                    <span>Rendah</span>
+                    <span>Rendah (${b0} s/d ${b1})</span>
                 </div>
                 <div class="map-legend-item">
                     <span class="map-legend-color" style="background:#cbd5e1"></span>
-                    <span>Belum ada data</span>
+                    <span>Belum ada data / 0</span>
                 </div>
                 <div class="map-legend-item" style="margin-top: 6px; border-top: 1px dashed #cbd5e1; padding-top: 6px;">
                     <span style="display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: #0284c7; color: white; font-size: 9px; margin-right: 6px;"><i class="fas fa-hospital"></i></span>
@@ -466,10 +517,17 @@
             if (balita > bayi) return '#14b8a6';               // Teal: Usia 1-<5 Tahun (Balita) Lebih Banyak
             return '#8b5cf6';                                  // Ungu: Jumlah Sama Banyak (Seimbang)
         } 
-        // --- LAYER 1: LOGIKA TOTAL KASUS PNEUMONIA (DIKOSONGKAN SEMENTARA UNTUK METODE JENKS NATURAL BREAKS) ---
+        // --- LAYER 1: LOGIKA TOTAL KASUS PNEUMONIA (KLASIFIKASI JENKS NATURAL BREAKS) ---
         else {
-            // Logika pewarnaan dikosongkan sementara (mengembalikan warna netral abu-abu #cbd5e1)
-            return '#cbd5e1';
+            const val = kecData.kasus || 0;
+            if (val === 0) return '#cbd5e1';
+
+            const allKasusValues = kecamatanData.map(k => k.kasus || 0);
+            const breaks = getJenksBreaks(allKasusValues, 3);
+
+            if (val <= breaks[1]) return '#2ecc71'; // Hijau: Rendah
+            if (val <= breaks[2]) return '#f1c40f'; // Kuning: Sedang
+            return '#e74c3c';                       // Merah: Tinggi
         }
     }
 
@@ -485,7 +543,7 @@
             // Logika Pewarnaan Polygon Kecamatan
             style: function(feature) {
                 const kecName = feature.properties.NAME_3 || feature.properties.name || feature.properties.NAMOBJ || '';
-                const kecData = kecamatanData.find(k => k.nama.toLowerCase() === kecName.toLowerCase());
+                const kecData = kecamatanData.find(k => normalizeKecName(k.nama) === normalizeKecName(kecName));
 
                 return {
                     fillColor: getColorKasus(kecData, currentKasusLayerType),
@@ -498,7 +556,7 @@
             // Logika Penyusunan Pop-up Detail Informasi Per Kecamatan
             onEachFeature: function(feature, layer) {
                 const kecName = feature.properties.NAME_3 || feature.properties.name || feature.properties.NAMOBJ || 'Unknown';
-                const kecData = kecamatanData.find(k => k.nama.toLowerCase() === kecName.toLowerCase());
+                const kecData = kecamatanData.find(k => normalizeKecName(k.nama) === normalizeKecName(kecName));
 
                 let popupContent = `<h4>${kecName}</h4>`;
 
@@ -638,39 +696,56 @@
         const div = document.getElementById('legendFaktorRisikoContent');
         if (!div) return;
 
-        let title = 'Incidence Rate';
+        let title = 'Incidence Rate (Jenks)';
+        let unit = ' per 1.000';
+        let valuesArray = kecamatanData.map(k => k.incidence_rate || 0);
+
         if (type === 'imunisasi') {
-            title = 'Imunisasi Dasar Lengkap';
+            title = 'Imunisasi Dasar Lengkap (Jenks)';
+            unit = '%';
+            valuesArray = kecamatanData.map(k => k.imunisasi || 0);
         } else if (type === 'pcv') {
-            title = 'Vaksinasi PCV';
+            title = 'Vaksinasi PCV (Jenks)';
+            unit = '%';
+            valuesArray = kecamatanData.map(k => k.pcv || 0);
         } else if (type === 'asi') {
-            title = 'Pemberian ASI Eksklusif';
+            title = 'Pemberian ASI Eksklusif (Jenks)';
+            unit = '%';
+            valuesArray = kecamatanData.map(k => k.asi || 0);
         } else if (type === 'gizi_buruk') {
-            title = 'Balita Gizi Buruk (Underweight)';
+            title = 'Balita Gizi Buruk (Jenks)';
+            unit = '%';
+            valuesArray = kecamatanData.map(k => k.gizi_buruk || 0);
         }
 
-        let c1 = '#e74c3c', c2 = '#f1c40f', c3 = '#2ecc71';
-        if (type !== 'incidence' && type !== 'gizi_buruk') {
-            c1 = '#2ecc71'; c2 = '#f1c40f'; c3 = '#e74c3c';
-        }
+        const breaks = getJenksBreaks(valuesArray, 3);
+        const b0 = (Math.round(breaks[0] * 10) / 10).toLocaleString('id-ID');
+        const b1 = (Math.round(breaks[1] * 10) / 10).toLocaleString('id-ID');
+        const b2 = (Math.round(breaks[2] * 10) / 10).toLocaleString('id-ID');
+        const b3 = (Math.round(breaks[3] * 10) / 10).toLocaleString('id-ID');
+
+        const isPositiveMetric = (type === 'imunisasi' || type === 'pcv' || type === 'asi');
+        const cHigh = isPositiveMetric ? '#2ecc71' : '#e74c3c';
+        const cMed = '#f1c40f';
+        const cLow = isPositiveMetric ? '#e74c3c' : '#2ecc71';
 
         div.innerHTML = `
             <div class="map-legend-title">${title}</div>
             <div class="map-legend-item">
-                <span class="map-legend-color" style="background:${c1}"></span>
-                <span>Tinggi</span>
+                <span class="map-legend-color" style="background:${cHigh}"></span>
+                <span>Tinggi (&gt; ${b2}${unit} s/d ${b3}${unit})</span>
             </div>
             <div class="map-legend-item">
-                <span class="map-legend-color" style="background:${c2}"></span>
-                <span>Sedang</span>
+                <span class="map-legend-color" style="background:${cMed}"></span>
+                <span>Sedang (&gt; ${b1}${unit} s/d ${b2}${unit})</span>
             </div>
             <div class="map-legend-item">
-                <span class="map-legend-color" style="background:${c3}"></span>
-                <span>Rendah</span>
+                <span class="map-legend-color" style="background:${cLow}"></span>
+                <span>Rendah (${b0}${unit} s/d ${b1}${unit})</span>
             </div>
             <div class="map-legend-item">
                 <span class="map-legend-color" style="background:#cbd5e1"></span>
-                <span>Belum ada data</span>
+                <span>Belum ada data / 0</span>
             </div>
             <div class="map-legend-item" style="margin-top: 6px; border-top: 1px dashed #cbd5e1; padding-top: 6px;">
                 <span style="display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: #0284c7; color: white; font-size: 9px; margin-right: 6px;"><i class="fas fa-hospital"></i></span>
@@ -680,8 +755,40 @@
     }
 
     function getFaktorRisikoColor(kecData, type) {
-        // Logika pewarnaan dikosongkan sementara
-        return '#cbd5e1';
+        if (!kecData || !kecData.has_data) return '#cbd5e1';
+
+        let valuesArray = [];
+        let val = 0;
+
+        if (type === 'imunisasi') {
+            valuesArray = kecamatanData.map(k => k.imunisasi || 0);
+            val = kecData.imunisasi || 0;
+        } else if (type === 'pcv') {
+            valuesArray = kecamatanData.map(k => k.pcv || 0);
+            val = kecData.pcv || 0;
+        } else if (type === 'asi') {
+            valuesArray = kecamatanData.map(k => k.asi || 0);
+            val = kecData.asi || 0;
+        } else if (type === 'gizi_buruk') {
+            valuesArray = kecamatanData.map(k => k.gizi_buruk || 0);
+            val = kecData.gizi_buruk || 0;
+        } else {
+            valuesArray = kecamatanData.map(k => k.incidence_rate || 0);
+            val = kecData.incidence_rate || 0;
+        }
+
+        if (val === 0) return '#cbd5e1';
+
+        const breaks = getJenksBreaks(valuesArray, 3);
+        const isPositiveMetric = (type === 'imunisasi' || type === 'pcv' || type === 'asi');
+
+        if (val <= breaks[1]) {
+            return isPositiveMetric ? '#e74c3c' : '#2ecc71';
+        } else if (val <= breaks[2]) {
+            return '#f1c40f';
+        } else {
+            return isPositiveMetric ? '#2ecc71' : '#e74c3c';
+        }
     }
 
     function renderFaktorRisikoMap() {
@@ -694,7 +801,7 @@
         geojsonFaktorRisikoLayer = L.geoJSON(faktorRisikoGeojsonData, {
             style: function(feature) {
                 const kecName = feature.properties.NAME_3 || feature.properties.name || feature.properties.NAMOBJ || '';
-                const kecData = kecamatanData.find(k => k.nama.toLowerCase() === kecName.toLowerCase());
+                const kecData = kecamatanData.find(k => normalizeKecName(k.nama) === normalizeKecName(kecName));
 
                 return {
                     fillColor: getFaktorRisikoColor(kecData, currentLayerType),
@@ -706,7 +813,7 @@
             },
             onEachFeature: function(feature, layer) {
                 const kecName = feature.properties.NAME_3 || feature.properties.name || feature.properties.NAMOBJ || 'Unknown';
-                const kecData = kecamatanData.find(k => k.nama.toLowerCase() === kecName.toLowerCase());
+                const kecData = kecamatanData.find(k => normalizeKecName(k.nama) === normalizeKecName(kecName));
 
                 let labelText = 'Incidence Rate';
                 let valText = kecData && kecData.has_data ? kecData.incidence_rate : 'Belum ada data';
@@ -1027,7 +1134,7 @@
                         // Update & Re-render Peta Spasial & Markers
                         if (typeof renderCakupanMap === 'function') renderCakupanMap();
                         if (typeof renderKasusMap === 'function') renderKasusMap();
-                        if (typeof renderMap === 'function') renderMap();
+                        if (typeof renderFaktorRisikoMap === 'function') renderFaktorRisikoMap();
                         if (typeof renderPrioritasMap === 'function') renderPrioritasMap();
 
                         addPuskesmasMarkersToMap(puskesmasLayerGroups.cakupan, 'cakupan');
