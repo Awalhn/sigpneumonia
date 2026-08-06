@@ -157,7 +157,8 @@ class PageController extends Controller
             $kasusP = $kasusObj ? (int)$kasusObj->kasus_p : 0;
             $kasusBayi = $kasusObj ? (int)$kasusObj->kasus_bayi : 0;
             $kasusBalita = $kasusObj ? (int)$kasusObj->kasus_balita : 0;
-            $cakupanVal = $targetVal > 0 ? round(($kasusVal / $targetVal) * 100, 1) : 0;
+            $hasData = ($kasusVal > 0);
+            $cakupanVal = ($targetVal > 0 && $hasData) ? round(($kasusVal / $targetVal) * 100, 1) : 0;
 
             $pkm->kasus = $kasusVal;
             $pkm->target = $targetVal;
@@ -167,8 +168,8 @@ class PageController extends Controller
             $pkm->kasus_balita = $kasusBalita;
             $pkm->cakupan_penemuan = $cakupanVal;
             $pkm->standar_target = $standarCakupan;
-            $pkm->memenuhi_standar = ($targetVal > 0 && $cakupanVal >= $standarCakupan);
-            $pkm->has_kasus_data = ($kasusObj !== null && ($targetVal > 0 || $kasusVal > 0));
+            $pkm->memenuhi_standar = ($targetVal > 0 && $hasData && $cakupanVal >= $standarCakupan);
+            $pkm->has_kasus_data = $hasData;
         }
 
         // 6. Meneruskan data hasil olahan Model ke View Spasial
@@ -228,7 +229,8 @@ class PageController extends Controller
             $kasusP = $kasusObj ? (int)$kasusObj->kasus_p : 0;
             $kasusBayi = $kasusObj ? (int)$kasusObj->kasus_bayi : 0;
             $kasusBalita = $kasusObj ? (int)$kasusObj->kasus_balita : 0;
-            $cakupanVal = $targetVal > 0 ? round(($kasusVal / $targetVal) * 100, 1) : 0;
+            $hasData = ($kasusVal > 0);
+            $cakupanVal = ($targetVal > 0 && $hasData) ? round(($kasusVal / $targetVal) * 100, 1) : 0;
 
             $pkm->kasus = $kasusVal;
             $pkm->target = $targetVal;
@@ -238,8 +240,8 @@ class PageController extends Controller
             $pkm->kasus_balita = $kasusBalita;
             $pkm->cakupan_penemuan = $cakupanVal;
             $pkm->standar_target = $standarCakupan;
-            $pkm->memenuhi_standar = ($targetVal > 0 && $cakupanVal >= $standarCakupan);
-            $pkm->has_kasus_data = ($kasusObj !== null && ($targetVal > 0 || $kasusVal > 0));
+            $pkm->memenuhi_standar = ($targetVal > 0 && $hasData && $cakupanVal >= $standarCakupan);
+            $pkm->has_kasus_data = $hasData;
         }
 
         return response()->json([

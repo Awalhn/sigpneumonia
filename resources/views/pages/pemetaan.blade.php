@@ -9,41 +9,7 @@
         <p>Peta sebaran kasus pneumonia balita per kecamatan di Kabupaten Jember</p>
     </div>
 
-    {{-- ===== PETA 1: Cakupan Penemuan Pneumonia ===== --}}
-    <div class="map-page" style="margin-bottom: 2rem;">
-        <div class="container">
-            <div style="background: white; border-radius: 12px; padding: 1.5rem; box-shadow: 0 4px 12px rgba(0,0,0,0.08); border: 1px solid var(--gray-200);">
-                <h2 style="font-size: 1.15rem; font-weight: 700; color: #1e293b; margin-bottom: 0.25rem;">
-                    <i class="fas fa-search-location" style="color: #5B6ABF; margin-right: 8px;"></i>Peta Cakupan Penemuan Pneumonia pada Balita
-                </h2>
-                <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 1rem;">Wilayah berdasarkan standar indikator cakupan penemuan pneumonia</p>
-                
-                {{-- Filter Peta 1 (Hanya per Tahun) --}}
-                <form action="{{ route('pemetaan') }}" method="GET" class="map-filter-form">
-                    <div style="display: flex; gap: 1rem; margin-bottom: 1rem; align-items: flex-end;">
-                        <div>
-                            <label for="filterTahunCakupan" style="font-size: 0.8rem; font-weight: 600; color: var(--gray-600); display: block; margin-bottom: 0.25rem;">Tahun</label>
-                            <select id="filterTahunCakupan" name="tahun_cakupan" style="padding: 0.4rem 2rem 0.4rem 0.75rem; border: 1px solid var(--gray-300); border-radius: 6px; font-size: 0.85rem; outline: none; background: white;">
-                                @foreach($tahunList as $t)
-                                    <option value="{{ $t }}" {{ ($tahunCakupan == $t) ? 'selected' : '' }}>{{ $t }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div style="display: flex; gap: 0.5rem;">
-                            <button type="submit" style="padding: 0.4rem 1rem; font-size: 0.85rem; border-radius: 6px; border: none; background: var(--primary-500); color: white; cursor: pointer; transition: 0.2s;"><i class="fas fa-filter" style="margin-right: 4px;"></i> Filter</button>
-                            <a href="{{ route('pemetaan') }}" style="padding: 0.4rem 1rem; font-size: 0.85rem; border-radius: 6px; border: 1px solid var(--gray-300); background: white; color: var(--gray-700); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; transition: 0.2s;"><i class="fas fa-undo" style="margin-right: 4px;"></i> Reset</a>
-                        </div>
-                    </div>
-                </form>
-
-                <div class="map-container" style="border-radius: 10px; overflow: hidden; border: 1px solid var(--gray-200);">
-                    <div id="mapCakupan" style="height: 450px; width: 100%;"></div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    {{-- ===== PETA 2: Jumlah Kasus Pneumonia ===== --}}
+    {{-- ===== PETA 1: Jumlah Kasus Pneumonia ===== --}}
     <div class="map-page" style="margin-bottom: 2rem;">
         <div class="container">
             <div style="background: white; border-radius: 12px; padding: 1.5rem; box-shadow: 0 4px 12px rgba(0,0,0,0.08); border: 1px solid var(--gray-200);">
@@ -52,7 +18,7 @@
                 </h2>
                 <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 1rem;">Wilayah berdasarkan total kasus, dominasi gender, dan kelompok usia per kecamatan</p>
                 
-                {{-- Filter Peta 2 --}}
+                {{-- Filter Peta Kasus --}}
                 <form action="{{ route('pemetaan') }}" method="GET" class="map-filter-form">
                     <div style="display: flex; gap: 1rem; margin-bottom: 1rem; align-items: flex-end;">
                         <div>
@@ -111,6 +77,40 @@
                     <div class="map-container" style="border-radius: 10px; overflow: hidden; border: 1px solid var(--gray-200);">
                         <div id="mapKasus" style="height: 600px; width: 100%;"></div>
                     </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- ===== PETA 2: Cakupan Penemuan Pneumonia ===== --}}
+    <div class="map-page" style="margin-bottom: 2rem;">
+        <div class="container">
+            <div style="background: white; border-radius: 12px; padding: 1.5rem; box-shadow: 0 4px 12px rgba(0,0,0,0.08); border: 1px solid var(--gray-200);">
+                <h2 style="font-size: 1.15rem; font-weight: 700; color: #1e293b; margin-bottom: 0.25rem;">
+                    <i class="fas fa-search-location" style="color: #5B6ABF; margin-right: 8px;"></i>Peta Cakupan Penemuan Pneumonia pada Balita
+                </h2>
+                <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 1rem;">Wilayah berdasarkan standar indikator cakupan penemuan pneumonia</p>
+                
+                {{-- Filter Peta Cakupan (Hanya per Tahun) --}}
+                <form action="{{ route('pemetaan') }}" method="GET" class="map-filter-form">
+                    <div style="display: flex; gap: 1rem; margin-bottom: 1rem; align-items: flex-end;">
+                        <div>
+                            <label for="filterTahunCakupan" style="font-size: 0.8rem; font-weight: 600; color: var(--gray-600); display: block; margin-bottom: 0.25rem;">Tahun</label>
+                            <select id="filterTahunCakupan" name="tahun_cakupan" style="padding: 0.4rem 2rem 0.4rem 0.75rem; border: 1px solid var(--gray-300); border-radius: 6px; font-size: 0.85rem; outline: none; background: white;">
+                                @foreach($tahunList as $t)
+                                    <option value="{{ $t }}" {{ ($tahunCakupan == $t) ? 'selected' : '' }}>{{ $t }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div style="display: flex; gap: 0.5rem;">
+                            <button type="submit" style="padding: 0.4rem 1rem; font-size: 0.85rem; border-radius: 6px; border: none; background: var(--primary-500); color: white; cursor: pointer; transition: 0.2s;"><i class="fas fa-filter" style="margin-right: 4px;"></i> Filter</button>
+                            <a href="{{ route('pemetaan') }}" style="padding: 0.4rem 1rem; font-size: 0.85rem; border-radius: 6px; border: 1px solid var(--gray-300); background: white; color: var(--gray-700); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; transition: 0.2s;"><i class="fas fa-undo" style="margin-right: 4px;"></i> Reset</a>
+                        </div>
+                    </div>
+                </form>
+
+                <div class="map-container" style="border-radius: 10px; overflow: hidden; border: 1px solid var(--gray-200);">
+                    <div id="mapCakupan" style="height: 450px; width: 100%;"></div>
                 </div>
             </div>
         </div>
@@ -280,6 +280,7 @@
 
     function getCakupanColor(kecName) {
         const data = cakupanData.find(c => normalizeKecName(c.nama) === normalizeKecName(kecName));
+        // Jika belum ada data/input kasus (has_data === false) -> Abu-abu
         if (!data || !data.has_data) return '#cbd5e1';
         return data.memenuhi_standar ? '#2ecc71' : '#e74c3c';
     }
@@ -304,14 +305,27 @@
                 const kecName = feature.properties.NAME_3 || feature.properties.name || feature.properties.NAMOBJ || 'Unknown';
                 const data = cakupanData.find(c => normalizeKecName(c.nama) === normalizeKecName(kecName));
                 const stdVal = (data && data.standar_target !== undefined) ? data.standar_target : currentStandarCakupan;
-                const status = data ? (data.memenuhi_standar ? `✅ Memenuhi Standar (≥ ${stdVal}%)` : `❌ Belum Memenuhi Standar (< ${stdVal}%)`) : 'Belum ada data';
-                const nilai = data ? data.nilai + '%' : '-';
+                
+                let statusText = '⚪ Belum ada data';
+                let statusColor = '#64748b';
+                let nilaiText = '-';
+
+                if (data && data.has_data) {
+                    nilaiText = data.nilai + '%';
+                    if (data.memenuhi_standar) {
+                        statusText = `✅ Memenuhi Standar (≥ ${stdVal}%)`;
+                        statusColor = '#16a34a';
+                    } else {
+                        statusText = `❌ Belum Memenuhi Standar (< ${stdVal}%)`;
+                        statusColor = '#dc2626';
+                    }
+                }
 
                 layer.bindPopup(`
                     <h4>${kecName}</h4>
                     <div class="popup-stat">
                         <span>Cakupan Penemuan</span>
-                        <strong>${nilai}</strong>
+                        <strong>${nilaiText}</strong>
                     </div>
                     <div class="popup-stat">
                         <span>Standar Target</span>
@@ -319,7 +333,7 @@
                     </div>
                     <div class="popup-stat">
                         <span>Status Capaian</span>
-                        <strong style="color: ${data && data.memenuhi_standar ? '#16a34a' : '#dc2626'}">${status}</strong>
+                        <strong style="color: ${statusColor}">${statusText}</strong>
                     </div>
                 `);
 

@@ -218,8 +218,10 @@ class KasusPneumonia extends Model
 
             // 3. Kalkulasi indikator akhir (Cakupan % dan Incidence Rate)
             foreach ($kecMap as $kecName => $val) {
-                $cakupanNilai = $val['target'] > 0 ? round(($val['kasus'] / $val['target']) * 100, 1) : 0;
-                $irNilai = $val['populasi'] > 0 ? round(($val['kasus'] / $val['populasi']) * 1000, 1) : 0;
+                // Wilayah dianggap memiliki data jika total kasus > 0 (sudah ada input kasus nyata)
+                $hasInputData = ($val['kasus'] > 0);
+                $cakupanNilai = ($val['target'] > 0 && $hasInputData) ? round(($val['kasus'] / $val['target']) * 100, 1) : 0;
+                $irNilai = ($val['populasi'] > 0 && $hasInputData) ? round(($val['kasus'] / $val['populasi']) * 1000, 1) : 0;
 
                 $kecamatan[$kecName] = [
                     'nama' => $kecName,
@@ -229,16 +231,17 @@ class KasusPneumonia extends Model
                     'kasus_bayi' => $val['kasus_bayi'],
                     'kasus_balita' => $val['kasus_balita'],
                     'incidence_rate' => $irNilai,
-                    'has_data' => true,
+                    'has_data' => $hasInputData,
                 ];
 
                 $cakupan[$kecName] = [
                     'nama' => $kecName,
                     'nilai' => $cakupanNilai,
                     'standar_target' => $standarTarget,
-                    'memenuhi_standar' => ($val['target'] > 0 && $cakupanNilai >= $standarTarget),
+                    'memenuhi_standar' => ($val['target'] > 0 && $hasInputData && $cakupanNilai >= $standarTarget),
                     'total_target' => $val['target'],
-                    'has_data' => true,
+                    'total_kasus' => $val['kasus'],
+                    'has_data' => $hasInputData,
                 ];
             }
         } catch (\Exception $e) {}
