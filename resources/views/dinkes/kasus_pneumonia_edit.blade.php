@@ -101,11 +101,13 @@
                     <tr id="row-{{ $pkm->id }}">
                         <td style="text-align: center;">{{ $index + 1 }}</td>
                         <td style="font-weight: 600; color: #0f172a;">{{ $pkm->nama_puskesmas }}</td>
-                        <td>
-                            <input type="number" min="0" name="populasi_balita[{{ $pkm->id }}]" value="{{ $popVal }}" class="form-control input-calc populasi-input" data-id="{{ $pkm->id }}" oninput="calculateRow({{ $pkm->id }})">
+                        <td style="text-align: center; font-weight: 600; background-color: #f1f5f9; color: #334155;">
+                            {{ ($popVal !== '' && $popVal !== null) ? number_format((float)$popVal, 0, ',', '.') : '-' }}
+                            <input type="hidden" name="populasi_balita[{{ $pkm->id }}]" value="{{ $popVal }}" class="populasi-input" data-id="{{ $pkm->id }}">
                         </td>
-                        <td>
-                            <input type="number" min="0" name="target_penemuan_kasus_pneumonia[{{ $pkm->id }}]" value="{{ $targetVal }}" class="form-control input-calc target-input" data-id="{{ $pkm->id }}" oninput="calculateRow({{ $pkm->id }})">
+                        <td style="text-align: center; font-weight: 600; background-color: #f1f5f9; color: #334155;">
+                            {{ ($targetVal !== '' && $targetVal !== null) ? number_format((float)$targetVal, 0, ',', '.') : '-' }}
+                            <input type="hidden" name="target_penemuan_kasus_pneumonia[{{ $pkm->id }}]" value="{{ $targetVal }}" class="target-input" data-id="{{ $pkm->id }}">
                         </td>
                         
                         <!-- Pneumonia -->

@@ -63,14 +63,27 @@
 
         <fieldset {{ isset($deadlineInfo) && $deadlineInfo['is_locked'] ? 'disabled="disabled"' : '' }} style="border: none; padding: 0; margin: 0;">
 
-        <div class="form-group" style="margin-bottom: 1.75rem;">
-            <label for="populasi_balita" style="font-weight: 700; color: #1e293b; font-size: 1.05rem; display: block; margin-bottom: 0.6rem;">Populasi Balita</label>
-            <input type="number" min="0" name="populasi_balita" id="populasi_balita" class="form-control" value="{{ ($record && $record->populasi_balita !== null) ? $record->populasi_balita : ($populasiMaster ?? '') }}" placeholder="" style="background-color: #f8fafc; height: 46px; border-radius: 6px; font-size: 1rem; border: 1px solid #e2e8f0; width: 100%;">
-        </div>
+        @php
+            $displayPopulasi = ($record && $record->populasi_balita !== null) ? $record->populasi_balita : ($populasiMaster ?? '');
+            $displayTarget = ($record && $record->target_penemuan_kasus_pneumonia !== null) ? $record->target_penemuan_kasus_pneumonia : ($targetMaster ?? '');
+        @endphp
 
-        <div class="form-group" style="margin-bottom: 1.75rem;">
-            <label for="target_penemuan_kasus_pneumonia" style="font-weight: 700; color: #1e293b; font-size: 1.05rem; display: block; margin-bottom: 0.6rem;">Target Penemuan Kasus Pneumonia</label>
-            <input type="number" min="0" name="target_penemuan_kasus_pneumonia" id="target_penemuan_kasus_pneumonia" class="form-control" value="{{ ($record && $record->target_penemuan_kasus_pneumonia !== null) ? $record->target_penemuan_kasus_pneumonia : ($targetMaster ?? '') }}" placeholder="" style="background-color: #f8fafc; height: 46px; border-radius: 6px; font-size: 1rem; border: 1px solid #e2e8f0; width: 100%;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; margin-bottom: 1.75rem;">
+            <div class="form-group" style="margin-bottom: 0;">
+                <label style="font-weight: 700; color: #1e293b; font-size: 1.05rem; display: block; margin-bottom: 0.6rem;">Populasi Balita</label>
+                <div style="background-color: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 6px; padding: 0.75rem 1rem; font-size: 1rem; font-weight: 600; color: #334155; height: 46px; display: flex; align-items: center;">
+                    {{ ($displayPopulasi !== '' && $displayPopulasi !== null) ? number_format((float)$displayPopulasi, 0, ',', '.') : '-' }}
+                </div>
+                <input type="hidden" name="populasi_balita" id="populasi_balita" value="{{ $displayPopulasi }}">
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+                <label style="font-weight: 700; color: #1e293b; font-size: 1.05rem; display: block; margin-bottom: 0.6rem;">Target Penemuan Kasus Pneumonia</label>
+                <div style="background-color: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 6px; padding: 0.75rem 1rem; font-size: 1rem; font-weight: 600; color: #334155; height: 46px; display: flex; align-items: center;">
+                    {{ ($displayTarget !== '' && $displayTarget !== null) ? number_format((float)$displayTarget, 0, ',', '.') : '-' }}
+                </div>
+                <input type="hidden" name="target_penemuan_kasus_pneumonia" id="target_penemuan_kasus_pneumonia" value="{{ $displayTarget }}">
+            </div>
         </div>
 
         {{-- Section Pneumonia & Pneumonia Berat (Side-by-Side Containers) --}}
