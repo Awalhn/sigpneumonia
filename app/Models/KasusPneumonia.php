@@ -213,6 +213,9 @@ class KasusPneumonia extends Model
                 }
             }
 
+            // Ambil standar target penemuan dari Master Data IndikatorTahunan untuk tahun terkait
+            $standarTarget = IndikatorTahunan::getStandarTahun($tahun);
+
             // 3. Kalkulasi indikator akhir (Cakupan % dan Incidence Rate)
             foreach ($kecMap as $kecName => $val) {
                 $cakupanNilai = $val['target'] > 0 ? round(($val['kasus'] / $val['target']) * 100, 1) : 0;
@@ -232,7 +235,8 @@ class KasusPneumonia extends Model
                 $cakupan[$kecName] = [
                     'nama' => $kecName,
                     'nilai' => $cakupanNilai,
-                    'memenuhi_standar' => ($cakupanNilai >= 100),
+                    'standar_target' => $standarTarget,
+                    'memenuhi_standar' => ($val['target'] > 0 && $cakupanNilai >= $standarTarget),
                     'total_target' => $val['target'],
                     'has_data' => true,
                 ];
@@ -242,6 +246,7 @@ class KasusPneumonia extends Model
         return [
             'kecamatan' => $kecamatan,
             'cakupan' => $cakupan,
+            'standar_target' => $standarTarget ?? 100.0,
         ];
     }
 

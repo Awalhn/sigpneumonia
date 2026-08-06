@@ -293,6 +293,7 @@
 
     // Data cakupan dari controller
     const cakupanData = @json($cakupan ?? []);
+    let currentStandarCakupan = {{ $standarCakupan ?? 100 }};
     let cakupanGeojsonData = null;
     let geojsonCakupanLayer = null;
 
@@ -321,7 +322,8 @@
             onEachFeature: function(feature, layer) {
                 const kecName = feature.properties.NAME_3 || feature.properties.name || feature.properties.NAMOBJ || 'Unknown';
                 const data = cakupanData.find(c => normalizeKecName(c.nama) === normalizeKecName(kecName));
-                const status = data ? (data.memenuhi_standar ? '✅ Memenuhi Standar' : '❌ Tidak Memenuhi Standar') : 'Belum ada data';
+                const stdVal = (data && data.standar_target !== undefined) ? data.standar_target : currentStandarCakupan;
+                const status = data ? (data.memenuhi_standar ? `✅ Memenuhi Standar (≥ ${stdVal}%)` : `❌ Belum Memenuhi Standar (< ${stdVal}%)`) : 'Belum ada data';
                 const nilai = data ? data.nilai + '%' : '-';
 
                 layer.bindPopup(`
@@ -331,8 +333,12 @@
                         <strong>${nilai}</strong>
                     </div>
                     <div class="popup-stat">
-                        <span>Status</span>
-                        <strong>${status}</strong>
+                        <span>Standar Target</span>
+                        <strong>${stdVal}%</strong>
+                    </div>
+                    <div class="popup-stat">
+                        <span>Status Capaian</span>
+                        <strong style="color: ${data && data.memenuhi_standar ? '#16a34a' : '#dc2626'}">${status}</strong>
                     </div>
                 `);
 
@@ -344,6 +350,8 @@
                 });
             }
         }).addTo(mapCakupan);
+
+        updateLegendCakupan();
     }
 
     fetch('{{ asset("misc/kecamatan-jember.geojson") }}')
@@ -358,28 +366,35 @@
     const legendCakupan = L.control({ position: 'bottomright' });
     legendCakupan.onAdd = function() {
         const div = L.DomUtil.create('div', 'map-legend');
-        div.innerHTML = `
-            <div class="map-legend-title">Keterangan</div>
-            <div class="map-legend-item">
-                <span class="map-legend-color" style="background:#2ecc71"></span>
-                <span>Memenuhi Standar</span>
-            </div>
-            <div class="map-legend-item">
-                <span class="map-legend-color" style="background:#e74c3c"></span>
-                <span>Tidak Memenuhi Standar</span>
-            </div>
-            <div class="map-legend-item">
-                <span class="map-legend-color" style="background:#cbd5e1"></span>
-                <span>Belum ada data</span>
-            </div>
-            <div class="map-legend-item" style="margin-top: 6px; border-top: 1px dashed #cbd5e1; padding-top: 6px;">
-                <span style="display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: #0284c7; color: white; font-size: 9px; margin-right: 6px;"><i class="fas fa-hospital"></i></span>
-                <span>Lokasi Puskesmas</span>
-            </div>
-        `;
         return div;
     };
     legendCakupan.addTo(mapCakupan);
+
+    function updateLegendCakupan() {
+        const legendDiv = document.querySelector('#mapCakupan .map-legend');
+        if (legendDiv) {
+            const stdVal = currentStandarCakupan;
+            legendDiv.innerHTML = `
+                <div class="map-legend-title">Keterangan Standar (${stdVal}%)</div>
+                <div class="map-legend-item">
+                    <span class="map-legend-color" style="background:#2ecc71"></span>
+                    <span>Memenuhi Standar (≥ ${stdVal}%)</span>
+                </div>
+                <div class="map-legend-item">
+                    <span class="map-legend-color" style="background:#e74c3c"></span>
+                    <span>Belum Memenuhi (< ${stdVal}%)</span>
+                </div>
+                <div class="map-legend-item">
+                    <span class="map-legend-color" style="background:#cbd5e1"></span>
+                    <span>Belum ada data</span>
+                </div>
+                <div class="map-legend-item" style="margin-top: 6px; border-top: 1px dashed #cbd5e1; padding-top: 6px;">
+                    <span style="display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: #0284c7; color: white; font-size: 9px; margin-right: 6px;"><i class="fas fa-hospital"></i></span>
+                    <span>Lokasi Puskesmas</span>
+                </div>
+            `;
+        }
+    }
 
     // ===== PETA 2: Jumlah Kasus Pneumonia =====
     const mapKasus = L.map('mapKasus', {
@@ -1011,7 +1026,8 @@
                 if (pusk.has_kasus_data) {
                     if (mapType === 'cakupan') {
                         // Pop-up khusus Peta 1 (Cakupan Penemuan)
-                        const statusText = pusk.memenuhi_standar ? 'Memenuhi Standar' : 'Tidak Memenuhi Standar';
+                        const stdVal = pusk.standar_target || currentStandarCakupan;
+                        const statusText = pusk.memenuhi_standar ? `Memenuhi Standar (≥ ${stdVal}%)` : `Belum Memenuhi Standar (< ${stdVal}%)`;
                         const statusColor = pusk.memenuhi_standar ? '#059669' : '#dc2626';
                         extraContent = `
                             <div style="font-size: 11px; color: #334155; margin-top: 6px; padding-top: 6px; border-top: 1px solid #e2e8f0;">
@@ -1023,6 +1039,9 @@
                                 </div>
                                 <div style="display: flex; justify-content: space-between; margin-bottom: 2px;">
                                     <span>Cakupan Penemuan:</span> <strong style="color: #0284c7;">${pusk.cakupan_penemuan}%</strong>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 2px;">
+                                    <span>Standar Acuan:</span> <strong>${stdVal}%</strong>
                                 </div>
                                 <div style="margin-top: 4px; color: ${statusColor}; font-weight: 700;">
                                     ${statusText}
@@ -1121,6 +1140,11 @@
                 })
                 .then(res => {
                     if (res.status === 'success') {
+                        // Update nilai standar cakupan jika tersedia di respons
+                        if (res.standar_target !== undefined) {
+                            currentStandarCakupan = res.standar_target;
+                        }
+
                         // Mutasi data global di JS
                         cakupanData.length = 0;
                         res.cakupan.forEach(c => cakupanData.push(c));

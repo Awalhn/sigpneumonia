@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Puskesmas;
 use App\Models\Artikel;
+use App\Models\IndikatorTahunan;
 
 class PageController extends Controller
 {
@@ -140,6 +141,9 @@ class PageController extends Controller
         }
         unset($item);
 
+        // Ambil standar indikator untuk tahun cakupan aktif
+        $standarCakupan = IndikatorTahunan::getStandarTahun($tahunCakupan);
+
         // 5. Memanggil Data Lokasi Puskesmas & Menambahkan Data Rincian Kasus Per Puskesmas
         $puskesmasList = Puskesmas::whereNotNull('latitude')->whereNotNull('longitude')->get();
         $pkmKasusData = \App\Models\KasusPneumonia::getAgregasiPerPuskesmas($tahunKasus, $bulanKasus)->keyBy('puskesmas_id');
@@ -161,7 +165,8 @@ class PageController extends Controller
             $pkm->kasus_bayi = $kasusBayi;
             $pkm->kasus_balita = $kasusBalita;
             $pkm->cakupan_penemuan = $cakupanVal;
-            $pkm->memenuhi_standar = ($targetVal > 0 && $cakupanVal >= 100);
+            $pkm->standar_target = $standarCakupan;
+            $pkm->memenuhi_standar = ($targetVal > 0 && $cakupanVal >= $standarCakupan);
             $pkm->has_kasus_data = ($kasusObj !== null && ($targetVal > 0 || $kasusVal > 0));
         }
 
@@ -169,6 +174,7 @@ class PageController extends Controller
         return view('pages.pemetaan', [
             'kecamatan' => array_values($kecamatan),
             'cakupan' => $cakupan,
+            'standarCakupan' => $standarCakupan,
             'puskesmasList' => $puskesmasList,
             'tahunList' => $tahunList,
             'tahunCakupan' => $tahunCakupan,
@@ -186,6 +192,9 @@ class PageController extends Controller
     {
         $tahun = $request->input('tahun');
         $bulan = $request->input('bulan');
+
+        // Ambil standar indikator untuk tahun filter terkait
+        $standarCakupan = IndikatorTahunan::getStandarTahun($tahun);
 
         // 1. Memanggil Logika Model KasusPneumonia per Kecamatan
         $kasusAgregasi = \App\Models\KasusPneumonia::getAgregasiPerKecamatan($tahun, $bulan);
@@ -228,7 +237,8 @@ class PageController extends Controller
             $pkm->kasus_bayi = $kasusBayi;
             $pkm->kasus_balita = $kasusBalita;
             $pkm->cakupan_penemuan = $cakupanVal;
-            $pkm->memenuhi_standar = ($targetVal > 0 && $cakupanVal >= 100);
+            $pkm->standar_target = $standarCakupan;
+            $pkm->memenuhi_standar = ($targetVal > 0 && $cakupanVal >= $standarCakupan);
             $pkm->has_kasus_data = ($kasusObj !== null && ($targetVal > 0 || $kasusVal > 0));
         }
 
@@ -236,6 +246,7 @@ class PageController extends Controller
             'status' => 'success',
             'kecamatan' => array_values($kecamatan),
             'cakupan' => $cakupan,
+            'standar_target' => $standarCakupan,
             'puskesmasList' => $puskesmasList,
         ]);
     }
