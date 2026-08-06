@@ -158,10 +158,14 @@ class PuskesmasController extends Controller
                     ->exists();
             }
 
+            // Cek status deadline pengisian kasus bulan ini untuk Puskesmas
+            $deadlineInfo = \App\Models\PengaturanDeadline::checkDeadlineStatus($tahun, $b, 'kasus');
+
             $bulanList[] = [
                 'bulan_num' => $b,
                 'bulan_name' => $monthNames[$b],
                 'status' => $isFilled ? 'Lengkap' : 'Belum Lengkap',
+                'deadline_info' => $deadlineInfo,
             ];
         }
 

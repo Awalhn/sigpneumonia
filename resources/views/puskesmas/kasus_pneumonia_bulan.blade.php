@@ -43,10 +43,11 @@
         <table class="admin-table" id="bulanTable">
             <thead>
                 <tr>
-                    <th width="10%">No</th>
-                    <th width="40%">Bulan</th>
-                    <th width="30%">Status</th>
-                    <th width="20%">Aksi</th>
+                    <th width="8%">No</th>
+                    <th width="28%">Bulan</th>
+                    <th width="22%">Status</th>
+                    <th width="26%">Deadline Pengisian</th>
+                    <th width="16%">Aksi</th>
                 </tr>
             </thead>
             <tbody>
@@ -59,6 +60,27 @@
                             <span class="status-badge status-lengkap"><i class="fas fa-check-circle"></i> Lengkap</span>
                         @else
                             <span class="status-badge status-belum"><i class="fas fa-exclamation-circle"></i> Belum Lengkap</span>
+                        @endif
+                    </td>
+                    <!-- Status Deadline Pengisian Data -->
+                    <td>
+                        @if(isset($item['deadline_info']) && $item['deadline_info']['has_deadline'])
+                            <div class="deadline-cell-container">
+                                <div class="deadline-time-text">
+                                    <i class="far fa-clock"></i> {{ $item['deadline_info']['formatted_deadline'] }}
+                                </div>
+                                <div class="deadline-status-row">
+                                    @if($item['deadline_info']['is_unlocked'])
+                                        <span class="badge-deadline badge-deadline-unlocked"><i class="fas fa-unlock"></i> Dispensasi Aktif</span>
+                                    @elseif($item['deadline_info']['is_locked'])
+                                        <span class="badge-deadline badge-deadline-locked"><i class="fas fa-lock"></i> Terkunci (Lewat)</span>
+                                    @else
+                                        <span class="badge-deadline badge-deadline-active"><i class="fas fa-hourglass-half"></i> Berjalan</span>
+                                    @endif
+                                </div>
+                            </div>
+                        @else
+                            <span style="color: #94a3b8; font-size: 0.85rem; font-style: italic;">Belum Diatur</span>
                         @endif
                     </td>
                     <td>

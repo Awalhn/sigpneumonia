@@ -75,26 +75,26 @@
                     <!-- Deadline Pengisian Data -->
                     <td>
                         @if($item['deadline_info']['has_deadline'])
-                            <div style="display: flex; flex-direction: column; gap: 4px;">
-                                <div style="font-size: 0.85rem; font-weight: 600; color: #334155;">
-                                    <i class="far fa-clock" style="color: #6366f1;"></i> {{ $item['deadline_info']['formatted_deadline'] }}
+                            <div class="deadline-cell-container">
+                                <div class="deadline-time-text">
+                                    <i class="far fa-clock"></i> {{ $item['deadline_info']['formatted_deadline'] }}
                                 </div>
-                                <div>
+                                <div class="deadline-status-row">
                                     @if($item['deadline_info']['is_unlocked'])
-                                        <span class="badge-deadline-unlocked"><i class="fas fa-unlock"></i> Dispensasi Aktif</span>
+                                        <span class="badge-deadline badge-deadline-unlocked"><i class="fas fa-unlock"></i> Dispensasi Aktif</span>
                                     @elseif($item['deadline_info']['is_locked'])
-                                        <span class="badge-deadline-locked"><i class="fas fa-lock"></i> Terkunci (Lewat)</span>
+                                        <span class="badge-deadline badge-deadline-locked"><i class="fas fa-lock"></i> Terkunci (Lewat)</span>
                                     @else
-                                        <span class="badge-deadline-active"><i class="fas fa-hourglass-half"></i> Berjalan</span>
+                                        <span class="badge-deadline badge-deadline-active"><i class="fas fa-hourglass-half"></i> Berjalan</span>
                                     @endif
 
                                     @if($item['deadline_info']['is_expired'] && $item['deadline_info']['record_id'])
-                                        <form action="{{ route('dinkes.deadline.toggle_unlock') }}" method="POST" style="display: inline; margin-left: 6px;">
+                                        <form action="{{ route('dinkes.deadline.toggle_unlock') }}" method="POST" style="display: inline; margin: 0;">
                                             @csrf
                                             <input type="hidden" name="record_id" value="{{ $item['deadline_info']['record_id'] }}">
-                                            <button type="submit" class="btn-toggle-unlock" title="{{ $item['deadline_info']['is_unlocked'] ? 'Kunci Kembali' : 'Buka Kunci Dispensasi' }}">
+                                            <button type="submit" class="btn-toggle-unlock {{ $item['deadline_info']['is_unlocked'] ? 'btn-lock-back' : '' }}" title="{{ $item['deadline_info']['is_unlocked'] ? 'Kunci Kembali' : 'Buka Kunci Dispensasi' }}">
                                                 <i class="fas {{ $item['deadline_info']['is_unlocked'] ? 'fa-lock' : 'fa-unlock' }}"></i>
-                                                {{ $item['deadline_info']['is_unlocked'] ? 'Kunci' : 'Dispensasi' }}
+                                                <span>{{ $item['deadline_info']['is_unlocked'] ? 'Kunci' : 'Dispensasi' }}</span>
                                             </button>
                                         </form>
                                     @endif
@@ -279,47 +279,6 @@
 }
 .btn-aksi-cetak:hover {
     background-color: #0369a1;
-}
-.badge-deadline-active {
-    background-color: #e0e7ff;
-    color: #3730a3;
-    padding: 2px 8px;
-    border-radius: 6px;
-    font-size: 0.78rem;
-    font-weight: 600;
-    display: inline-block;
-}
-.badge-deadline-locked {
-    background-color: #fee2e2;
-    color: #991b1b;
-    padding: 2px 8px;
-    border-radius: 6px;
-    font-size: 0.78rem;
-    font-weight: 600;
-    display: inline-block;
-}
-.badge-deadline-unlocked {
-    background-color: #dcfce7;
-    color: #166534;
-    padding: 2px 8px;
-    border-radius: 6px;
-    font-size: 0.78rem;
-    font-weight: 600;
-    display: inline-block;
-}
-.btn-toggle-unlock {
-    background-color: #6366f1;
-    color: white;
-    border: none;
-    border-radius: 4px;
-    padding: 2px 8px;
-    font-size: 0.75rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background-color 0.2s;
-}
-.btn-toggle-unlock:hover {
-    background-color: #4f46e5;
 }
 .status-badge {
     display: inline-flex;
