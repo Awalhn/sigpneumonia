@@ -67,6 +67,20 @@ Route::middleware(['auth', 'role:dinkes'])->prefix('dinkes')->name('dinkes.')->g
     Route::put('/kepadatan-penduduk/{tahun}', [\App\Http\Controllers\DinkesController::class, 'updateKepadatan'])->name('kepadatan.update');
     Route::delete('/kepadatan-penduduk/{tahun}', [\App\Http\Controllers\DinkesController::class, 'destroyKepadatanTahun'])->name('kepadatan.destroy_tahun');
 
+    // Master Data - Target Penemuan Kasus Pneumonia
+    Route::get('/target-penemuan-kasus', [\App\Http\Controllers\DinkesController::class, 'targetPenemuanKasus'])->name('target_kasus');
+    Route::post('/target-penemuan-kasus/tahun', [\App\Http\Controllers\DinkesController::class, 'storeTahunTargetPenemuanKasus'])->name('target_kasus.store_tahun');
+    Route::get('/target-penemuan-kasus/{tahun}/edit', [\App\Http\Controllers\DinkesController::class, 'editTargetPenemuanKasus'])->name('target_kasus.edit');
+    Route::put('/target-penemuan-kasus/{tahun}', [\App\Http\Controllers\DinkesController::class, 'updateTargetPenemuanKasus'])->name('target_kasus.update');
+    Route::delete('/target-penemuan-kasus/{tahun}', [\App\Http\Controllers\DinkesController::class, 'destroyTargetPenemuanKasusTahun'])->name('target_kasus.destroy_tahun');
+
+    // Master Data - Populasi Balita per Puskesmas
+    Route::get('/populasi-balita', [\App\Http\Controllers\DinkesController::class, 'populasiBalita'])->name('populasi');
+    Route::post('/populasi-balita/tahun', [\App\Http\Controllers\DinkesController::class, 'storeTahunPopulasiBalita'])->name('populasi.store_tahun');
+    Route::get('/populasi-balita/{tahun}/edit', [\App\Http\Controllers\DinkesController::class, 'editPopulasiBalita'])->name('populasi.edit');
+    Route::put('/populasi-balita/{tahun}', [\App\Http\Controllers\DinkesController::class, 'updatePopulasiBalita'])->name('populasi.update');
+    Route::delete('/populasi-balita/{tahun}', [\App\Http\Controllers\DinkesController::class, 'destroyPopulasiBalitaTahun'])->name('populasi.destroy_tahun');
+
     // Master Data - Artikel & Berita
     Route::get('/artikel', [\App\Http\Controllers\DinkesController::class, 'artikel'])->name('artikel');
     Route::get('/artikel/tambah', [\App\Http\Controllers\DinkesController::class, 'createArtikel'])->name('artikel.create');

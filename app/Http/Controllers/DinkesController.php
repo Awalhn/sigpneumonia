@@ -7,6 +7,8 @@ use App\Models\IndikatorTahunan;
 use App\Models\Puskesmas;
 use App\Models\User;
 use App\Models\KepadatanPenduduk;
+use App\Models\PopulasiBalita;
+use App\Models\TargetPenemuanKasus;
 use App\Models\KasusPneumonia;
 use App\Models\ImunisasiDasarLengkap;
 use App\Models\VaksinasiPcv;
@@ -15,6 +17,7 @@ use App\Models\BalitaGiziBuruk;
 use App\Models\Artikel;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class DinkesController extends Controller
 {
@@ -362,6 +365,208 @@ class DinkesController extends Controller
             ->with('success', "Data Kepadatan Penduduk tahun {$tahun} berhasil dihapus.");
     }
 
+    // Master Data - Target Penemuan Kasus Pneumonia per Puskesmas (Tabel Periode Tahunan seperti Faktor Risiko)
+    public function targetPenemuanKasus()
+    {
+        // Menghitung jumlah total Puskesmas terdaftar
+        $totalPuskesmas = Puskesmas::count();
+
+        // Query mengambil seluruh daftar tahun yang memiliki data target penemuan kasus
+        $allYears = TargetPenemuanKasus::select('tahun')->distinct()->orderBy('tahun', 'asc')->pluck('tahun')->toArray();
+
+        $periodeList = [];
+        foreach ($allYears as $y) {
+            // Menghitung jumlah puskesmas yang telah terisi target penemuannya pada tahun bersangkutan
+            $filledCount = TargetPenemuanKasus::where('tahun', $y)
+                ->whereNotNull('target_penemuan')
+                ->where('target_penemuan', '>', 0)
+                ->count();
+
+            // Status data dikatakan 'Lengkap' jika seluruh 31 puskesmas sudah terisi
+            $status = ($totalPuskesmas > 0 && $filledCount >= $totalPuskesmas) ? 'Lengkap' : 'Belum Lengkap';
+
+            $periodeList[] = [
+                'tahun' => $y,
+                'status' => $status,
+                'filled_count' => $filledCount,
+                'total_count' => $totalPuskesmas,
+            ];
+        }
+
+        return view('dinkes.target_penemuan_kasus', compact('periodeList'));
+    }
+
+    public function storeTahunTargetPenemuanKasus(Request $request)
+    {
+        // Validasi input tahun periode
+        $request->validate([
+            'tahun' => 'required|integer|min:2000|max:2100',
+        ]);
+
+        $tahun = $request->tahun;
+        $puskesmasList = Puskesmas::all();
+
+        // Inisialisasi record awal target penemuan kasus untuk setiap puskesmas
+        foreach ($puskesmasList as $pkm) {
+            TargetPenemuanKasus::firstOrCreate([
+                'tahun' => $tahun,
+                'puskesmas_id' => $pkm->id,
+            ]);
+        }
+
+        return redirect()->route('dinkes.target_kasus.edit', $tahun)
+            ->with('success', "Periode tahun {$tahun} berhasil didaftarkan. Silakan isi data target penemuan kasus per puskesmas.");
+    }
+
+    public function editTargetPenemuanKasus($tahun)
+    {
+        // Mengambil seluruh daftar Puskesmas di Jember terurut kecamatan & nama
+        $puskesmasList = Puskesmas::orderBy('kecamatan', 'asc')->orderBy('nama_puskesmas', 'asc')->get();
+
+        // Mengambil data record target penemuan kasus pada tahun terkait
+        $existingRecords = TargetPenemuanKasus::where('tahun', $tahun)
+            ->get()
+            ->keyBy('puskesmas_id');
+
+        return view('dinkes.target_penemuan_kasus_edit', compact('tahun', 'puskesmasList', 'existingRecords'));
+    }
+
+    public function updateTargetPenemuanKasus(Request $request, $tahun)
+    {
+        // Validasi input data target per puskesmas
+        $request->validate([
+            'target' => 'required|array',
+        ]);
+
+        $targetData = $request->target;
+
+        // Simpan / perbarui nilai target penemuan kasus untuk setiap puskesmas
+        foreach ($targetData as $puskesmasId => $val) {
+            TargetPenemuanKasus::updateOrCreate(
+                [
+                    'tahun' => $tahun,
+                    'puskesmas_id' => $puskesmasId,
+                ],
+                [
+                    'target_penemuan' => ($val !== null && $val !== '') ? $val : null,
+                ]
+            );
+        }
+
+        return redirect()->route('dinkes.target_kasus')
+            ->with('success', "Data Target Penemuan Kasus Pneumonia tahun {$tahun} berhasil disimpan.");
+    }
+
+    public function destroyTargetPenemuanKasusTahun($tahun)
+    {
+        // Menghapus seluruh record target penemuan kasus untuk tahun terkait
+        TargetPenemuanKasus::where('tahun', $tahun)->delete();
+
+        return redirect()->route('dinkes.target_kasus')
+            ->with('success', "Data Target Penemuan Kasus Pneumonia tahun {$tahun} berhasil dihapus.");
+    }
+
+    // Master Data - Populasi Balita per Puskesmas (Tabel Periode Tahunan seperti Faktor Risiko)
+    public function populasiBalita()
+    {
+        // Menghitung jumlah total Puskesmas terdaftar
+        $totalPuskesmas = Puskesmas::count();
+
+        // Query mengambil seluruh daftar tahun yang memiliki data populasi balita
+        $allYears = PopulasiBalita::select('tahun')->distinct()->orderBy('tahun', 'asc')->pluck('tahun')->toArray();
+
+        $periodeList = [];
+        foreach ($allYears as $y) {
+            // Menghitung jumlah puskesmas yang telah terisi data populasinya pada tahun bersangkutan
+            $filledCount = PopulasiBalita::where('tahun', $y)
+                ->whereNotNull('populasi_balita')
+                ->where('populasi_balita', '>', 0)
+                ->count();
+
+            // Status data dikatakan 'Lengkap' jika seluruh 31 puskesmas sudah terisi
+            $status = ($totalPuskesmas > 0 && $filledCount >= $totalPuskesmas) ? 'Lengkap' : 'Belum Lengkap';
+
+            $periodeList[] = [
+                'tahun' => $y,
+                'status' => $status,
+                'filled_count' => $filledCount,
+                'total_count' => $totalPuskesmas,
+            ];
+        }
+
+        return view('dinkes.populasi_balita', compact('periodeList'));
+    }
+
+    public function storeTahunPopulasiBalita(Request $request)
+    {
+        // Validasi input tahun periode
+        $request->validate([
+            'tahun' => 'required|integer|min:2000|max:2100',
+        ]);
+
+        $tahun = $request->tahun;
+        $puskesmasList = Puskesmas::all();
+
+        // Inisialisasi record awal populasi balita untuk setiap puskesmas
+        foreach ($puskesmasList as $pkm) {
+            PopulasiBalita::firstOrCreate([
+                'tahun' => $tahun,
+                'puskesmas_id' => $pkm->id,
+            ]);
+        }
+
+        return redirect()->route('dinkes.populasi.edit', $tahun)
+            ->with('success', "Periode tahun {$tahun} berhasil didaftarkan. Silakan isi data populasi balita per puskesmas.");
+    }
+
+    public function editPopulasiBalita($tahun)
+    {
+        // Mengambil seluruh daftar Puskesmas di Jember terurut kecamatan & nama
+        $puskesmasList = Puskesmas::orderBy('kecamatan', 'asc')->orderBy('nama_puskesmas', 'asc')->get();
+
+        // Mengambil data record populasi balita pada tahun terkait
+        $existingRecords = PopulasiBalita::where('tahun', $tahun)
+            ->get()
+            ->keyBy('puskesmas_id');
+
+        return view('dinkes.populasi_balita_edit', compact('tahun', 'puskesmasList', 'existingRecords'));
+    }
+
+    public function updatePopulasiBalita(Request $request, $tahun)
+    {
+        // Validasi input data populasi per puskesmas
+        $request->validate([
+            'populasi' => 'required|array',
+        ]);
+
+        $populasiData = $request->populasi;
+
+        // Simpan / perbarui nilai populasi balita untuk setiap puskesmas
+        foreach ($populasiData as $puskesmasId => $val) {
+            PopulasiBalita::updateOrCreate(
+                [
+                    'tahun' => $tahun,
+                    'puskesmas_id' => $puskesmasId,
+                ],
+                [
+                    'populasi_balita' => ($val !== null && $val !== '') ? $val : null,
+                ]
+            );
+        }
+
+        return redirect()->route('dinkes.populasi')
+            ->with('success', "Data Populasi Balita tahun {$tahun} berhasil disimpan.");
+    }
+
+    public function destroyPopulasiBalitaTahun($tahun)
+    {
+        // Menghapus seluruh record populasi balita untuk tahun terkait
+        PopulasiBalita::where('tahun', $tahun)->delete();
+
+        return redirect()->route('dinkes.populasi')
+            ->with('success', "Data Populasi Balita tahun {$tahun} berhasil dihapus.");
+    }
+
     // Data Kasus - Kasus Pneumonia pada Balita (Langkah 1: Daftar Tahun)
     public function kasusPneumonia()
     {
@@ -516,7 +721,11 @@ class DinkesController extends Controller
             ->get()
             ->keyBy('puskesmas_id');
 
-        return view('dinkes.kasus_pneumonia_edit', compact('tahun', 'bulan', 'namaBulan', 'puskesmasList', 'existingRecords'));
+        // Memuat acuan master data Populasi Balita & Target Penemuan Kasus untuk tahun bersangkutan
+        $populasiMasterMap = PopulasiBalita::getPopulasiBalitaMap($tahun);
+        $targetMasterMap = TargetPenemuanKasus::getTargetPenemuanMap($tahun);
+
+        return view('dinkes.kasus_pneumonia_edit', compact('tahun', 'bulan', 'namaBulan', 'puskesmasList', 'existingRecords', 'populasiMasterMap', 'targetMasterMap'));
     }
 
     public function updateKasusPneumoniaBulan(Request $request, $tahun, $bulan)

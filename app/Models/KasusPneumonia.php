@@ -128,7 +128,7 @@ class KasusPneumonia extends Model
      */
     public static function getAgregasiPerPuskesmas($tahun = null, $bulan = null)
     {
-        return self::with('puskesmas')
+        $records = self::with('puskesmas')
             ->when($tahun, function ($q, $tahun) {
                 return $q->where('tahun', $tahun);
             })
@@ -141,10 +141,32 @@ class KasusPneumonia extends Model
                 SUM(COALESCE(pneumonia_kurang_1_p,0) + COALESCE(pneumonia_1_5_p,0) + COALESCE(pneumonia_berat_kurang_1_p,0) + COALESCE(pneumonia_berat_1_5_p,0)) as kasus_p,
                 SUM(COALESCE(pneumonia_kurang_1_l,0) + COALESCE(pneumonia_kurang_1_p,0) + COALESCE(pneumonia_berat_kurang_1_l,0) + COALESCE(pneumonia_berat_kurang_1_p,0)) as kasus_bayi,
                 SUM(COALESCE(pneumonia_1_5_l,0) + COALESCE(pneumonia_1_5_p,0) + COALESCE(pneumonia_berat_1_5_l,0) + COALESCE(pneumonia_berat_1_5_p,0)) as kasus_balita,
-                SUM(target_penemuan_kasus_pneumonia) as target, 
-                SUM(populasi_balita) as populasi')
+                SUM(target_penemuan_kasus_pneumonia) as sum_target,
+                MAX(target_penemuan_kasus_pneumonia) as max_target,
+                MAX(populasi_balita) as max_populasi,
+                SUM(populasi_balita) as sum_populasi')
             ->groupBy('puskesmas_id')
             ->get();
+
+        // Mengambil master data populasi balita & target penemuan jika tahun dipilih
+        $populasiMasterMap = $tahun ? PopulasiBalita::getPopulasiBalitaMap($tahun) : [];
+        $targetMasterMap = $tahun ? TargetPenemuanKasus::getTargetPenemuanMap($tahun) : [];
+
+        foreach ($records as $item) {
+            $pkmId = $item->puskesmas_id;
+            
+            // Populasi Balita: gunakan MAX dari input transaksi atau fallback ke Master Data
+            $item->populasi = $item->max_populasi ?: ($populasiMasterMap[$pkmId] ?? 0);
+
+            // Target Penemuan: gunakan SUM/MAX transaksi atau fallback ke Master Data
+            if ($bulan) {
+                $item->target = $item->sum_target ?: ($targetMasterMap[$pkmId] ? round($targetMasterMap[$pkmId] / 12) : 0);
+            } else {
+                $item->target = $item->sum_target ?: ($targetMasterMap[$pkmId] ?? 0);
+            }
+        }
+
+        return $records;
     }
 
     /**
@@ -235,14 +257,18 @@ class KasusPneumonia extends Model
         // Mengambil seluruh record KasusPneumonia pada tahun yang disaring
         $records = self::where('tahun', $tahun)->get()->groupBy('puskesmas_id');
 
+        // Memuat acuan populasi balita & target penemuan master data per puskesmas
+        $populasiMasterMap = PopulasiBalita::getPopulasiBalitaMap($tahun);
+        $targetMasterMap = TargetPenemuanKasus::getTargetPenemuanMap($tahun);
+
         $rekapan = [];
 
         foreach ($puskesmasList as $pkm) {
             $pkmRecords = $records->get($pkm->id, collect());
 
-            // Menghitung akumulasi SUM untuk seluruh kolom data 12 bulan
-            $target = $pkmRecords->sum('target_penemuan_kasus_pneumonia');
-            $populasi = $pkmRecords->max('populasi_balita') ?: $pkmRecords->sum('populasi_balita');
+            // Menghitung akumulasi SUM untuk seluruh kolom data 12 bulan (atau fallback ke master data jika kosong)
+            $target = $pkmRecords->sum('target_penemuan_kasus_pneumonia') ?: ($targetMasterMap[$pkm->id] ?? 0);
+            $populasi = $pkmRecords->max('populasi_balita') ?: ($pkmRecords->sum('populasi_balita') ?: ($populasiMasterMap[$pkm->id] ?? 0));
             
             $p_kurang_1_l = $pkmRecords->sum('pneumonia_kurang_1_l');
             $p_kurang_1_p = $pkmRecords->sum('pneumonia_kurang_1_p');
@@ -311,9 +337,13 @@ class KasusPneumonia extends Model
             ->where('puskesmas_id', $puskesmasId)
             ->get();
 
-        // Menghitung akumulasi SUM untuk seluruh kolom data 12 bulan
-        $target = $pkmRecords->sum('target_penemuan_kasus_pneumonia');
-        $populasi = $pkmRecords->max('populasi_balita') ?: $pkmRecords->sum('populasi_balita');
+        // Memuat acuan populasi balita & target penemuan master data untuk puskesmas ini
+        $populasiMaster = PopulasiBalita::where('tahun', $tahun)->where('puskesmas_id', $puskesmasId)->value('populasi_balita') ?? 0;
+        $targetMaster = TargetPenemuanKasus::where('tahun', $tahun)->where('puskesmas_id', $puskesmasId)->value('target_penemuan') ?? 0;
+
+        // Menghitung akumulasi SUM untuk seluruh kolom data 12 bulan (atau fallback ke master data jika kosong)
+        $target = $pkmRecords->sum('target_penemuan_kasus_pneumonia') ?: $targetMaster;
+        $populasi = $pkmRecords->max('populasi_balita') ?: ($pkmRecords->sum('populasi_balita') ?: $populasiMaster);
         
         $p_kurang_1_l = $pkmRecords->sum('pneumonia_kurang_1_l');
         $p_kurang_1_p = $pkmRecords->sum('pneumonia_kurang_1_p');

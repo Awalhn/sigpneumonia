@@ -95,15 +95,17 @@
                     @forelse($puskesmasList as $index => $pkm)
                     @php
                         $rec = $existingRecords[$pkm->id] ?? null;
+                        $popVal = ($rec && $rec->populasi_balita !== null) ? $rec->populasi_balita : ($populasiMasterMap[$pkm->id] ?? '');
+                        $targetVal = ($rec && $rec->target_penemuan_kasus_pneumonia !== null) ? $rec->target_penemuan_kasus_pneumonia : ($targetMasterMap[$pkm->id] ?? '');
                     @endphp
                     <tr id="row-{{ $pkm->id }}">
                         <td style="text-align: center;">{{ $index + 1 }}</td>
                         <td style="font-weight: 600; color: #0f172a;">{{ $pkm->nama_puskesmas }}</td>
                         <td>
-                            <input type="number" min="0" name="populasi_balita[{{ $pkm->id }}]" value="{{ ($rec && $rec->populasi_balita) ? $rec->populasi_balita : '' }}" class="form-control input-calc populasi-input" data-id="{{ $pkm->id }}" oninput="calculateRow({{ $pkm->id }})">
+                            <input type="number" min="0" name="populasi_balita[{{ $pkm->id }}]" value="{{ $popVal }}" class="form-control input-calc populasi-input" data-id="{{ $pkm->id }}" oninput="calculateRow({{ $pkm->id }})">
                         </td>
                         <td>
-                            <input type="number" min="0" name="target_penemuan_kasus_pneumonia[{{ $pkm->id }}]" value="{{ ($rec && $rec->target_penemuan_kasus_pneumonia) ? $rec->target_penemuan_kasus_pneumonia : '' }}" class="form-control input-calc target-input" data-id="{{ $pkm->id }}" oninput="calculateRow({{ $pkm->id }})">
+                            <input type="number" min="0" name="target_penemuan_kasus_pneumonia[{{ $pkm->id }}]" value="{{ $targetVal }}" class="form-control input-calc target-input" data-id="{{ $pkm->id }}" oninput="calculateRow({{ $pkm->id }})">
                         </td>
                         
                         <!-- Pneumonia -->

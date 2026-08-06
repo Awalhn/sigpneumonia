@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\KasusPneumonia;
 use App\Models\Puskesmas;
+use App\Models\PopulasiBalita;
+use App\Models\TargetPenemuanKasus;
 use App\Models\ImunisasiDasarLengkap;
 use App\Models\VaksinasiPcv;
 use App\Models\AsiEksklusif;
@@ -205,7 +207,16 @@ class PuskesmasController extends Controller
         // Cek status deadline pengisian kasus bulan ini
         $deadlineInfo = \App\Models\PengaturanDeadline::checkDeadlineStatus($tahun, $bulan, 'kasus');
 
-        return view('puskesmas.kasus_pneumonia_edit', compact('tahun', 'bulan', 'namaBulan', 'puskesmas', 'record', 'deadlineInfo'));
+        // Memuat acuan master data Populasi Balita & Target Penemuan Kasus untuk Puskesmas ini pada tahun bersangkutan
+        $populasiMaster = PopulasiBalita::where('tahun', $tahun)
+            ->where('puskesmas_id', $puskesmas->id)
+            ->value('populasi_balita');
+
+        $targetMaster = TargetPenemuanKasus::where('tahun', $tahun)
+            ->where('puskesmas_id', $puskesmas->id)
+            ->value('target_penemuan');
+
+        return view('puskesmas.kasus_pneumonia_edit', compact('tahun', 'bulan', 'namaBulan', 'puskesmas', 'record', 'deadlineInfo', 'populasiMaster', 'targetMaster'));
     }
 
     public function updateKasusPneumoniaBulan(Request $request, $tahun, $bulan)

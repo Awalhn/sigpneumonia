@@ -65,12 +65,12 @@
 
         <div class="form-group" style="margin-bottom: 1.75rem;">
             <label for="populasi_balita" style="font-weight: 700; color: #1e293b; font-size: 1.05rem; display: block; margin-bottom: 0.6rem;">Populasi Balita</label>
-            <input type="number" min="0" name="populasi_balita" id="populasi_balita" class="form-control" value="{{ $record && $record->populasi_balita ? $record->populasi_balita : '' }}" placeholder="" style="background-color: #f8fafc; height: 46px; border-radius: 6px; font-size: 1rem; border: 1px solid #e2e8f0; width: 100%;">
+            <input type="number" min="0" name="populasi_balita" id="populasi_balita" class="form-control" value="{{ ($record && $record->populasi_balita !== null) ? $record->populasi_balita : ($populasiMaster ?? '') }}" placeholder="" style="background-color: #f8fafc; height: 46px; border-radius: 6px; font-size: 1rem; border: 1px solid #e2e8f0; width: 100%;">
         </div>
 
         <div class="form-group" style="margin-bottom: 1.75rem;">
             <label for="target_penemuan_kasus_pneumonia" style="font-weight: 700; color: #1e293b; font-size: 1.05rem; display: block; margin-bottom: 0.6rem;">Target Penemuan Kasus Pneumonia</label>
-            <input type="number" min="0" name="target_penemuan_kasus_pneumonia" id="target_penemuan_kasus_pneumonia" class="form-control" value="{{ $record && $record->target_penemuan_kasus_pneumonia ? $record->target_penemuan_kasus_pneumonia : '' }}" placeholder="" style="background-color: #f8fafc; height: 46px; border-radius: 6px; font-size: 1rem; border: 1px solid #e2e8f0; width: 100%;">
+            <input type="number" min="0" name="target_penemuan_kasus_pneumonia" id="target_penemuan_kasus_pneumonia" class="form-control" value="{{ ($record && $record->target_penemuan_kasus_pneumonia !== null) ? $record->target_penemuan_kasus_pneumonia : ($targetMaster ?? '') }}" placeholder="" style="background-color: #f8fafc; height: 46px; border-radius: 6px; font-size: 1rem; border: 1px solid #e2e8f0; width: 100%;">
         </div>
 
         {{-- Section Pneumonia & Pneumonia Berat (Side-by-Side Containers) --}}
