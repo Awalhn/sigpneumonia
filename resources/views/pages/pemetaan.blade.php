@@ -247,23 +247,10 @@
                 return [minVal, maxVal, maxVal, maxVal];
             }
 
-            // 3. Klasterisasi Jenks (meminimumkan varians kelompok / SDCM)
+            // 3. Klasterisasi Jenks Natural Breaks menggunakan library simple-statistics
             const clusters = ss.ckmeans(values, numClasses);
 
-            // Perhitungan SDAM (Total Varians Rata-rata Seluruh Data)
-            const meanAll = values.reduce((a, b) => a + b, 0) / values.length;
-            const sdam = values.reduce((sum, v) => sum + Math.pow(v - meanAll, 2), 0);
-
-            // Perhitungan SDCM (Total Varians di Dalam Masing-Masing Kelompok)
-            const sdcm = clusters.reduce((total, cluster) => {
-                const clusterMean = cluster.reduce((a, b) => a + b, 0) / cluster.length;
-                return total + cluster.reduce((sum, v) => sum + Math.pow(v - clusterMean, 2), 0);
-            }, 0);
-
-            // Perhitungan GVF (Goodness of Variance Fit = (SDAM - SDCM) / SDAM)
-            const gvf = sdam > 0 ? (sdam - sdcm) / sdam : 1;
-
-            // 4. Ambil titik batas interval [min, batas1, batas2, max] untuk legenda & warna
+            // 4. Ambil titik batas interval [min, batas1, batas2, max] untuk pewarnaan dan legenda
             const breaks = [clusters[0][0]];
             for (let i = 0; i < clusters.length; i++) {
                 breaks.push(clusters[i][clusters[i].length - 1]);
