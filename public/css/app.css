@@ -1617,6 +1617,21 @@ button {
 /* ============================================
    LEAFLET CUSTOM STYLES
    ============================================ */
+/* Mencegah 1px white grid lines / tile seam gap akibat subpixel rendering browser */
+.leaflet-container {
+  background-color: #aad3df !important; /* Selaras dengan warna dasar air OpenStreetMap */
+}
+
+.leaflet-tile {
+  outline: 1px solid transparent;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+.leaflet-tile-container img {
+  box-shadow: 0 0 1px rgba(0, 0, 0, 0.05);
+}
+
 .leaflet-popup-content-wrapper {
   border-radius: var(--radius-lg) !important;
   box-shadow: var(--shadow-lg) !important;

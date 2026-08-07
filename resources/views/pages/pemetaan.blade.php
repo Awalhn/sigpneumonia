@@ -168,6 +168,10 @@
                         <input type="radio" name="layer" id="layerGiziBuruk" value="gizi_buruk">
                         <label for="layerGiziBuruk">Balita Gizi Buruk (Underweight)</label>
                     </div>
+                    <div class="layer-option" data-layer="kepadatan">
+                        <input type="radio" name="layer" id="layerKepadatan" value="kepadatan">
+                        <label for="layerKepadatan">Kepadatan Penduduk</label>
+                    </div>
                 </aside>
 
                 {{-- Map Container --}}
@@ -215,38 +219,65 @@
 @endsection
 
 @push('scripts')
+{{-- Library Simple Statistics untuk perhitungan Jenks Natural Breaks --}}
 <script src="https://unpkg.com/simple-statistics@7.8.3/dist/simple-statistics.min.js"></script>
 <script>
-    // ===== HELPER KLASIFIKASI JENKS NATURAL BREAKS (SIMPLE STATISTICS) =====
+    // ===== FUNGSI KLASIFIKASI JENKS NATURAL BREAKS (3 KELAS) =====
+    // Membagi data kasus ke dalam 3 kelas (Rendah, Sedang, Tinggi) secara otomatis
     function getJenksBreaks(dataArray, k = 3) {
+        // 1. Ambil hanya data angka yang valid dan lebih dari 0
         const values = (dataArray || [])
             .map(v => Number(v))
             .filter(v => !isNaN(v) && v !== null && v !== undefined && v > 0);
 
+        // Jika tidak ada data, kembalikan batas 0
         if (values.length === 0) {
             return [0, 0, 0, 0];
         }
 
         try {
+            // 2. Cek variasi data unik untuk menentukan jumlah kelas
             const uniqueValues = Array.from(new Set(values)).sort((a, b) => a - b);
             const numClasses = Math.min(k, uniqueValues.length);
             
+            // Jika data hanya 1 variasi angka, gunakan rentang min-max
             if (numClasses <= 1) {
                 const minVal = Math.min(...values);
                 const maxVal = Math.max(...values);
                 return [minVal, maxVal, maxVal, maxVal];
             }
 
+            // 3. Klasterisasi Jenks (meminimumkan varians kelompok / SDCM)
             const clusters = ss.ckmeans(values, numClasses);
+
+            // Perhitungan SDAM (Total Varians Rata-rata Seluruh Data)
+            const meanAll = values.reduce((a, b) => a + b, 0) / values.length;
+            const sdam = values.reduce((sum, v) => sum + Math.pow(v - meanAll, 2), 0);
+
+            // Perhitungan SDCM (Total Varians di Dalam Masing-Masing Kelompok)
+            const sdcm = clusters.reduce((total, cluster) => {
+                const clusterMean = cluster.reduce((a, b) => a + b, 0) / cluster.length;
+                return total + cluster.reduce((sum, v) => sum + Math.pow(v - clusterMean, 2), 0);
+            }, 0);
+
+            // Perhitungan GVF (Goodness of Variance Fit = (SDAM - SDCM) / SDAM)
+            const gvf = sdam > 0 ? (sdam - sdcm) / sdam : 1;
+
+            // 4. Ambil titik batas interval [min, batas1, batas2, max] untuk legenda & warna
             const breaks = [clusters[0][0]];
             for (let i = 0; i < clusters.length; i++) {
                 breaks.push(clusters[i][clusters[i].length - 1]);
             }
+
+            // Pastikan array selalu berisi 4 titik batas
             while (breaks.length < 4) {
                 breaks.push(breaks[breaks.length - 1]);
             }
-            return breaks;
+
+            return breaks; // Contoh hasil: [5, 136, 277, 410]
+
         } catch (e) {
+            // Fallback jika terjadi error
             console.error('Error calculating Jenks breaks:', e);
             const minVal = Math.min(...values);
             const maxVal = Math.max(...values);
@@ -726,6 +757,10 @@
             title = 'Balita Gizi Buruk (Jenks)';
             unit = '%';
             valuesArray = kecamatanData.map(k => k.gizi_buruk || 0);
+        } else if (type === 'kepadatan') {
+            title = 'Kepadatan Penduduk (Jenks)';
+            unit = ' jiwa/km²';
+            valuesArray = kecamatanData.map(k => k.kepadatan || 0);
         }
 
         const breaks = getJenksBreaks(valuesArray, 3);
@@ -782,6 +817,9 @@
         } else if (type === 'gizi_buruk') {
             valuesArray = kecamatanData.map(k => k.gizi_buruk || 0);
             val = kecData.gizi_buruk || 0;
+        } else if (type === 'kepadatan') {
+            valuesArray = kecamatanData.map(k => k.kepadatan || 0);
+            val = kecData.kepadatan || 0;
         } else {
             valuesArray = kecamatanData.map(k => k.incidence_rate || 0);
             val = kecData.incidence_rate || 0;
@@ -840,6 +878,11 @@
                 } else if (currentLayerType === 'gizi_buruk') {
                     labelText = 'Balita Gizi Buruk (Underweight)';
                     valText = kecData && kecData.has_data && kecData.gizi_buruk !== undefined ? kecData.gizi_buruk + '%' : 'Belum ada data';
+                } else if (currentLayerType === 'kepadatan') {
+                    labelText = 'Kepadatan Penduduk';
+                    valText = (kecData && kecData.has_data && kecData.kepadatan !== undefined && kecData.kepadatan > 0)
+                        ? Math.round(kecData.kepadatan).toLocaleString('id-ID') + ' jiwa/km²'
+                        : 'Belum ada data';
                 }
 
                 layer.bindPopup(`

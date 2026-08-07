@@ -132,13 +132,18 @@ class PageController extends Controller
         $pcvKecamatan = \App\Models\VaksinasiPcv::getAgregasiPerKecamatan($tahunFaktor);
         $asiKecamatan = \App\Models\AsiEksklusif::getAgregasiPerKecamatan($tahunFaktor);
         $giziKecamatan = \App\Models\BalitaGiziBuruk::getAgregasiPerKecamatan($tahunFaktor);
+        $kepadatanKecamatan = \App\Models\KepadatanPenduduk::getDataPerKecamatan($tahunFaktor);
 
         // 4. Menggabungkan nilai indikator pendukung dari masing-masing Model ke data kecamatan
         foreach ($kecamatan as $kecName => &$item) {
-            $item['imunisasi'] = $idlKecamatan[$kecName] ?? 0;
-            $item['pcv'] = $pcvKecamatan[$kecName] ?? 0;
-            $item['asi'] = $asiKecamatan[$kecName] ?? 0;
-            $item['gizi_buruk'] = $giziKecamatan[$kecName] ?? 0;
+            $normKec = strtolower(preg_replace('/[^a-zA-Z0-9]/', '', $kecName));
+            $item['imunisasi'] = $idlKecamatan[$kecName] ?? $idlKecamatan[$normKec] ?? 0;
+            $item['pcv'] = $pcvKecamatan[$kecName] ?? $pcvKecamatan[$normKec] ?? 0;
+            $item['asi'] = $asiKecamatan[$kecName] ?? $asiKecamatan[$normKec] ?? 0;
+            $item['gizi_buruk'] = $giziKecamatan[$kecName] ?? $giziKecamatan[$normKec] ?? 0;
+            $item['kepadatan'] = isset($kepadatanKecamatan[$kecName]) 
+                ? (float)$kepadatanKecamatan[$kecName] 
+                : (isset($kepadatanKecamatan[$normKec]) ? (float)$kepadatanKecamatan[$normKec] : 0);
         }
         unset($item);
 
@@ -207,13 +212,18 @@ class PageController extends Controller
         $pcvKecamatan = \App\Models\VaksinasiPcv::getAgregasiPerKecamatan($tahun);
         $asiKecamatan = \App\Models\AsiEksklusif::getAgregasiPerKecamatan($tahun);
         $giziKecamatan = \App\Models\BalitaGiziBuruk::getAgregasiPerKecamatan($tahun);
+        $kepadatanKecamatan = \App\Models\KepadatanPenduduk::getDataPerKecamatan($tahun);
 
         // 3. Menggabungkan nilai indikator pendukung
         foreach ($kecamatan as $kecName => &$item) {
-            $item['imunisasi'] = $idlKecamatan[$kecName] ?? 0;
-            $item['pcv'] = $pcvKecamatan[$kecName] ?? 0;
-            $item['asi'] = $asiKecamatan[$kecName] ?? 0;
-            $item['gizi_buruk'] = $giziKecamatan[$kecName] ?? 0;
+            $normKec = strtolower(preg_replace('/[^a-zA-Z0-9]/', '', $kecName));
+            $item['imunisasi'] = $idlKecamatan[$kecName] ?? $idlKecamatan[$normKec] ?? 0;
+            $item['pcv'] = $pcvKecamatan[$kecName] ?? $pcvKecamatan[$normKec] ?? 0;
+            $item['asi'] = $asiKecamatan[$kecName] ?? $asiKecamatan[$normKec] ?? 0;
+            $item['gizi_buruk'] = $giziKecamatan[$kecName] ?? $giziKecamatan[$normKec] ?? 0;
+            $item['kepadatan'] = isset($kepadatanKecamatan[$kecName]) 
+                ? (float)$kepadatanKecamatan[$kecName] 
+                : (isset($kepadatanKecamatan[$normKec]) ? (float)$kepadatanKecamatan[$normKec] : 0);
         }
         unset($item);
 

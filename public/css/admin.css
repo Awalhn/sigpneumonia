@@ -470,3 +470,19 @@ body {
     border-left: 1px solid var(--admin-border);
 }
 
+/* Fix Leaflet tile seams / white grid lines artifact */
+.leaflet-container {
+    background-color: #aad3df !important;
+}
+
+.leaflet-tile {
+    outline: 1px solid transparent;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+}
+
+.leaflet-tile-container img {
+    box-shadow: 0 0 1px rgba(0, 0, 0, 0.05);
+}
+
+
