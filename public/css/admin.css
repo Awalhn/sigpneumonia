@@ -12,6 +12,10 @@
     --admin-border: #e5e7eb;
 }
 
+html {
+    font-size: 80%; /* Skala ukuran tampilan web admin (zoom out ~20% dari ukuran default) */
+}
+
 body {
     background-color: var(--admin-bg);
     margin: 0;

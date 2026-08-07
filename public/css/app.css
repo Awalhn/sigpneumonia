@@ -95,7 +95,7 @@
 
 html {
   scroll-behavior: smooth;
-  font-size: 16px;
+  font-size: 80%; /* Skala ukuran tampilan web (zoom out ~20% dari ukuran default 16px) */
 }
 
 body {
