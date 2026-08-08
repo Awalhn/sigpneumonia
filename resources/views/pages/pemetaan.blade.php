@@ -802,10 +802,24 @@
         }
 
         const breaks = getJenksBreaks(valuesArray, 3);
-        const b0 = (Math.round(breaks[0] * 10) / 10).toLocaleString('id-ID');
-        const b1 = (Math.round(breaks[1] * 10) / 10).toLocaleString('id-ID');
-        const b2 = (Math.round(breaks[2] * 10) / 10).toLocaleString('id-ID');
-        const b3 = (Math.round(breaks[3] * 10) / 10).toLocaleString('id-ID');
+        const isPercent = (type === 'imunisasi' || type === 'pcv' || type === 'asi' || type === 'gizi_buruk');
+        const isIncidence = (type === 'incidence');
+
+        // Helper format angka batas kelas pada legenda
+        const formatBreakVal = (val) => {
+            if (isPercent) {
+                return Number(val).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            } else if (isIncidence) {
+                return Number(val).toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+            } else {
+                return Math.round(val).toLocaleString('id-ID');
+            }
+        };
+
+        const b0 = formatBreakVal(breaks[0]);
+        const b1 = formatBreakVal(breaks[1]);
+        const b2 = formatBreakVal(breaks[2]);
+        const b3 = formatBreakVal(breaks[3]);
 
         const isPositiveMetric = (type === 'imunisasi' || type === 'pcv' || type === 'asi');
         const cHigh = isPositiveMetric ? '#2ecc71' : '#e74c3c';
@@ -902,20 +916,28 @@
                 const kecData = kecamatanData.find(k => normalizeKecName(k.nama) === normalizeKecName(kecName));
 
                 let labelText = 'Incidence Rate';
-                let valText = kecData && kecData.has_data ? kecData.incidence_rate : 'Belum ada data';
+                let valText = kecData && kecData.has_data ? (kecData.incidence_rate !== undefined ? Number(kecData.incidence_rate).toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : '-') : 'Belum ada data';
 
                 if (currentLayerType === 'imunisasi') {
                     labelText = 'Imunisasi Dasar Lengkap';
-                    valText = kecData && kecData.has_data && kecData.imunisasi !== undefined ? kecData.imunisasi + '%' : 'Belum ada data';
+                    valText = kecData && kecData.has_data && kecData.imunisasi !== undefined 
+                        ? Number(kecData.imunisasi).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%' 
+                        : 'Belum ada data';
                 } else if (currentLayerType === 'pcv') {
                     labelText = 'Vaksinasi PCV';
-                    valText = kecData && kecData.has_data && kecData.pcv !== undefined ? kecData.pcv + '%' : 'Belum ada data';
+                    valText = kecData && kecData.has_data && kecData.pcv !== undefined 
+                        ? Number(kecData.pcv).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%' 
+                        : 'Belum ada data';
                 } else if (currentLayerType === 'asi') {
                     labelText = 'Pemberian ASI Eksklusif';
-                    valText = kecData && kecData.has_data && kecData.asi !== undefined ? kecData.asi + '%' : 'Belum ada data';
+                    valText = kecData && kecData.has_data && kecData.asi !== undefined 
+                        ? Number(kecData.asi).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%' 
+                        : 'Belum ada data';
                 } else if (currentLayerType === 'gizi_buruk') {
                     labelText = 'Balita Gizi Buruk (Underweight)';
-                    valText = kecData && kecData.has_data && kecData.gizi_buruk !== undefined ? kecData.gizi_buruk + '%' : 'Belum ada data';
+                    valText = kecData && kecData.has_data && kecData.gizi_buruk !== undefined 
+                        ? Number(kecData.gizi_buruk).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%' 
+                        : 'Belum ada data';
                 } else if (currentLayerType === 'kepadatan') {
                     labelText = 'Kepadatan Penduduk';
                     valText = (kecData && kecData.has_data && kecData.kepadatan !== undefined && kecData.kepadatan > 0)

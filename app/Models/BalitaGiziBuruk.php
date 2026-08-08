@@ -32,34 +32,52 @@ class BalitaGiziBuruk extends Model
         return $this->belongsTo(Puskesmas::class, 'puskesmas_id');
     }
 
-    // ===== LOGIKA MODEL: AGREGASI RATA-RATA PER KECAMATAN =====
+    // ===== LOGIKA MODEL: AGREGASI PER KECAMATAN (WEIGHTED AVERAGE) =====
 
     /**
      * Logika Model: Agregasi Persentase Balita Gizi Buruk (Underweight) per Kecamatan
+     * Menghitung persentase berbobot berdasarkan Total Gizi Buruk dibagi Total Sasaran Balita Diukur
+     * akumulatif seluruh puskesmas di bawah kecamatan yang sama (selaras dengan Excel & QGIS).
      */
     public static function getAgregasiPerKecamatan($tahun = null)
     {
+        // 1. Ambil data record Balita Gizi Buruk sesuai filter tahun
         $query = self::with('puskesmas');
         if ($tahun) {
             $query->where('tahun', $tahun);
         }
         $records = $query->get();
 
+        // 2. Akumulasi penjumlahan total sasaran & total balita gizi buruk per kecamatan
         $kecMap = [];
         foreach ($records as $rec) {
             if ($rec->puskesmas && $rec->puskesmas->kecamatan) {
                 $kecName = $rec->puskesmas->kecamatan;
                 if (!isset($kecMap[$kecName])) {
-                    $kecMap[$kecName] = ['sum' => 0, 'count' => 0];
+                    $kecMap[$kecName] = [
+                        'sasaran' => 0,
+                        'capaian' => 0,
+                        'fallback_sum' => 0,
+                        'count' => 0,
+                    ];
                 }
-                $kecMap[$kecName]['sum'] += $rec->persentase_underweight;
+                $kecMap[$kecName]['sasaran'] += ($rec->jumlah_sasaran ?? 0);
+                $kecMap[$kecName]['capaian'] += ($rec->total_underweight ?? 0);
+                $kecMap[$kecName]['fallback_sum'] += ($rec->persentase_underweight ?? 0);
                 $kecMap[$kecName]['count']++;
             }
         }
 
+        // 3. Hitung persentase berbobot per kecamatan: (Total Underweight / Total Sasaran) * 100
         $result = [];
         foreach ($kecMap as $kecName => $val) {
-            $result[$kecName] = $val['count'] > 0 ? round($val['sum'] / $val['count'], 1) : 0;
+            if ($val['sasaran'] > 0) {
+                $result[$kecName] = round(($val['capaian'] / $val['sasaran']) * 100, 2);
+            } elseif ($val['count'] > 0) {
+                $result[$kecName] = round($val['fallback_sum'] / $val['count'], 2);
+            } else {
+                $result[$kecName] = 0;
+            }
         }
 
         return $result;
