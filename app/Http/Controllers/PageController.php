@@ -365,8 +365,9 @@ class PageController extends Controller
         $tahunTersedia = $this->getTahunTersedia();
         $tahun = $request->input('tahun', !empty($tahunTersedia) ? max($tahunTersedia) : date('Y'));
 
-        // Memanggil Logika Model: Tren Kasus Bulanan
+        // Memanggil Logika Model: Tren Kasus Bulanan & Tren Gender Bulanan
         $trenBulanan = \App\Models\KasusPneumonia::getTrenKasusBulanan($tahun);
+        $trenGenderBulanan = \App\Models\KasusPneumonia::getTrenGenderBulanan($tahun);
 
         // Memanggil Logika Model: Cakupan Per Puskesmas
         $rekapanPuskesmas = \App\Models\KasusPneumonia::getRekapanTahunanPerPuskesmas($tahun);
@@ -389,6 +390,11 @@ class PageController extends Controller
             'tren_cakupan' => [
                 'labels' => ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'],
                 'values' => $trenBulanan,
+            ],
+            'tren_gender_bulanan' => [
+                'labels' => ['JAN', 'FEB', 'MAR', 'APR', 'MEI', 'JUN', 'JUL', 'AGU', 'SEP', 'OKT', 'NOV', 'DES'],
+                'values_l' => $trenGenderBulanan['l'],
+                'values_p' => $trenGenderBulanan['p'],
             ],
             'cakupan_puskesmas' => [
                 'labels' => $labelsCakupan,
@@ -416,8 +422,9 @@ class PageController extends Controller
     {
         $tahun = $request->input('tahun', date('Y'));
 
-        // Memanggil Logika Model: Tren Kasus Bulanan
+        // Memanggil Logika Model: Tren Kasus Bulanan & Tren Gender Bulanan
         $trenBulanan = \App\Models\KasusPneumonia::getTrenKasusBulanan($tahun);
+        $trenGenderBulanan = \App\Models\KasusPneumonia::getTrenGenderBulanan($tahun);
 
         // Memanggil Logika Model: Cakupan Per Puskesmas
         $rekapanPuskesmas = \App\Models\KasusPneumonia::getRekapanTahunanPerPuskesmas($tahun);
@@ -441,6 +448,11 @@ class PageController extends Controller
                 'tren_cakupan' => [
                     'labels' => ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'],
                     'values' => $trenBulanan,
+                ],
+                'tren_gender_bulanan' => [
+                    'labels' => ['JAN', 'FEB', 'MAR', 'APR', 'MEI', 'JUN', 'JUL', 'AGU', 'SEP', 'OKT', 'NOV', 'DES'],
+                    'values_l' => $trenGenderBulanan['l'],
+                    'values_p' => $trenGenderBulanan['p'],
                 ],
                 'cakupan_puskesmas' => [
                     'labels' => $labelsCakupan,

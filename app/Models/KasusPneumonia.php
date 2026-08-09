@@ -117,6 +117,33 @@ class KasusPneumonia extends Model
     }
 
     /**
+     * Logika Model: Mengambil tren kasus gender (L & P) bulanan (Jan-Des) untuk tahun tertentu
+     */
+    public static function getTrenGenderBulanan($tahun)
+    {
+        $data = self::selectRaw('
+                bulan, 
+                SUM(COALESCE(pneumonia_kurang_1_l,0) + COALESCE(pneumonia_1_5_l,0) + COALESCE(pneumonia_berat_kurang_1_l,0) + COALESCE(pneumonia_berat_1_5_l,0)) as total_l,
+                SUM(COALESCE(pneumonia_kurang_1_p,0) + COALESCE(pneumonia_1_5_p,0) + COALESCE(pneumonia_berat_kurang_1_p,0) + COALESCE(pneumonia_berat_1_5_p,0)) as total_p
+            ')
+            ->where('tahun', $tahun)
+            ->groupBy('bulan')
+            ->get()
+            ->keyBy('bulan');
+
+        $result = [
+            'l' => [],
+            'p' => []
+        ];
+        for ($i = 1; $i <= 12; $i++) {
+            $result['l'][] = isset($data[$i]) ? (int) $data[$i]->total_l : 0;
+            $result['p'][] = isset($data[$i]) ? (int) $data[$i]->total_p : 0;
+        }
+
+        return $result;
+    }
+
+    /**
      * Logika Model: Mengambil daftar tahun unik yang memiliki data di database secara otomatis
      */
     public static function getDaftarTahun()
