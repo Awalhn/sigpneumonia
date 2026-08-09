@@ -365,9 +365,10 @@ class PageController extends Controller
         $tahunTersedia = $this->getTahunTersedia();
         $tahun = $request->input('tahun', !empty($tahunTersedia) ? max($tahunTersedia) : date('Y'));
 
-        // Memanggil Logika Model: Tren Kasus Bulanan & Tren Gender Bulanan
+        // Memanggil Logika Model
         $trenBulanan = \App\Models\KasusPneumonia::getTrenKasusBulanan($tahun);
         $trenGenderBulanan = \App\Models\KasusPneumonia::getTrenGenderBulanan($tahun);
+        $trenUmurTahunan = \App\Models\KasusPneumonia::getTrenUmurTahunan($tahun);
 
         // Memanggil Logika Model: Cakupan Per Puskesmas
         $rekapanPuskesmas = \App\Models\KasusPneumonia::getRekapanTahunanPerPuskesmas($tahun);
@@ -405,6 +406,10 @@ class PageController extends Controller
                 'labels' => $labelsCakupan,
                 'values_l' => $valuesLaki,
                 'values_p' => $valuesPerempuan,
+            ],
+            'kasus_umur' => [
+                'labels' => ['Bayi < 1 Tahun', 'Balita 1 - 5 Tahun'],
+                'values' => [$trenUmurTahunan['kurang_1'], $trenUmurTahunan['lebih_1']]
             ]
         ];
 
@@ -422,9 +427,10 @@ class PageController extends Controller
     {
         $tahun = $request->input('tahun', date('Y'));
 
-        // Memanggil Logika Model: Tren Kasus Bulanan & Tren Gender Bulanan
+        // Memanggil Logika Model
         $trenBulanan = \App\Models\KasusPneumonia::getTrenKasusBulanan($tahun);
         $trenGenderBulanan = \App\Models\KasusPneumonia::getTrenGenderBulanan($tahun);
+        $trenUmurTahunan = \App\Models\KasusPneumonia::getTrenUmurTahunan($tahun);
 
         // Memanggil Logika Model: Cakupan Per Puskesmas
         $rekapanPuskesmas = \App\Models\KasusPneumonia::getRekapanTahunanPerPuskesmas($tahun);
@@ -463,6 +469,10 @@ class PageController extends Controller
                     'labels' => $labelsCakupan,
                     'values_l' => $valuesLaki,
                     'values_p' => $valuesPerempuan,
+                ],
+                'kasus_umur' => [
+                    'labels' => ['Bayi < 1 Tahun', 'Balita 1 - 5 Tahun'],
+                    'values' => [$trenUmurTahunan['kurang_1'], $trenUmurTahunan['lebih_1']]
                 ]
             ]
         ]);

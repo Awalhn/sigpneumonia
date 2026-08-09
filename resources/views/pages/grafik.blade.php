@@ -53,6 +53,10 @@
                             <input type="radio" name="layerGrafik" id="layerTrenGenderBulanan" value="tren_gender_bulanan" style="accent-color: var(--primary-500);">
                             <label for="layerTrenGenderBulanan" style="font-size: 0.875rem; font-weight: 500; color: var(--gray-700); cursor: pointer; width: 100%;">Kasus Berdasarkan Gender per Bulan</label>
                         </div>
+                        <div class="layer-kasus-option" data-layer="tren_umur" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; border-radius: 8px; cursor: pointer; margin-bottom: 0.25rem; transition: background 0.2s;">
+                            <input type="radio" name="layerGrafik" id="layerTrenUmur" value="tren_umur" style="accent-color: var(--primary-500);">
+                            <label for="layerTrenUmur" style="font-size: 0.875rem; font-weight: 500; color: var(--gray-700); cursor: pointer; width: 100%;">Kasus Berdasarkan Kelompok Umur</label>
+                        </div>
                     </aside>
 
                     {{-- Chart Container --}}
@@ -82,6 +86,13 @@
                         <div id="wrapperGenderBulanan" style="position: relative; height: 460px; width: 100%; overflow-x: auto; display: none; padding-bottom: 10px;">
                             <div style="min-width: 1000px; height: 100%;">
                                 <canvas id="chartGenderBulanan"></canvas>
+                            </div>
+                        </div>
+
+                        {{-- Wrapper Chart 5 (Kelompok Umur - Pie Chart) --}}
+                        <div id="wrapperUmur" style="position: relative; height: 460px; width: 100%; display: none; padding-bottom: 10px; display: flex; justify-content: center; align-items: center;">
+                            <div style="width: 100%; max-width: 450px; height: 100%;">
+                                <canvas id="chartUmur"></canvas>
                             </div>
                         </div>
                         
@@ -457,6 +468,60 @@
         }
     });
 
+    // Chart 5: Kasus Berdasarkan Kelompok Umur (Pie Chart)
+    const ctxUmur = document.getElementById('chartUmur').getContext('2d');
+    
+    let chartUmurInstance = new Chart(ctxUmur, {
+        type: 'pie',
+        data: {
+            labels: dataGrafik.kasus_umur.labels,
+            datasets: [
+                {
+                    data: dataGrafik.kasus_umur.values,
+                    backgroundColor: [
+                        '#8b5cf6', // Ungu untuk Bayi < 1 Tahun
+                        '#10b981'  // Hijau untuk Balita 1 - 5 Tahun
+                    ],
+                    borderColor: '#ffffff',
+                    borderWidth: 2,
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: true,
+                    position: 'bottom',
+                    labels: {
+                        font: { family: 'Poppins', size: 12 },
+                        color: '#64748b',
+                        padding: 20
+                    }
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            let label = context.label || '';
+                            if (label) {
+                                label += ': ';
+                            }
+                            if (context.parsed !== null) {
+                                label += context.parsed + ' Kasus';
+                            }
+                            return label;
+                        }
+                    }
+                }
+            },
+            animation: {
+                animateScale: true,
+                animateRotate: true
+            }
+        }
+    });
+
     // Handle AJAX Filter
     document.getElementById('btnFilterGrafik').addEventListener('click', function() {
         const tahun = document.getElementById('filterTahunGrafik').value;
@@ -491,6 +556,11 @@
                     chartGenderBulananInstance.data.datasets[0].data = res.data.tren_gender_bulanan.values_l;
                     chartGenderBulananInstance.data.datasets[1].data = res.data.tren_gender_bulanan.values_p;
                     chartGenderBulananInstance.update();
+
+                    // Update Chart 5
+                    chartUmurInstance.data.labels = res.data.kasus_umur.labels;
+                    chartUmurInstance.data.datasets[0].data = res.data.kasus_umur.values;
+                    chartUmurInstance.update();
                 }
             })
             .catch(err => {
@@ -530,12 +600,14 @@
                 const wrapperCakupan = document.getElementById('wrapperCakupan');
                 const wrapperGender = document.getElementById('wrapperGender');
                 const wrapperGenderBulanan = document.getElementById('wrapperGenderBulanan');
+                const wrapperUmur = document.getElementById('wrapperUmur');
                 
                 if (radio.value === 'tren_kasus') {
                     wrapperTren.style.display = 'block';
                     wrapperCakupan.style.display = 'none';
                     wrapperGender.style.display = 'none';
                     wrapperGenderBulanan.style.display = 'none';
+                    wrapperUmur.style.display = 'none';
                     chartTrenInstance.reset();
                     chartTrenInstance.update();
                 } else if (radio.value === 'tren_cakupan') {
@@ -543,6 +615,7 @@
                     wrapperCakupan.style.display = 'block';
                     wrapperGender.style.display = 'none';
                     wrapperGenderBulanan.style.display = 'none';
+                    wrapperUmur.style.display = 'none';
                     chartCakupanInstance.reset();
                     chartCakupanInstance.update();
                 } else if (radio.value === 'tren_gender') {
@@ -550,6 +623,7 @@
                     wrapperCakupan.style.display = 'none';
                     wrapperGender.style.display = 'block';
                     wrapperGenderBulanan.style.display = 'none';
+                    wrapperUmur.style.display = 'none';
                     chartGenderInstance.reset();
                     chartGenderInstance.update();
                 } else if (radio.value === 'tren_gender_bulanan') {
@@ -557,8 +631,17 @@
                     wrapperCakupan.style.display = 'none';
                     wrapperGender.style.display = 'none';
                     wrapperGenderBulanan.style.display = 'block';
+                    wrapperUmur.style.display = 'none';
                     chartGenderBulananInstance.reset();
                     chartGenderBulananInstance.update();
+                } else if (radio.value === 'tren_umur') {
+                    wrapperTren.style.display = 'none';
+                    wrapperCakupan.style.display = 'none';
+                    wrapperGender.style.display = 'none';
+                    wrapperGenderBulanan.style.display = 'none';
+                    wrapperUmur.style.display = 'flex'; // Pakai flex untuk center pie chart
+                    chartUmurInstance.reset();
+                    chartUmurInstance.update();
                 }
             }
         });

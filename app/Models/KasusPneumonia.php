@@ -144,6 +144,24 @@ class KasusPneumonia extends Model
     }
 
     /**
+     * Logika Model: Mengambil total kasus berdasarkan kelompok umur untuk tahun tertentu
+     */
+    public static function getTrenUmurTahunan($tahun)
+    {
+        $data = self::selectRaw('
+                SUM(COALESCE(pneumonia_kurang_1_l,0) + COALESCE(pneumonia_kurang_1_p,0) + COALESCE(pneumonia_berat_kurang_1_l,0) + COALESCE(pneumonia_berat_kurang_1_p,0)) as kurang_1,
+                SUM(COALESCE(pneumonia_1_5_l,0) + COALESCE(pneumonia_1_5_p,0) + COALESCE(pneumonia_berat_1_5_l,0) + COALESCE(pneumonia_berat_1_5_p,0)) as lebih_1
+            ')
+            ->where('tahun', $tahun)
+            ->first();
+
+        return [
+            'kurang_1' => $data ? (int) $data->kurang_1 : 0,
+            'lebih_1' => $data ? (int) $data->lebih_1 : 0,
+        ];
+    }
+
+    /**
      * Logika Model: Mengambil daftar tahun unik yang memiliki data di database secara otomatis
      */
     public static function getDaftarTahun()
