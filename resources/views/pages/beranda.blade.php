@@ -509,10 +509,11 @@
                     <div class="merged-filter-group">
                         <label for="filterTahun">Periode:</label>
                         <select id="filterTahun" class="merged-filter-select">
-                            <option value="2025" selected>2025</option>
-                            <option value="2024">2024</option>
-                            <option value="2023">2023</option>
-                            <option value="2022">2022</option>
+                            @forelse($tahunTersedia ?? [] as $thn)
+                                <option value="{{ $thn }}" {{ $tahun == $thn ? 'selected' : '' }}>{{ $thn }}</option>
+                            @empty
+                                <option value="{{ date('Y') }}" selected>{{ date('Y') }}</option>
+                            @endforelse
                         </select>
                     </div>
                 </div>
@@ -535,7 +536,7 @@
                     </div>
 
                     @if(isset($prioritas_kategori))
-                    <div class="merged-prioritas-categories">
+                    <div class="merged-prioritas-categories" id="prioritasKategoriContainer">
                         @foreach($prioritas_kategori as $kat)
                         <div class="prioritas-cat-card scroll-animate">
                             <div class="prioritas-cat-header" style="background: {{ $kat['badge_bg'] }}; color: {{ $kat['badge_color'] }};">
@@ -801,6 +802,68 @@
             animatedEls.forEach(el => observer.observe(el));
         } else {
             animatedEls.forEach(el => el.classList.add('show-animate'));
+        }
+
+        // ===== LOGIKA AJAX FILTER TAHUN STATISTIK BERANDA =====
+        const filterTahun = document.getElementById('filterTahun');
+        if (filterTahun) {
+            filterTahun.addEventListener('change', function() {
+                const tahunSelected = this.value;
+                
+                // Optional: Tampilkan indikator loading (bisa buat opacity menurun sementara)
+                const statGrid = document.querySelector('.merged-stat-grid');
+                if(statGrid) statGrid.style.opacity = '0.5';
+
+                fetch(`{{ route('beranda.api_statistik') }}?tahun=${tahunSelected}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.status === 'success') {
+                            // Update nilai masing-masing kartu statistik
+                            for (const key in data.statistik) {
+                                const card = document.querySelector(`.merged-stat-card[data-key="${key}"] .merged-stat-card-val`);
+                                if (card) {
+                                    card.textContent = data.statistik[key];
+                                }
+                            }
+
+                            // Update Prioritas Intervensi List jika diperlukan
+                            const prioritasContainer = document.getElementById('prioritasKategoriContainer');
+                            if(prioritasContainer && data.prioritas_kategori) {
+                                let htmlPrioritas = '';
+                                data.prioritas_kategori.forEach(kat => {
+                                    let itemsHtml = '';
+                                    if(kat.kecamatan && kat.kecamatan.length > 0) {
+                                        kat.kecamatan.forEach((kec, idx) => {
+                                            itemsHtml += `
+                                            <div class="merged-prioritas-item">
+                                                <span class="merged-prioritas-num" style="background: ${kat.badge_color};">${idx + 1}</span>
+                                                <span>${kec}</span>
+                                            </div>`;
+                                        });
+                                    } else {
+                                        itemsHtml = '<div style="color: #94a3b8; font-size: 0.85rem; font-style: italic; padding: 6px 4px;">Belum ada data</div>';
+                                    }
+
+                                    htmlPrioritas += `
+                                    <div class="prioritas-cat-card">
+                                        <div class="prioritas-cat-header" style="background: ${kat.badge_bg}; color: ${kat.badge_color};">
+                                            <i class="fas ${kat.icon}"></i>
+                                            <span>${kat.label}</span>
+                                        </div>
+                                        <div class="prioritas-cat-list">
+                                            ${itemsHtml}
+                                        </div>
+                                    </div>`;
+                                });
+                                prioritasContainer.innerHTML = htmlPrioritas;
+                            }
+                        }
+                    })
+                    .catch(error => console.error('Error fetching data:', error))
+                    .finally(() => {
+                        if(statGrid) statGrid.style.opacity = '1';
+                    });
+            });
         }
     });
 </script>

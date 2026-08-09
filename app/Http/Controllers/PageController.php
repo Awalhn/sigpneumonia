@@ -16,17 +16,25 @@ class PageController extends Controller
     {
         $latestArtikels = Artikel::where('is_published', true)->orderBy('tanggal', 'desc')->take(9)->get();
 
+        // Ambil daftar tahun yang tersedia datanya (minimal ada di salah satu tabel/indikator)
+        $tahunTersedia = $this->getTahunTersedia();
+        
+        // Ambil tahun terbaru yang ada datanya, atau tahun berjalan jika kosong
+        $tahun = !empty($tahunTersedia) ? max($tahunTersedia) : date('Y');
+
         // 1. Kasus Pneumonia Data
         $totalKasusCount = 0;
         $totalPenemuan = 0;
         $totalTarget = 0;
         $totalPopulasi = 0;
+
         try {
-            // Memanggil Logika Model: Perhitungan total kasus keseluruhan dari Model KasusPneumonia
-            $totalKasusCount = \App\Models\KasusPneumonia::getTotalKasusKeseluruhan();
+            // Memanggil Logika Model: Perhitungan total kasus keseluruhan dari Model KasusPneumonia untuk tahun terbaru
+            $totalKasusCount = \App\Models\KasusPneumonia::getTotalKasusKeseluruhan($tahun);
             $totalPenemuan = $totalKasusCount;
-            $totalTarget = \App\Models\KasusPneumonia::sum('target_penemuan_kasus_pneumonia') ?? 0;
-            $totalPopulasi = \App\Models\KasusPneumonia::sum('populasi_balita') ?? 0;
+            // Ambil total target dan populasi dari master data sesuai tahun terbaru
+            $totalTarget = \App\Models\TargetPenemuanKasus::where('tahun', $tahun)->sum('target_penemuan') ?? 0;
+            $totalPopulasi = \App\Models\PopulasiBalita::where('tahun', $tahun)->sum('populasi_balita') ?? 0;
         } catch (\Exception $e) {
             $totalKasusCount = 0;
         }
@@ -37,7 +45,7 @@ class PageController extends Controller
         // 2. Imunisasi Dasar Lengkap
         $idlVal = '0%';
         try {
-            $idlAvg = \App\Models\ImunisasiDasarLengkap::avg('persentase_idl');
+            $idlAvg = \App\Models\ImunisasiDasarLengkap::where('tahun', $tahun)->avg('persentase_idl');
             if ($idlAvg !== null && $idlAvg > 0) {
                 $idlVal = round($idlAvg, 1) . '%';
             }
@@ -46,7 +54,7 @@ class PageController extends Controller
         // 3. Vaksinasi PCV
         $pcvVal = '0%';
         try {
-            $pcvAvg = \App\Models\VaksinasiPcv::avg('persentase_pcv');
+            $pcvAvg = \App\Models\VaksinasiPcv::where('tahun', $tahun)->avg('persentase_pcv');
             if ($pcvAvg !== null && $pcvAvg > 0) {
                 $pcvVal = round($pcvAvg, 1) . '%';
             }
@@ -55,7 +63,7 @@ class PageController extends Controller
         // 4. ASI Eksklusif
         $asiVal = '0%';
         try {
-            $asiAvg = \App\Models\AsiEksklusif::avg('persentase_asi');
+            $asiAvg = \App\Models\AsiEksklusif::where('tahun', $tahun)->avg('persentase_asi');
             if ($asiAvg !== null && $asiAvg > 0) {
                 $asiVal = round($asiAvg, 1) . '%';
             }
@@ -64,7 +72,7 @@ class PageController extends Controller
         // 5. Kepadatan Penduduk
         $kepadatanVal = '0 /km²';
         try {
-            $kepadatanAvg = \App\Models\KepadatanPenduduk::avg('kepadatan_penduduk');
+            $kepadatanAvg = \App\Models\KepadatanPenduduk::where('tahun', $tahun)->avg('kepadatan_penduduk');
             if ($kepadatanAvg !== null && $kepadatanAvg > 0) {
                 $kepadatanVal = number_format(round($kepadatanAvg), 0, ',', '.') . ' /km²';
             }
@@ -75,7 +83,8 @@ class PageController extends Controller
         $totalPrioritasTinggi = count($prioritasKategori[0]['kecamatan']);
 
         $data = [
-            'tahun' => date('Y'),
+            'tahun' => $tahun,
+            'tahunTersedia' => $tahunTersedia,
             'total_kasus' => $totalKasusCount,
             'latestArtikels' => $latestArtikels,
             'statistik' => [
@@ -264,18 +273,132 @@ class PageController extends Controller
     }
 
     /**
+     * AJAX API Filter Statistik Beranda (Tanpa Reload Halaman)
+     */
+    public function apiBerandaStatistik(Request $request)
+    {
+        $tahun = $request->input('tahun');
+
+        // 1. Kasus Pneumonia Data
+        $totalKasusCount = 0;
+        $totalPenemuan = 0;
+        $totalTarget = 0;
+        $totalPopulasi = 0;
+        
+        try {
+            $totalKasusCount = \App\Models\KasusPneumonia::getTotalKasusKeseluruhan($tahun);
+            $totalPenemuan = $totalKasusCount;
+            $totalTarget = \App\Models\TargetPenemuanKasus::where('tahun', $tahun)->sum('target_penemuan') ?? 0;
+            $totalPopulasi = \App\Models\PopulasiBalita::where('tahun', $tahun)->sum('populasi_balita') ?? 0;
+        } catch (\Exception $e) {
+            $totalKasusCount = 0;
+        }
+
+        $cakupanVal = ($totalTarget > 0) ? round(($totalPenemuan / $totalTarget) * 100, 1) . '%' : '0%';
+        $irVal = ($totalPopulasi > 0) ? (string)round(($totalPenemuan / $totalPopulasi) * 1000, 1) : '0';
+
+        // 2. Imunisasi Dasar Lengkap
+        $idlVal = '0%';
+        try {
+            $idlAvg = \App\Models\ImunisasiDasarLengkap::where('tahun', $tahun)->avg('persentase_idl');
+            if ($idlAvg !== null && $idlAvg > 0) {
+                $idlVal = round($idlAvg, 1) . '%';
+            }
+        } catch (\Exception $e) {}
+
+        // 3. Vaksinasi PCV
+        $pcvVal = '0%';
+        try {
+            $pcvAvg = \App\Models\VaksinasiPcv::where('tahun', $tahun)->avg('persentase_pcv');
+            if ($pcvAvg !== null && $pcvAvg > 0) {
+                $pcvVal = round($pcvAvg, 1) . '%';
+            }
+        } catch (\Exception $e) {}
+
+        // 4. ASI Eksklusif
+        $asiVal = '0%';
+        try {
+            $asiAvg = \App\Models\AsiEksklusif::where('tahun', $tahun)->avg('persentase_asi');
+            if ($asiAvg !== null && $asiAvg > 0) {
+                $asiVal = round($asiAvg, 1) . '%';
+            }
+        } catch (\Exception $e) {}
+
+        // 5. Kepadatan Penduduk
+        $kepadatanVal = '0 /km²';
+        try {
+            $kepadatanAvg = \App\Models\KepadatanPenduduk::where('tahun', $tahun)->avg('kepadatan_penduduk');
+            if ($kepadatanAvg !== null && $kepadatanAvg > 0) {
+                $kepadatanVal = number_format(round($kepadatanAvg), 0, ',', '.') . ' /km²';
+            }
+        } catch (\Exception $e) {}
+
+        // 6. Daerah Prioritas Intervensi Categories
+        // You can update this logic if prioritas calculation depends on $tahun
+        $prioritasKategori = $this->kalkulasiDaerahPrioritas();
+        $totalPrioritasTinggi = count($prioritasKategori[0]['kecamatan']);
+
+        $statistik = [
+            'kasus_pneumonia' => number_format($totalKasusCount, 0, ',', '.'),
+            'cakupan_penemuan' => $cakupanVal,
+            'incidence_rate' => $irVal,
+            'imunisasi_dasar' => $idlVal,
+            'vaksinasi_pcv' => $pcvVal,
+            'asi_eksklusif' => $asiVal,
+            'kepadatan_penduduk' => $kepadatanVal,
+            'kecamatan_prioritas' => $totalPrioritasTinggi,
+        ];
+
+        return response()->json([
+            'status' => 'success',
+            'statistik' => $statistik,
+            'prioritas_kategori' => $prioritasKategori
+        ]);
+    }
+
+    /**
      * Halaman Grafik
      */
-    public function grafik()
+    public function grafik(Request $request)
     {
+        // Ambil daftar tahun yang tersedia
+        $tahunTersedia = $this->getTahunTersedia();
+        $tahun = $request->input('tahun', !empty($tahunTersedia) ? max($tahunTersedia) : date('Y'));
+
+        // Memanggil Logika Model: Tren Kasus Bulanan
+        $trenBulanan = \App\Models\KasusPneumonia::getTrenKasusBulanan($tahun);
+
         $dataGrafik = [
             'tren_cakupan' => [
-                'labels' => [],
-                'values' => [],
+                'labels' => ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'],
+                'values' => $trenBulanan,
             ],
         ];
 
-        return view('pages.grafik', ['dataGrafik' => $dataGrafik]);
+        return view('pages.grafik', [
+            'dataGrafik' => $dataGrafik,
+            'tahunTersedia' => $tahunTersedia,
+            'tahunAktif' => $tahun,
+        ]);
+    }
+
+    /**
+     * AJAX API Filter Grafik (Tanpa Reload Halaman)
+     */
+    public function apiGrafikFilter(Request $request)
+    {
+        $tahun = $request->input('tahun', date('Y'));
+
+        // Memanggil Logika Model: Tren Kasus Bulanan
+        $trenBulanan = \App\Models\KasusPneumonia::getTrenKasusBulanan($tahun);
+
+        return response()->json([
+            'status' => 'success',
+            'data' => [
+                'labels' => ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'],
+                'values' => $trenBulanan,
+            ]
+        ]);
     }
 
     /**
@@ -370,5 +493,26 @@ class PageController extends Controller
         */
 
         return $prioritasKategori;
+    }
+
+    /**
+     * Helper Metode: Mencari daftar tahun yang memiliki input data di minimal satu indikator
+     */
+    private function getTahunTersedia()
+    {
+        // Get distinct years from each table
+        $tahunKasus = \App\Models\KasusPneumonia::select('tahun')->whereNotNull('tahun')->distinct()->pluck('tahun')->toArray();
+        $tahunIDL = \App\Models\ImunisasiDasarLengkap::select('tahun')->whereNotNull('tahun')->distinct()->pluck('tahun')->toArray();
+        $tahunPCV = \App\Models\VaksinasiPcv::select('tahun')->whereNotNull('tahun')->distinct()->pluck('tahun')->toArray();
+        $tahunASI = \App\Models\AsiEksklusif::select('tahun')->whereNotNull('tahun')->distinct()->pluck('tahun')->toArray();
+        $tahunKepadatan = \App\Models\KepadatanPenduduk::select('tahun')->whereNotNull('tahun')->distinct()->pluck('tahun')->toArray();
+
+        // Gabungkan seluruh array tahun dan buang duplikatnya (union)
+        $tahunTersedia = array_unique(array_merge($tahunKasus, $tahunIDL, $tahunPCV, $tahunASI, $tahunKepadatan));
+        
+        // Urutkan dari yang terbesar ke terkecil
+        rsort($tahunTersedia);
+
+        return $tahunTersedia;
     }
 }

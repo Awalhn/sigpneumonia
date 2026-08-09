@@ -95,6 +95,28 @@ class KasusPneumonia extends Model
     // ===== DOMAIN LOGIC / QUERY METHODS (LOGIKA AGREGASI DATABASE UNTUK SPASIAL & STATISTIK) =====
 
     /**
+     * Logika Model: Mengambil tren kasus bulanan (Jan-Des) untuk tahun tertentu
+     */
+    public static function getTrenKasusBulanan($tahun)
+    {
+        $data = self::selectRaw('
+                bulan, 
+                SUM(COALESCE(pneumonia_kurang_1_l,0) + COALESCE(pneumonia_kurang_1_p,0) + COALESCE(pneumonia_1_5_l,0) + COALESCE(pneumonia_1_5_p,0) + COALESCE(pneumonia_berat_kurang_1_l,0) + COALESCE(pneumonia_berat_kurang_1_p,0) + COALESCE(pneumonia_berat_1_5_l,0) + COALESCE(pneumonia_berat_1_5_p,0)) as total_kasus
+            ')
+            ->where('tahun', $tahun)
+            ->groupBy('bulan')
+            ->get()
+            ->keyBy('bulan');
+
+        $result = [];
+        for ($i = 1; $i <= 12; $i++) {
+            $result[] = isset($data[$i]) ? (int) $data[$i]->total_kasus : 0;
+        }
+
+        return $result;
+    }
+
+    /**
      * Logika Model: Mengambil daftar tahun unik yang memiliki data di database secara otomatis
      */
     public static function getDaftarTahun()
