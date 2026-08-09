@@ -536,21 +536,29 @@
                     wrapperCakupan.style.display = 'none';
                     wrapperGender.style.display = 'none';
                     wrapperGenderBulanan.style.display = 'none';
+                    chartTrenInstance.reset();
+                    chartTrenInstance.update();
                 } else if (radio.value === 'tren_cakupan') {
                     wrapperTren.style.display = 'none';
                     wrapperCakupan.style.display = 'block';
                     wrapperGender.style.display = 'none';
                     wrapperGenderBulanan.style.display = 'none';
+                    chartCakupanInstance.reset();
+                    chartCakupanInstance.update();
                 } else if (radio.value === 'tren_gender') {
                     wrapperTren.style.display = 'none';
                     wrapperCakupan.style.display = 'none';
                     wrapperGender.style.display = 'block';
                     wrapperGenderBulanan.style.display = 'none';
+                    chartGenderInstance.reset();
+                    chartGenderInstance.update();
                 } else if (radio.value === 'tren_gender_bulanan') {
                     wrapperTren.style.display = 'none';
                     wrapperCakupan.style.display = 'none';
                     wrapperGender.style.display = 'none';
                     wrapperGenderBulanan.style.display = 'block';
+                    chartGenderBulananInstance.reset();
+                    chartGenderBulananInstance.update();
                 }
             }
         });
