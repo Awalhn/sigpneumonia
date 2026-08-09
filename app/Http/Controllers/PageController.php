@@ -372,11 +372,16 @@ class PageController extends Controller
         $rekapanPuskesmas = \App\Models\KasusPneumonia::getRekapanTahunanPerPuskesmas($tahun);
         $labelsCakupan = [];
         $valuesCakupan = [];
+        $valuesLaki = [];
+        $valuesPerempuan = [];
+
         foreach ($rekapanPuskesmas as $rekapan) {
             // Bersihkan label jika terlalu panjang, misal "Puskesmas Kencong" -> "Kencong"
             $nama = str_replace(['Puskesmas ', 'Puskesmas'], '', $rekapan['puskesmas']->nama_puskesmas);
             $labelsCakupan[] = trim($nama);
             $valuesCakupan[] = $rekapan['cakupan'];
+            $valuesLaki[] = $rekapan['subtotal_l'];
+            $valuesPerempuan[] = $rekapan['subtotal_p'];
         }
         $standarTarget = \App\Models\IndikatorTahunan::getStandarTahun($tahun);
 
@@ -389,6 +394,11 @@ class PageController extends Controller
                 'labels' => $labelsCakupan,
                 'values' => $valuesCakupan,
                 'standar' => $standarTarget,
+            ],
+            'kasus_gender' => [
+                'labels' => $labelsCakupan,
+                'values_l' => $valuesLaki,
+                'values_p' => $valuesPerempuan,
             ]
         ];
 
@@ -413,10 +423,15 @@ class PageController extends Controller
         $rekapanPuskesmas = \App\Models\KasusPneumonia::getRekapanTahunanPerPuskesmas($tahun);
         $labelsCakupan = [];
         $valuesCakupan = [];
+        $valuesLaki = [];
+        $valuesPerempuan = [];
+
         foreach ($rekapanPuskesmas as $rekapan) {
             $nama = str_replace(['Puskesmas ', 'Puskesmas'], '', $rekapan['puskesmas']->nama_puskesmas);
             $labelsCakupan[] = trim($nama);
             $valuesCakupan[] = $rekapan['cakupan'];
+            $valuesLaki[] = $rekapan['subtotal_l'];
+            $valuesPerempuan[] = $rekapan['subtotal_p'];
         }
         $standarTarget = \App\Models\IndikatorTahunan::getStandarTahun($tahun);
 
@@ -431,6 +446,11 @@ class PageController extends Controller
                     'labels' => $labelsCakupan,
                     'values' => $valuesCakupan,
                     'standar' => $standarTarget,
+                ],
+                'kasus_gender' => [
+                    'labels' => $labelsCakupan,
+                    'values_l' => $valuesLaki,
+                    'values_p' => $valuesPerempuan,
                 ]
             ]
         ]);

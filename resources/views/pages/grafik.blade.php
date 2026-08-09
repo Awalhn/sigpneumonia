@@ -45,6 +45,10 @@
                             <input type="radio" name="layerGrafik" id="layerTrenCakupan" value="tren_cakupan" style="accent-color: var(--primary-500);">
                             <label for="layerTrenCakupan" style="font-size: 0.875rem; font-weight: 500; color: var(--gray-700); cursor: pointer; width: 100%;">Grafik Penemuan Pneumonia pada Balita</label>
                         </div>
+                        <div class="layer-kasus-option" data-layer="tren_gender" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; border-radius: 8px; cursor: pointer; margin-bottom: 0.25rem; transition: background 0.2s;">
+                            <input type="radio" name="layerGrafik" id="layerTrenGender" value="tren_gender" style="accent-color: var(--primary-500);">
+                            <label for="layerTrenGender" style="font-size: 0.875rem; font-weight: 500; color: var(--gray-700); cursor: pointer; width: 100%;">Kasus Berdasarkan Gender per Lokasi</label>
+                        </div>
                     </aside>
 
                     {{-- Chart Container --}}
@@ -60,6 +64,13 @@
                             {{-- Min-width besar agar 50 puskesmas tidak sempit --}}
                             <div style="min-width: 2000px; height: 100%;">
                                 <canvas id="chartCakupanPuskesmas"></canvas>
+                            </div>
+                        </div>
+
+                        {{-- Wrapper Chart 3 (Gender per Puskesmas) --}}
+                        <div id="wrapperGender" style="position: relative; height: 460px; width: 100%; overflow-x: auto; display: none; padding-bottom: 10px;">
+                            <div style="min-width: 2500px; height: 100%;">
+                                <canvas id="chartGenderPuskesmas"></canvas>
                             </div>
                         </div>
                         
@@ -265,6 +276,92 @@
         }
     });
 
+    // Chart 3: Kasus per Gender per Puskesmas
+    const ctxGender = document.getElementById('chartGenderPuskesmas').getContext('2d');
+    
+    let chartGenderInstance = new Chart(ctxGender, {
+        type: 'bar',
+        data: {
+            labels: dataGrafik.kasus_gender.labels,
+            datasets: [
+                {
+                    label: 'L',
+                    data: dataGrafik.kasus_gender.values_l,
+                    backgroundColor: '#3b82f6', // Biru untuk Laki-laki
+                    borderColor: 'transparent',
+                    borderWidth: 0,
+                    barPercentage: 0.8,
+                    categoryPercentage: 0.8
+                },
+                {
+                    label: 'P',
+                    data: dataGrafik.kasus_gender.values_p,
+                    backgroundColor: '#ec4899', // Merah Muda untuk Perempuan
+                    borderColor: 'transparent',
+                    borderWidth: 0,
+                    barPercentage: 0.8,
+                    categoryPercentage: 0.8
+                }
+            ]
+        },
+        options: {
+            ...sharedOptions,
+            plugins: {
+                ...sharedOptions.plugins,
+                legend: {
+                    display: true,
+                    position: 'bottom'
+                }
+            },
+            animation: {
+                onComplete: function() {
+                    const chartInstance = this;
+                    const ctx = chartInstance.ctx;
+                    // Font styling
+                    let fontString = '10px Poppins';
+                    if(Chart.helpers && Chart.helpers.fontString) {
+                        fontString = Chart.helpers.fontString(10, 'normal', 'Poppins');
+                    }
+                    ctx.font = fontString;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'bottom';
+                    ctx.fillStyle = '#000000';
+
+                    // Tampilkan angka pada tiap bar
+                    this.data.datasets.forEach(function(dataset, i) {
+                        const meta = chartInstance.getDatasetMeta(i);
+                        meta.data.forEach(function(bar, index) {
+                            const data = dataset.data[index];
+                            if(data > 0) { // Hanya tampilkan angka jika > 0 agar tidak terlalu ramai
+                                ctx.fillText(data, bar.x, bar.y - 2);
+                            }
+                        });
+                    });
+                }
+            },
+            scales: {
+                x: {
+                    ticks: { 
+                        font: { family: 'Poppins', size: 10 }, 
+                        color: '#64748b',
+                        maxRotation: 45,
+                        minRotation: 45,
+                        autoSkip: false // Paksa semua label ditampilkan
+                    },
+                    grid: { color: 'rgba(0,0,0,0.04)', drawOnChartArea: false } // Hilangkan grid vertikal
+                },
+                y: {
+                    ticks: { 
+                        font: { family: 'Poppins', size: 11 }, 
+                        color: '#64748b',
+                    },
+                    grid: { color: 'rgba(0,0,0,0.04)' },
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+
     // Handle AJAX Filter
     document.getElementById('btnFilterGrafik').addEventListener('click', function() {
         const tahun = document.getElementById('filterTahunGrafik').value;
@@ -287,6 +384,12 @@
                     chartCakupanInstance.data.datasets[0].data = res.data.cakupan_puskesmas.values;
                     chartCakupanInstance.data.datasets[1].data = getTargetArray(res.data.cakupan_puskesmas.labels.length, res.data.cakupan_puskesmas.standar);
                     chartCakupanInstance.update();
+
+                    // Update Chart 3
+                    chartGenderInstance.data.labels = res.data.kasus_gender.labels;
+                    chartGenderInstance.data.datasets[0].data = res.data.kasus_gender.values_l;
+                    chartGenderInstance.data.datasets[1].data = res.data.kasus_gender.values_p;
+                    chartGenderInstance.update();
                 }
             })
             .catch(err => {
@@ -324,13 +427,20 @@
                 // Toggle Canvas Display
                 const wrapperTren = document.getElementById('wrapperTren');
                 const wrapperCakupan = document.getElementById('wrapperCakupan');
+                const wrapperGender = document.getElementById('wrapperGender');
                 
                 if (radio.value === 'tren_kasus') {
                     wrapperTren.style.display = 'block';
                     wrapperCakupan.style.display = 'none';
+                    wrapperGender.style.display = 'none';
                 } else if (radio.value === 'tren_cakupan') {
                     wrapperTren.style.display = 'none';
                     wrapperCakupan.style.display = 'block';
+                    wrapperGender.style.display = 'none';
+                } else if (radio.value === 'tren_gender') {
+                    wrapperTren.style.display = 'none';
+                    wrapperCakupan.style.display = 'none';
+                    wrapperGender.style.display = 'block';
                 }
             }
         });
