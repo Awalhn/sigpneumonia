@@ -158,11 +158,13 @@ class KasusPneumonia extends Model
             // Populasi Balita: gunakan MAX dari input transaksi atau fallback ke Master Data
             $item->populasi = $item->max_populasi ?: ($populasiMasterMap[$pkmId] ?? 0);
 
-            // Target Penemuan: gunakan SUM/MAX transaksi atau fallback ke Master Data
+            // Target Penemuan: karena nilai di tabel adalah target tahunan, gunakan MAX untuk tahunan
             if ($bulan) {
-                $item->target = $item->sum_target ?: ($targetMasterMap[$pkmId] ? round($targetMasterMap[$pkmId] / 12) : 0);
+                // Jika filter bulan aktif, targetnya adalah target bulanan (tahunan / 12) atau nilai yang ada
+                $item->target = $item->max_target ?: ($targetMasterMap[$pkmId] ? round($targetMasterMap[$pkmId] / 12) : 0);
             } else {
-                $item->target = $item->sum_target ?: ($targetMasterMap[$pkmId] ?? 0);
+                // Jika tahunan, cukup gunakan MAX target tahunan
+                $item->target = $item->max_target ?: ($targetMasterMap[$pkmId] ?? 0);
             }
         }
 
@@ -275,8 +277,9 @@ class KasusPneumonia extends Model
             $pkmRecords = $records->get($pkm->id, collect());
 
             // Menghitung akumulasi SUM untuk seluruh kolom data 12 bulan (atau fallback ke master data jika kosong)
-            $target = $pkmRecords->sum('target_penemuan_kasus_pneumonia') ?: ($targetMasterMap[$pkm->id] ?? 0);
-            $populasi = $pkmRecords->max('populasi_balita') ?: ($pkmRecords->sum('populasi_balita') ?: ($populasiMasterMap[$pkm->id] ?? 0));
+            // Khusus Target Penemuan dan Populasi, gunakan MAX karena nilainya adalah data master tahunan yang disimpan berulang
+            $target = $pkmRecords->max('target_penemuan_kasus_pneumonia') ?: ($targetMasterMap[$pkm->id] ?? 0);
+            $populasi = $pkmRecords->max('populasi_balita') ?: ($populasiMasterMap[$pkm->id] ?? 0);
             
             $p_kurang_1_l = $pkmRecords->sum('pneumonia_kurang_1_l');
             $p_kurang_1_p = $pkmRecords->sum('pneumonia_kurang_1_p');
@@ -350,8 +353,9 @@ class KasusPneumonia extends Model
         $targetMaster = TargetPenemuanKasus::where('tahun', $tahun)->where('puskesmas_id', $puskesmasId)->value('target_penemuan') ?? 0;
 
         // Menghitung akumulasi SUM untuk seluruh kolom data 12 bulan (atau fallback ke master data jika kosong)
-        $target = $pkmRecords->sum('target_penemuan_kasus_pneumonia') ?: $targetMaster;
-        $populasi = $pkmRecords->max('populasi_balita') ?: ($pkmRecords->sum('populasi_balita') ?: $populasiMaster);
+        // Khusus Target Penemuan dan Populasi, gunakan MAX karena nilainya adalah data master tahunan
+        $target = $pkmRecords->max('target_penemuan_kasus_pneumonia') ?: $targetMaster;
+        $populasi = $pkmRecords->max('populasi_balita') ?: $populasiMaster;
         
         $p_kurang_1_l = $pkmRecords->sum('pneumonia_kurang_1_l');
         $p_kurang_1_p = $pkmRecords->sum('pneumonia_kurang_1_p');

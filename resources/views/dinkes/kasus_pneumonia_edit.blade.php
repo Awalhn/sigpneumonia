@@ -155,7 +155,7 @@
 
                         <!-- Jumlah Kematian -->
                         <td>
-                            <input type="number" min="0" name="jumlah_kematian[{{ $pkm->id }}]" value="{{ ($rec && $rec->jumlah_kematian) ? $rec->jumlah_kematian : '' }}" class="form-control kematian-input">
+                            <input type="number" min="0" name="jumlah_kematian[{{ $pkm->id }}]" value="{{ ($rec && $rec->jumlah_kematian) ? $rec->jumlah_kematian : '' }}" class="form-control kematian-input" oninput="calculateGrandTotal()">
                         </td>
 
                         <!-- IR & Cakupan -->
@@ -180,6 +180,32 @@
                     </tr>
                     @endforelse
                 </tbody>
+                <tfoot id="tfoot-total">
+                    <tr style="background-color: #f8fafc; font-weight: bold; border-top: 2px solid #cbd5e1;">
+                        <td colspan="2" style="text-align: right; padding: 0.75rem 1rem;">Total Keseluruhan</td>
+                        <td style="text-align: center; background-color: #f1f5f9; color: #334155; padding: 0.75rem 0.5rem;" id="grand-populasi">-</td>
+                        <td style="text-align: center; background-color: #f1f5f9; color: #334155; padding: 0.75rem 0.5rem;" id="grand-target">-</td>
+                        <td style="text-align: center; padding: 0.75rem 0.5rem;" id="grand-p-k1-l">-</td>
+                        <td style="text-align: center; padding: 0.75rem 0.5rem;" id="grand-p-k1-p">-</td>
+                        <td style="text-align: center; padding: 0.75rem 0.5rem;" id="grand-p-15-l">-</td>
+                        <td style="text-align: center; padding: 0.75rem 0.5rem;" id="grand-p-15-p">-</td>
+                        <td style="text-align: center; padding: 0.75rem 0.5rem;" id="grand-pb-k1-l">-</td>
+                        <td style="text-align: center; padding: 0.75rem 0.5rem;" id="grand-pb-k1-p">-</td>
+                        <td style="text-align: center; padding: 0.75rem 0.5rem;" id="grand-pb-15-l">-</td>
+                        <td style="text-align: center; padding: 0.75rem 0.5rem;" id="grand-pb-15-p">-</td>
+                        <td style="text-align: center; background-color: #f1f5f9; padding: 0.75rem 0.5rem;" id="grand-j-k1-l">-</td>
+                        <td style="text-align: center; background-color: #f1f5f9; padding: 0.75rem 0.5rem;" id="grand-j-k1-p">-</td>
+                        <td style="text-align: center; background-color: #f1f5f9; padding: 0.75rem 0.5rem;" id="grand-j-15-l">-</td>
+                        <td style="text-align: center; background-color: #f1f5f9; padding: 0.75rem 0.5rem;" id="grand-j-15-p">-</td>
+                        <td style="text-align: center; background-color: #e2e8f0; padding: 0.75rem 0.5rem;" id="grand-sub-l">-</td>
+                        <td style="text-align: center; background-color: #e2e8f0; padding: 0.75rem 0.5rem;" id="grand-sub-p">-</td>
+                        <td style="text-align: center; background-color: #fef08a; color: #854d0e; padding: 0.75rem 0.5rem;" id="grand-tot-pneu">-</td>
+                        <td style="text-align: center; padding: 0.75rem 0.5rem;" id="grand-kematian">-</td>
+                        <td style="text-align: center; color: #1e293b; padding: 0.75rem 0.5rem;" id="grand-ir">-</td>
+                        <td style="text-align: center; color: #1e293b; padding: 0.75rem 0.5rem;" id="grand-cakupan">-</td>
+                        <td style="background-color: #f8fafc;"></td>
+                    </tr>
+                </tfoot>
             </table>
         </div>
     </form>
@@ -211,12 +237,94 @@
         // Initial calculation on load
         document.querySelectorAll('tr[id^="row-"]').forEach(tr => {
             const id = tr.id.replace('row-', '');
-            calculateRow(id);
+            calculateRow(id, true);
         });
+        calculateGrandTotal();
     });
 
+    // ===== LOGIKA PERHITUNGAN REAL-TIME TOTAL KESELURUHAN =====
+    function calculateGrandTotal() {
+        let grandPopulasi = 0, grandTarget = 0;
+        let grandPK1L = 0, grandPK1P = 0, grandP15L = 0, grandP15P = 0;
+        let grandPbK1L = 0, grandPbK1P = 0, grandPb15L = 0, grandPb15P = 0;
+        let grandKematian = 0;
+
+        document.querySelectorAll('tr[id^="row-"]').forEach(tr => {
+            const getVal = (selector) => {
+                const el = tr.querySelector(selector);
+                return el ? (parseFloat(el.value) || 0) : 0;
+            };
+
+            grandPopulasi += getVal('.populasi-input');
+            grandTarget += getVal('.target-input');
+            
+            grandPK1L += getVal('.p-k1-l');
+            grandPK1P += getVal('.p-k1-p');
+            grandP15L += getVal('.p-15-l');
+            grandP15P += getVal('.p-15-p');
+            
+            grandPbK1L += getVal('.pb-k1-l');
+            grandPbK1P += getVal('.pb-k1-p');
+            grandPb15L += getVal('.pb-15-l');
+            grandPb15P += getVal('.pb-15-p');
+
+            grandKematian += getVal('.kematian-input');
+        });
+
+        const grandJK1L = grandPK1L + grandPbK1L;
+        const grandJK1P = grandPK1P + grandPbK1P;
+        const grandJ15L = grandP15L + grandPb15L;
+        const grandJ15P = grandP15P + grandPb15P;
+
+        const grandSubL = grandJK1L + grandJ15L;
+        const grandSubP = grandJK1P + grandJ15P;
+        const grandTotPneu = grandSubL + grandSubP;
+
+        // Tampilkan data populasi dan target jika > 0, bisa menggunakan toLocaleString agar format titik
+        document.getElementById('grand-populasi').textContent = grandPopulasi > 0 ? grandPopulasi.toLocaleString('id-ID') : '-';
+        document.getElementById('grand-target').textContent = grandTarget > 0 ? grandTarget.toLocaleString('id-ID') : '-';
+        
+        const setText = (id, val) => {
+            document.getElementById(id).textContent = val > 0 ? val : '-';
+        };
+
+        setText('grand-p-k1-l', grandPK1L);
+        setText('grand-p-k1-p', grandPK1P);
+        setText('grand-p-15-l', grandP15L);
+        setText('grand-p-15-p', grandP15P);
+        
+        setText('grand-pb-k1-l', grandPbK1L);
+        setText('grand-pb-k1-p', grandPbK1P);
+        setText('grand-pb-15-l', grandPb15L);
+        setText('grand-pb-15-p', grandPb15P);
+
+        setText('grand-j-k1-l', grandJK1L);
+        setText('grand-j-k1-p', grandJK1P);
+        setText('grand-j-15-l', grandJ15L);
+        setText('grand-j-15-p', grandJ15P);
+
+        setText('grand-sub-l', grandSubL);
+        setText('grand-sub-p', grandSubP);
+        setText('grand-tot-pneu', grandTotPneu);
+        setText('grand-kematian', grandKematian);
+
+        const irCell = document.getElementById('grand-ir');
+        if (grandPopulasi > 0 && grandTotPneu > 0) {
+            irCell.textContent = ((grandTotPneu / grandPopulasi) * 1000).toFixed(2);
+        } else {
+            irCell.textContent = '-';
+        }
+
+        const cakupanCell = document.getElementById('grand-cakupan');
+        if (grandTarget > 0 && grandTotPneu > 0) {
+            cakupanCell.textContent = ((grandTotPneu / grandTarget) * 100).toFixed(2) + '%';
+        } else {
+            cakupanCell.textContent = '-';
+        }
+    }
+
     // ===== LOGIKA PERHITUNGAN REAL-TIME FORM INPUT KASUS PNEUMONIA =====
-    function calculateRow(id) {
+    function calculateRow(id, skipGrandTotal = false) {
         const row = document.getElementById('row-' + id);
         if (!row) return;
 
@@ -280,6 +388,10 @@
             cakupanCell.textContent = ((totalPneumonia / targetVal) * 100).toFixed(2) + '%';
         } else {
             cakupanCell.textContent = '-';
+        }
+
+        if (!skipGrandTotal) {
+            calculateGrandTotal();
         }
     }
 
