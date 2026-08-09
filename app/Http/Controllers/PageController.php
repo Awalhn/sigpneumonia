@@ -368,11 +368,28 @@ class PageController extends Controller
         // Memanggil Logika Model: Tren Kasus Bulanan
         $trenBulanan = \App\Models\KasusPneumonia::getTrenKasusBulanan($tahun);
 
+        // Memanggil Logika Model: Cakupan Per Puskesmas
+        $rekapanPuskesmas = \App\Models\KasusPneumonia::getRekapanTahunanPerPuskesmas($tahun);
+        $labelsCakupan = [];
+        $valuesCakupan = [];
+        foreach ($rekapanPuskesmas as $rekapan) {
+            // Bersihkan label jika terlalu panjang, misal "Puskesmas Kencong" -> "Kencong"
+            $nama = str_replace(['Puskesmas ', 'Puskesmas'], '', $rekapan['puskesmas']->nama_puskesmas);
+            $labelsCakupan[] = trim($nama);
+            $valuesCakupan[] = $rekapan['cakupan'];
+        }
+        $standarTarget = \App\Models\IndikatorTahunan::getStandarTahun($tahun);
+
         $dataGrafik = [
             'tren_cakupan' => [
                 'labels' => ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'],
                 'values' => $trenBulanan,
             ],
+            'cakupan_puskesmas' => [
+                'labels' => $labelsCakupan,
+                'values' => $valuesCakupan,
+                'standar' => $standarTarget,
+            ]
         ];
 
         return view('pages.grafik', [
@@ -392,11 +409,29 @@ class PageController extends Controller
         // Memanggil Logika Model: Tren Kasus Bulanan
         $trenBulanan = \App\Models\KasusPneumonia::getTrenKasusBulanan($tahun);
 
+        // Memanggil Logika Model: Cakupan Per Puskesmas
+        $rekapanPuskesmas = \App\Models\KasusPneumonia::getRekapanTahunanPerPuskesmas($tahun);
+        $labelsCakupan = [];
+        $valuesCakupan = [];
+        foreach ($rekapanPuskesmas as $rekapan) {
+            $nama = str_replace(['Puskesmas ', 'Puskesmas'], '', $rekapan['puskesmas']->nama_puskesmas);
+            $labelsCakupan[] = trim($nama);
+            $valuesCakupan[] = $rekapan['cakupan'];
+        }
+        $standarTarget = \App\Models\IndikatorTahunan::getStandarTahun($tahun);
+
         return response()->json([
             'status' => 'success',
             'data' => [
-                'labels' => ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'],
-                'values' => $trenBulanan,
+                'tren_cakupan' => [
+                    'labels' => ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'],
+                    'values' => $trenBulanan,
+                ],
+                'cakupan_puskesmas' => [
+                    'labels' => $labelsCakupan,
+                    'values' => $valuesCakupan,
+                    'standar' => $standarTarget,
+                ]
             ]
         ]);
     }

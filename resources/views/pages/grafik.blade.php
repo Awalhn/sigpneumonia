@@ -9,34 +9,60 @@
         <p>Visualisasi data kasus pneumonia pada balita di Kabupaten Jember</p>
     </div>
 
-    <div class="chart-page">
+    <div class="chart-page" style="margin-bottom: 2rem;">
         <div class="container">
-            {{-- Filter --}}
-            <div class="ringkasan-header" style="margin-bottom: 2rem;">
-                <div class="filter-form" style="display: flex; gap: 1rem; align-items: center; width: 100%;">
-                    <div class="filter-group">
-                        <span class="filter-label">Periode</span>
-                        <select class="filter-select" name="tahun" id="filterTahunGrafik">
+            <div style="background: white; border-radius: 12px; padding: 1.5rem; box-shadow: 0 4px 12px rgba(0,0,0,0.08); border: 1px solid var(--gray-200);">
+                <h2 style="font-size: 1.15rem; font-weight: 700; color: #1e293b; margin-bottom: 0.25rem;">
+                    <i class="fas fa-chart-line" style="color: #5B6ABF; margin-right: 8px;"></i>Grafik Kasus dan Cakupan Penemuan Pneumonia pada Balita
+                </h2>
+                <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 1.5rem;">Visualisasi tren data kasus pneumonia per bulan di Kabupaten Jember</p>
+
+                {{-- Filter --}}
+                <div class="filter-form" style="display: flex; gap: 1rem; margin-bottom: 1rem; align-items: flex-end;">
+                    <div>
+                        <label for="filterTahunGrafik" style="font-size: 0.8rem; font-weight: 600; color: var(--gray-600); display: block; margin-bottom: 0.25rem;">Periode Tahun</label>
+                        <select class="filter-select" name="tahun" id="filterTahunGrafik" style="padding: 0.4rem 2rem 0.4rem 0.75rem; border: 1px solid var(--gray-300); border-radius: 6px; font-size: 0.85rem; outline: none; background: white;">
                             @foreach($tahunTersedia as $t)
                                 <option value="{{ $t }}" {{ $tahunAktif == $t ? 'selected' : '' }}>{{ $t }}</option>
                             @endforeach
                         </select>
                     </div>
-                    <div class="filter-actions" style="margin-left: auto;">
-                        <button type="button" id="btnFilterGrafik" class="btn btn-primary"><i class="fas fa-filter"></i> Filter</button>
-                        <button type="button" id="btnResetGrafik" class="btn btn-secondary"><i class="fas fa-redo"></i> Reset</button>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <button type="button" id="btnFilterGrafik" style="padding: 0.4rem 1rem; font-size: 0.85rem; border-radius: 6px; border: none; background: var(--primary-500); color: white; cursor: pointer; transition: 0.2s;"><i class="fas fa-filter" style="margin-right: 4px;"></i> Filter</button>
+                        <button type="button" id="btnResetGrafik" style="padding: 0.4rem 1rem; font-size: 0.85rem; border-radius: 6px; border: 1px solid var(--gray-300); background: white; color: var(--gray-700); cursor: pointer; display: inline-flex; align-items: center; transition: 0.2s;"><i class="fas fa-undo" style="margin-right: 4px;"></i> Reset</button>
                     </div>
                 </div>
-            </div>
 
-            <div class="chart-grid">
-                {{-- Chart: Tren Cakupan --}}
-                <div class="chart-card animate-fade-in-up">
-                    <h3 class="chart-card-title">
-                        <i class="fas fa-chart-line"></i> Tren Cakupan Penemuan Pneumonia pada Balita
-                    </h3>
-                    <div class="chart-canvas-wrapper" style="height: 500px;">
-                        <canvas id="chartTrenCakupan"></canvas>
+                <div class="map-wrapper">
+                    {{-- Sidebar Layer --}}
+                    <aside class="map-sidebar">
+                        <h3 class="map-sidebar-title"><i class="fas fa-layer-group"></i> Kategori Grafik</h3>
+                        <div class="layer-kasus-option active" data-layer="tren_kasus" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; border-radius: 8px; cursor: pointer; margin-bottom: 0.25rem; transition: background 0.2s; background: var(--primary-50); border-left: 3px solid var(--primary-500);">
+                            <input type="radio" name="layerGrafik" id="layerTrenKasus" value="tren_kasus" checked style="accent-color: var(--primary-500);">
+                            <label for="layerTrenKasus" style="font-size: 0.875rem; font-weight: 500; color: var(--gray-700); cursor: pointer; width: 100%;">Tren Kasus Bulanan</label>
+                        </div>
+                        <div class="layer-kasus-option" data-layer="tren_cakupan" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; border-radius: 8px; cursor: pointer; margin-bottom: 0.25rem; transition: background 0.2s;">
+                            <input type="radio" name="layerGrafik" id="layerTrenCakupan" value="tren_cakupan" style="accent-color: var(--primary-500);">
+                            <label for="layerTrenCakupan" style="font-size: 0.875rem; font-weight: 500; color: var(--gray-700); cursor: pointer; width: 100%;">Grafik Penemuan Pneumonia pada Balita</label>
+                        </div>
+                    </aside>
+
+                    {{-- Chart Container --}}
+                    <div class="map-container" style="border-radius: 10px; border: 1px solid var(--gray-200); padding: 1.5rem; background: #f8fafc; min-height: 500px;">
+                        
+                        {{-- Wrapper Chart 1 (Tren Kasus Bulanan) --}}
+                        <div id="wrapperTren" style="position: relative; height: 450px; width: 100%;">
+                            <canvas id="chartTrenCakupan"></canvas>
+                        </div>
+
+                        {{-- Wrapper Chart 2 (Cakupan per Puskesmas) --}}
+                        <div id="wrapperCakupan" style="position: relative; height: 460px; width: 100%; overflow-x: auto; display: none; padding-bottom: 10px;">
+                            {{-- Min-width besar agar 50 puskesmas tidak sempit --}}
+                            <div style="min-width: 2000px; height: 100%;">
+                                <canvas id="chartCakupanPuskesmas"></canvas>
+                            </div>
+                        </div>
+                        
                     </div>
                 </div>
             </div>
@@ -71,18 +97,23 @@
                 ticks: { font: { family: 'Poppins', size: 11 }, color: '#94a3b8' },
                 grid: { color: 'rgba(0,0,0,0.04)' }
             }
+        },
+        layout: {
+            padding: {
+                top: 25,
+                right: 20
+            }
         }
     };
 
-    // Chart: Tren Cakupan Penemuan Pneumonia
+    // Chart 1: Tren Kasus Bulanan
     const ctxTren = document.getElementById('chartTrenCakupan').getContext('2d');
-    
     let chartTrenInstance = new Chart(ctxTren, {
         type: 'line',
         data: {
             labels: dataGrafik.tren_cakupan.labels,
             datasets: [{
-                label: '0 - <5 th',
+                label: 'Total Kasus Bulanan',
                 data: dataGrafik.tren_cakupan.values,
                 borderColor: '#5B6ABF',
                 backgroundColor: 'transparent',
@@ -104,12 +135,6 @@
                     position: 'bottom'
                 }
             },
-            layout: {
-                padding: {
-                    top: 20,
-                    right: 20
-                }
-            },
             animation: {
                 onComplete: function() {
                     const chartInstance = this;
@@ -122,13 +147,12 @@
                     ctx.font = fontString;
                     ctx.textAlign = 'center';
                     ctx.textBaseline = 'middle';
-                    ctx.fillStyle = '#000000'; // Ubah warna font menjadi hitam
+                    ctx.fillStyle = '#000000';
 
                     this.data.datasets.forEach(function(dataset, i) {
                         const meta = chartInstance.getDatasetMeta(i);
                         meta.data.forEach(function(bar, index) {
                             const data = dataset.data[index];
-                            // Draw the label di atas titik agar tidak terpotong di tepi kanan
                             ctx.fillText(data, bar.x, bar.y - 15);
                         });
                     });
@@ -138,8 +162,104 @@
                 ...sharedOptions.scales,
                 y: {
                     ...sharedOptions.scales.y,
-                    beginAtZero: true,
-                    max: 600
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+
+    // Chart 2: Cakupan Penemuan Pneumonia per Puskesmas
+    const ctxCakupan = document.getElementById('chartCakupanPuskesmas').getContext('2d');
+    
+    // Array untuk garis target yang lurus
+    const getTargetArray = (len, val) => Array(len).fill(val);
+
+    let chartCakupanInstance = new Chart(ctxCakupan, {
+        type: 'line',
+        data: {
+            labels: dataGrafik.cakupan_puskesmas.labels,
+            datasets: [
+                {
+                    label: 'Cakupan (%)',
+                    data: dataGrafik.cakupan_puskesmas.values,
+                    borderColor: '#3b82f6', // Biru
+                    backgroundColor: 'transparent',
+                    borderWidth: 2.5,
+                    fill: false,
+                    tension: 0,
+                    pointBackgroundColor: '#3b82f6',
+                    pointBorderColor: '#fff',
+                    pointRadius: 4,
+                    pointHoverRadius: 6,
+                },
+                {
+                    label: 'Target',
+                    data: getTargetArray(dataGrafik.cakupan_puskesmas.labels.length, dataGrafik.cakupan_puskesmas.standar),
+                    borderColor: '#f97316', // Oranye/Merah
+                    backgroundColor: 'transparent',
+                    borderWidth: 2.5,
+                    fill: false,
+                    tension: 0,
+                    pointRadius: 0, // Sembunyikan titik untuk garis target
+                    pointHoverRadius: 0,
+                }
+            ]
+        },
+        options: {
+            ...sharedOptions,
+            plugins: {
+                ...sharedOptions.plugins,
+                legend: {
+                    display: true,
+                    position: 'bottom'
+                }
+            },
+            animation: {
+                onComplete: function() {
+                    const chartInstance = this;
+                    const ctx = chartInstance.ctx;
+                    // Font styling
+                    let fontString = '10px Poppins';
+                    if(Chart.helpers && Chart.helpers.fontString) {
+                        fontString = Chart.helpers.fontString(10, 'normal', 'Poppins');
+                    }
+                    ctx.font = fontString;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillStyle = '#000000';
+
+                    // Hanya tampilkan angka pada dataset pertama (Cakupan)
+                    const dataset = this.data.datasets[0];
+                    const meta = chartInstance.getDatasetMeta(0);
+                    meta.data.forEach(function(bar, index) {
+                        const data = dataset.data[index];
+                        // Render format dengan koma untuk desimal misal 101,00%
+                        const formattedText = parseFloat(data).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%';
+                        ctx.fillText(formattedText, bar.x, bar.y - 12);
+                    });
+                }
+            },
+            scales: {
+                x: {
+                    ticks: { 
+                        font: { family: 'Poppins', size: 10 }, 
+                        color: '#64748b',
+                        maxRotation: 45, // Miringkan label sumbu x agar tidak bertumpuk
+                        minRotation: 45,
+                        autoSkip: false // Paksa semua label ditampilkan
+                    },
+                    grid: { color: 'rgba(0,0,0,0.04)' }
+                },
+                y: {
+                    ticks: { 
+                        font: { family: 'Poppins', size: 11 }, 
+                        color: '#64748b',
+                        callback: function(value) {
+                            return value + '%';
+                        }
+                    },
+                    grid: { color: 'rgba(0,0,0,0.04)' },
+                    beginAtZero: true
                 }
             }
         }
@@ -151,7 +271,6 @@
         const btn = this;
         const icon = btn.querySelector('i');
         
-        // Loading state
         btn.disabled = true;
         icon.className = 'fas fa-spinner fa-spin';
 
@@ -159,9 +278,15 @@
             .then(response => response.json())
             .then(res => {
                 if(res.status === 'success') {
-                    // Update chart data
-                    chartTrenInstance.data.datasets[0].data = res.data.values;
+                    // Update Chart 1
+                    chartTrenInstance.data.datasets[0].data = res.data.tren_cakupan.values;
                     chartTrenInstance.update();
+
+                    // Update Chart 2
+                    chartCakupanInstance.data.labels = res.data.cakupan_puskesmas.labels;
+                    chartCakupanInstance.data.datasets[0].data = res.data.cakupan_puskesmas.values;
+                    chartCakupanInstance.data.datasets[1].data = getTargetArray(res.data.cakupan_puskesmas.labels.length, res.data.cakupan_puskesmas.standar);
+                    chartCakupanInstance.update();
                 }
             })
             .catch(err => {
@@ -169,7 +294,6 @@
                 alert("Terjadi kesalahan saat memuat data grafik.");
             })
             .finally(() => {
-                // Reset loading state
                 btn.disabled = false;
                 icon.className = 'fas fa-filter';
             });
@@ -179,6 +303,37 @@
     document.getElementById('btnResetGrafik').addEventListener('click', function() {
         document.getElementById('filterTahunGrafik').value = tahunAktifDefault;
         document.getElementById('btnFilterGrafik').click();
+    });
+
+    // Layer switcher logic for Grafik sidebar
+    document.querySelectorAll('.layer-kasus-option').forEach(function(option) {
+        option.addEventListener('click', function() {
+            document.querySelectorAll('.layer-kasus-option').forEach(o => {
+                o.classList.remove('active');
+                o.style.background = 'transparent';
+                o.style.borderLeft = 'none';
+            });
+            this.classList.add('active');
+            this.style.background = 'var(--primary-50)';
+            this.style.borderLeft = '3px solid var(--primary-500)';
+            const radio = this.querySelector('input[type="radio"]');
+            
+            if (radio) {
+                radio.checked = true;
+                
+                // Toggle Canvas Display
+                const wrapperTren = document.getElementById('wrapperTren');
+                const wrapperCakupan = document.getElementById('wrapperCakupan');
+                
+                if (radio.value === 'tren_kasus') {
+                    wrapperTren.style.display = 'block';
+                    wrapperCakupan.style.display = 'none';
+                } else if (radio.value === 'tren_cakupan') {
+                    wrapperTren.style.display = 'none';
+                    wrapperCakupan.style.display = 'block';
+                }
+            }
+        });
     });
 </script>
 @endpush
