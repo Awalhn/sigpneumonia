@@ -57,6 +57,10 @@
                             <input type="radio" name="layerGrafik" id="layerTrenUmur" value="tren_umur" style="accent-color: var(--primary-500);">
                             <label for="layerTrenUmur" style="font-size: 0.875rem; font-weight: 500; color: var(--gray-700); cursor: pointer; width: 100%;">Kasus Berdasarkan Kelompok Umur</label>
                         </div>
+                        <div class="layer-kasus-option" data-layer="tren_kematian" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; border-radius: 8px; cursor: pointer; margin-bottom: 0.25rem; transition: background 0.2s;">
+                            <input type="radio" name="layerGrafik" id="layerTrenKematian" value="tren_kematian" style="accent-color: var(--primary-500);">
+                            <label for="layerTrenKematian" style="font-size: 0.875rem; font-weight: 500; color: var(--gray-700); cursor: pointer; width: 100%;">Grafik Kematian Pneumonia pada Balita</label>
+                        </div>
                     </aside>
 
                     {{-- Chart Container --}}
@@ -93,6 +97,13 @@
                         <div id="wrapperUmur" style="position: relative; height: 460px; width: 100%; display: none; padding-bottom: 10px; display: flex; justify-content: center; align-items: center;">
                             <div style="width: 100%; max-width: 450px; height: 100%;">
                                 <canvas id="chartUmur"></canvas>
+                            </div>
+                        </div>
+
+                        {{-- Wrapper Chart 6 (Kematian per Bulan) --}}
+                        <div id="wrapperKematian" style="position: relative; height: 460px; width: 100%; overflow-x: auto; display: none; padding-bottom: 10px;">
+                            <div style="min-width: 1000px; height: 100%;">
+                                <canvas id="chartKematian"></canvas>
                             </div>
                         </div>
                         
@@ -522,6 +533,81 @@
         }
     });
 
+    // Chart 6: Kematian Pneumonia per Bulan (Bar Chart)
+    const ctxKematian = document.getElementById('chartKematian').getContext('2d');
+    
+    let chartKematianInstance = new Chart(ctxKematian, {
+        type: 'bar',
+        data: {
+            labels: dataGrafik.tren_kematian.labels,
+            datasets: [
+                {
+                    label: 'Jumlah Kematian',
+                    data: dataGrafik.tren_kematian.values,
+                    backgroundColor: '#ef4444', // Merah Kematian
+                    borderColor: 'transparent',
+                    borderWidth: 0,
+                    barPercentage: 0.6,
+                    categoryPercentage: 0.8
+                }
+            ]
+        },
+        options: {
+            ...sharedOptions,
+            plugins: {
+                ...sharedOptions.plugins,
+                legend: {
+                    display: true,
+                    position: 'bottom'
+                }
+            },
+            animation: {
+                onComplete: function() {
+                    const chartInstance = this;
+                    const ctx = chartInstance.ctx;
+                    // Font styling
+                    let fontString = '10px Poppins';
+                    if(Chart.helpers && Chart.helpers.fontString) {
+                        fontString = Chart.helpers.fontString(10, 'normal', 'Poppins');
+                    }
+                    ctx.font = fontString;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'bottom';
+                    ctx.fillStyle = '#000000';
+
+                    // Tampilkan angka pada tiap bar
+                    this.data.datasets.forEach(function(dataset, i) {
+                        const meta = chartInstance.getDatasetMeta(i);
+                        meta.data.forEach(function(bar, index) {
+                            const data = dataset.data[index];
+                            if(data > 0) { // Hanya tampilkan angka jika > 0
+                                ctx.fillText(data, bar.x, bar.y - 2);
+                            }
+                        });
+                    });
+                }
+            },
+            scales: {
+                x: {
+                    ticks: { 
+                        font: { family: 'Poppins', size: 10 }, 
+                        color: '#64748b',
+                        autoSkip: false // Paksa semua label ditampilkan
+                    },
+                    grid: { color: 'rgba(0,0,0,0.04)', drawOnChartArea: false } // Hilangkan grid vertikal
+                },
+                y: {
+                    ticks: { 
+                        font: { family: 'Poppins', size: 11 }, 
+                        color: '#64748b',
+                    },
+                    grid: { color: 'rgba(0,0,0,0.04)' },
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+
     // Handle AJAX Filter
     document.getElementById('btnFilterGrafik').addEventListener('click', function() {
         const tahun = document.getElementById('filterTahunGrafik').value;
@@ -561,6 +647,11 @@
                     chartUmurInstance.data.labels = res.data.kasus_umur.labels;
                     chartUmurInstance.data.datasets[0].data = res.data.kasus_umur.values;
                     chartUmurInstance.update();
+
+                    // Update Chart 6
+                    chartKematianInstance.data.labels = res.data.tren_kematian.labels;
+                    chartKematianInstance.data.datasets[0].data = res.data.tren_kematian.values;
+                    chartKematianInstance.update();
                 }
             })
             .catch(err => {
@@ -601,6 +692,7 @@
                 const wrapperGender = document.getElementById('wrapperGender');
                 const wrapperGenderBulanan = document.getElementById('wrapperGenderBulanan');
                 const wrapperUmur = document.getElementById('wrapperUmur');
+                const wrapperKematian = document.getElementById('wrapperKematian');
                 
                 if (radio.value === 'tren_kasus') {
                     wrapperTren.style.display = 'block';
@@ -608,6 +700,7 @@
                     wrapperGender.style.display = 'none';
                     wrapperGenderBulanan.style.display = 'none';
                     wrapperUmur.style.display = 'none';
+                    wrapperKematian.style.display = 'none';
                     chartTrenInstance.reset();
                     chartTrenInstance.update();
                 } else if (radio.value === 'tren_cakupan') {
@@ -616,6 +709,7 @@
                     wrapperGender.style.display = 'none';
                     wrapperGenderBulanan.style.display = 'none';
                     wrapperUmur.style.display = 'none';
+                    wrapperKematian.style.display = 'none';
                     chartCakupanInstance.reset();
                     chartCakupanInstance.update();
                 } else if (radio.value === 'tren_gender') {
@@ -624,6 +718,7 @@
                     wrapperGender.style.display = 'block';
                     wrapperGenderBulanan.style.display = 'none';
                     wrapperUmur.style.display = 'none';
+                    wrapperKematian.style.display = 'none';
                     chartGenderInstance.reset();
                     chartGenderInstance.update();
                 } else if (radio.value === 'tren_gender_bulanan') {
@@ -632,6 +727,7 @@
                     wrapperGender.style.display = 'none';
                     wrapperGenderBulanan.style.display = 'block';
                     wrapperUmur.style.display = 'none';
+                    wrapperKematian.style.display = 'none';
                     chartGenderBulananInstance.reset();
                     chartGenderBulananInstance.update();
                 } else if (radio.value === 'tren_umur') {
@@ -640,8 +736,18 @@
                     wrapperGender.style.display = 'none';
                     wrapperGenderBulanan.style.display = 'none';
                     wrapperUmur.style.display = 'flex'; // Pakai flex untuk center pie chart
+                    wrapperKematian.style.display = 'none';
                     chartUmurInstance.reset();
                     chartUmurInstance.update();
+                } else if (radio.value === 'tren_kematian') {
+                    wrapperTren.style.display = 'none';
+                    wrapperCakupan.style.display = 'none';
+                    wrapperGender.style.display = 'none';
+                    wrapperGenderBulanan.style.display = 'none';
+                    wrapperUmur.style.display = 'none';
+                    wrapperKematian.style.display = 'block';
+                    chartKematianInstance.reset();
+                    chartKematianInstance.update();
                 }
             }
         });

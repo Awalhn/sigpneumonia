@@ -162,6 +162,28 @@ class KasusPneumonia extends Model
     }
 
     /**
+     * Logika Model: Mengambil tren jumlah kematian pneumonia pada balita bulanan (Jan-Des)
+     */
+    public static function getTrenKematianBulanan($tahun)
+    {
+        $data = self::selectRaw('
+                bulan, 
+                SUM(COALESCE(jumlah_kematian, 0)) as total_kematian
+            ')
+            ->where('tahun', $tahun)
+            ->groupBy('bulan')
+            ->get()
+            ->keyBy('bulan');
+
+        $result = [];
+        for ($i = 1; $i <= 12; $i++) {
+            $result[] = isset($data[$i]) ? (int) $data[$i]->total_kematian : 0;
+        }
+
+        return $result;
+    }
+
+    /**
      * Logika Model: Mengambil daftar tahun unik yang memiliki data di database secara otomatis
      */
     public static function getDaftarTahun()

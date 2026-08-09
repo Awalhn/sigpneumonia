@@ -369,6 +369,7 @@ class PageController extends Controller
         $trenBulanan = \App\Models\KasusPneumonia::getTrenKasusBulanan($tahun);
         $trenGenderBulanan = \App\Models\KasusPneumonia::getTrenGenderBulanan($tahun);
         $trenUmurTahunan = \App\Models\KasusPneumonia::getTrenUmurTahunan($tahun);
+        $trenKematian = \App\Models\KasusPneumonia::getTrenKematianBulanan($tahun);
 
         // Memanggil Logika Model: Cakupan Per Puskesmas
         $rekapanPuskesmas = \App\Models\KasusPneumonia::getRekapanTahunanPerPuskesmas($tahun);
@@ -410,6 +411,10 @@ class PageController extends Controller
             'kasus_umur' => [
                 'labels' => ['Bayi < 1 Tahun', 'Balita 1 - 5 Tahun'],
                 'values' => [$trenUmurTahunan['kurang_1'], $trenUmurTahunan['lebih_1']]
+            ],
+            'tren_kematian' => [
+                'labels' => ['JAN', 'FEB', 'MAR', 'APR', 'MEI', 'JUN', 'JUL', 'AGU', 'SEP', 'OKT', 'NOV', 'DES'],
+                'values' => $trenKematian
             ]
         ];
 
@@ -431,6 +436,7 @@ class PageController extends Controller
         $trenBulanan = \App\Models\KasusPneumonia::getTrenKasusBulanan($tahun);
         $trenGenderBulanan = \App\Models\KasusPneumonia::getTrenGenderBulanan($tahun);
         $trenUmurTahunan = \App\Models\KasusPneumonia::getTrenUmurTahunan($tahun);
+        $trenKematian = \App\Models\KasusPneumonia::getTrenKematianBulanan($tahun);
 
         // Memanggil Logika Model: Cakupan Per Puskesmas
         $rekapanPuskesmas = \App\Models\KasusPneumonia::getRekapanTahunanPerPuskesmas($tahun);
@@ -473,6 +479,10 @@ class PageController extends Controller
                 'kasus_umur' => [
                     'labels' => ['Bayi < 1 Tahun', 'Balita 1 - 5 Tahun'],
                     'values' => [$trenUmurTahunan['kurang_1'], $trenUmurTahunan['lebih_1']]
+                ],
+                'tren_kematian' => [
+                    'labels' => ['JAN', 'FEB', 'MAR', 'APR', 'MEI', 'JUN', 'JUL', 'AGU', 'SEP', 'OKT', 'NOV', 'DES'],
+                    'values' => $trenKematian
                 ]
             ]
         ]);
