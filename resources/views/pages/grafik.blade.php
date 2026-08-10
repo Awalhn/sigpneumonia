@@ -743,7 +743,7 @@
             datasets: [{
                 label: 'Incidence Rate (per 1000 Balita)',
                 data: masterDataGrafik.risiko_incidence_puskesmas,
-                backgroundColor: '#ef4444',
+                backgroundColor: '#3b82f6',
                 barPercentage: 0.6,
                 categoryPercentage: 0.8
             }]
@@ -760,7 +760,7 @@
             datasets: [{
                 label: 'Capaian IDL (%)',
                 data: masterDataGrafik.risiko_imunisasi_puskesmas,
-                backgroundColor: '#10b981',
+                backgroundColor: '#3b82f6',
                 barPercentage: 0.6,
                 categoryPercentage: 0.8
             }]
@@ -777,7 +777,7 @@
             datasets: [{
                 label: 'Cakupan PCV (%)',
                 data: masterDataGrafik.risiko_pcv_puskesmas,
-                backgroundColor: '#8b5cf6',
+                backgroundColor: '#3b82f6',
                 barPercentage: 0.6,
                 categoryPercentage: 0.8
             }]
@@ -811,7 +811,7 @@
             datasets: [{
                 label: 'Balita Gizi Buruk (%)',
                 data: masterDataGrafik.risiko_gizi_puskesmas,
-                backgroundColor: '#f59e0b',
+                backgroundColor: '#3b82f6',
                 barPercentage: 0.6,
                 categoryPercentage: 0.8
             }]
@@ -828,7 +828,7 @@
             datasets: [{
                 label: 'Kepadatan Penduduk (Jiwa/km²)',
                 data: masterDataGrafik.risiko_kepadatan_kecamatan,
-                backgroundColor: '#64748b',
+                backgroundColor: '#3b82f6',
                 barPercentage: 0.6,
                 categoryPercentage: 0.8
             }]
