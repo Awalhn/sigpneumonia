@@ -843,9 +843,15 @@
         document.getElementById('filterTahunFaktorRisiko').value = tahun; // Sync dropdown
         const btn = this;
         const icon = btn.querySelector('i');
+        const btnRisiko = document.getElementById('btnFilterFaktorRisiko');
+        const iconRisiko = btnRisiko ? btnRisiko.querySelector('i') : null;
         
         btn.disabled = true;
         icon.className = 'fas fa-spinner fa-spin';
+        if(btnRisiko && iconRisiko) {
+            btnRisiko.disabled = true;
+            iconRisiko.className = 'fas fa-spinner fa-spin';
+        }
 
         fetch(`{{ route('grafik.api_filter') }}?tahun=${tahun}`)
             .then(response => response.json())
@@ -885,6 +891,10 @@
             .finally(() => {
                 btn.disabled = false;
                 icon.className = 'fas fa-filter';
+                if(btnRisiko && iconRisiko) {
+                    btnRisiko.disabled = false;
+                    iconRisiko.className = 'fas fa-filter';
+                }
             });
     });
 
