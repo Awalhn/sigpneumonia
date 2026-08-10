@@ -242,7 +242,13 @@
 
 @push('scripts')
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
 <script>
+    Chart.register(ChartDataLabels);
+    Chart.defaults.set('plugins.datalabels', {
+        display: false
+    });
+
     let masterDataGrafik = @json($dataGrafik);
     const tahunAktifDefault = '{{ $tahunAktif }}';
 
@@ -272,6 +278,34 @@
             padding: {
                 top: 25,
                 right: 20
+            }
+        }
+    };
+
+    // Shared options specifically for Bar charts (Faktor Risiko)
+    const sharedBarOptions = {
+        ...sharedOptions,
+        layout: {
+            padding: {
+                top: 35, // Extra top padding for datalabels
+                right: 20
+            }
+        },
+        plugins: {
+            ...sharedOptions.plugins,
+            datalabels: {
+                display: true,
+                anchor: 'end',
+                align: 'top',
+                color: '#475569',
+                font: {
+                    family: 'Poppins',
+                    size: 11,
+                    weight: 600
+                },
+                formatter: function(value) {
+                    return Number.isInteger(value) ? value : parseFloat(value).toFixed(1);
+                }
             }
         }
     };
@@ -748,7 +782,7 @@
                 categoryPercentage: 0.8
             }]
         },
-        options: sharedOptions
+        options: sharedBarOptions
     });
 
     // Chart Risiko 2: Imunisasi Dasar Lengkap
@@ -765,7 +799,7 @@
                 categoryPercentage: 0.8
             }]
         },
-        options: sharedOptions
+        options: sharedBarOptions
     });
 
     // Chart Risiko 3: Vaksinasi PCV
@@ -782,7 +816,7 @@
                 categoryPercentage: 0.8
             }]
         },
-        options: sharedOptions
+        options: sharedBarOptions
     });
 
     // Chart Risiko 4: ASI Eksklusif
@@ -799,7 +833,7 @@
                 categoryPercentage: 0.8
             }]
         },
-        options: sharedOptions
+        options: sharedBarOptions
     });
 
     // Chart Risiko 5: Gizi Buruk
@@ -816,7 +850,7 @@
                 categoryPercentage: 0.8
             }]
         },
-        options: sharedOptions
+        options: sharedBarOptions
     });
 
     // Chart Risiko 6: Kepadatan Penduduk (Hanya Kecamatan)
@@ -833,7 +867,7 @@
                 categoryPercentage: 0.8
             }]
         },
-        options: sharedOptions
+        options: sharedBarOptions
     });
 
 
