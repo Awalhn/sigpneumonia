@@ -250,6 +250,7 @@
     });
 
     let masterDataGrafik = @json($dataGrafik);
+    let masterDataRisiko = @json($dataGrafik);
     const tahunAktifDefault = '{{ $tahunAktif }}';
 
     // Shared chart options
@@ -871,21 +872,14 @@
     });
 
 
-    // Handle AJAX Filter
+    // Handle AJAX Filter Kasus & Cakupan
     document.getElementById('btnFilterGrafik').addEventListener('click', function() {
         const tahun = document.getElementById('filterTahunGrafik').value;
-        document.getElementById('filterTahunFaktorRisiko').value = tahun; // Sync dropdown
         const btn = this;
         const icon = btn.querySelector('i');
-        const btnRisiko = document.getElementById('btnFilterFaktorRisiko');
-        const iconRisiko = btnRisiko ? btnRisiko.querySelector('i') : null;
         
         btn.disabled = true;
         icon.className = 'fas fa-spinner fa-spin';
-        if(btnRisiko && iconRisiko) {
-            btnRisiko.disabled = true;
-            iconRisiko.className = 'fas fa-spinner fa-spin';
-        }
 
         fetch(`{{ route('grafik.api_filter') }}?tahun=${tahun}`)
             .then(response => response.json())
@@ -915,6 +909,37 @@
 
                     // Update Puskesmas/Kecamatan dependent charts with current dropdown selection
                     applyAgregasiFilter();
+                }
+            })
+            .catch(err => {
+                console.error("Gagal memuat data grafik:", err);
+                alert("Terjadi kesalahan saat memuat data grafik.");
+            })
+            .finally(() => {
+                btn.disabled = false;
+                icon.className = 'fas fa-filter';
+            });
+    });
+
+    document.getElementById('btnResetGrafik').addEventListener('click', function() {
+        document.getElementById('filterTahunGrafik').value = tahunAktifDefault;
+        document.getElementById('btnFilterGrafik').click();
+    });
+
+    // Handle AJAX Filter Faktor Risiko
+    document.getElementById('btnFilterFaktorRisiko').addEventListener('click', function() {
+        const tahun = document.getElementById('filterTahunFaktorRisiko').value;
+        const btn = this;
+        const icon = btn.querySelector('i');
+        
+        btn.disabled = true;
+        icon.className = 'fas fa-spinner fa-spin';
+
+        fetch(`{{ route('grafik.api_filter') }}?tahun=${tahun}`)
+            .then(response => response.json())
+            .then(res => {
+                if(res.status === 'success') {
+                    masterDataRisiko = res.data; // Update master data
                     applyAgregasiFilter2();
                 }
             })
@@ -925,26 +950,7 @@
             .finally(() => {
                 btn.disabled = false;
                 icon.className = 'fas fa-filter';
-                if(btnRisiko && iconRisiko) {
-                    btnRisiko.disabled = false;
-                    iconRisiko.className = 'fas fa-filter';
-                }
             });
-    });
-
-    document.getElementById('btnResetGrafik').addEventListener('click', function() {
-        document.getElementById('filterTahunGrafik').value = tahunAktifDefault;
-        document.getElementById('filterTahunFaktorRisiko').value = tahunAktifDefault; // Sync dropdown
-        document.getElementById('btnFilterGrafik').click();
-    });
-
-    // Handle AJAX Filter Faktor Risiko
-    document.getElementById('btnFilterFaktorRisiko').addEventListener('click', function() {
-        const tahun = document.getElementById('filterTahunFaktorRisiko').value;
-        document.getElementById('filterTahunGrafik').value = tahun; // Sync dropdown
-        
-        // Trigger the main fetch logic
-        document.getElementById('btnFilterGrafik').click();
     });
 
     // Handle Reset Button Faktor Risiko
