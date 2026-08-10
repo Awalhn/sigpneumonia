@@ -734,6 +734,109 @@
         }
     });
 
+    // Chart Risiko 1: Incidence Rate
+    const ctxRisikoIncidence = document.getElementById('chartRisikoIncidence').getContext('2d');
+    let chartRisikoIncidenceInstance = new Chart(ctxRisikoIncidence, {
+        type: 'bar',
+        data: {
+            labels: masterDataGrafik.cakupan_puskesmas.labels,
+            datasets: [{
+                label: 'Incidence Rate (per 1000 Balita)',
+                data: masterDataGrafik.risiko_incidence_puskesmas,
+                backgroundColor: '#ef4444',
+                barPercentage: 0.6,
+                categoryPercentage: 0.8
+            }]
+        },
+        options: sharedOptions
+    });
+
+    // Chart Risiko 2: Imunisasi Dasar Lengkap
+    const ctxRisikoImunisasi = document.getElementById('chartRisikoImunisasi').getContext('2d');
+    let chartRisikoImunisasiInstance = new Chart(ctxRisikoImunisasi, {
+        type: 'bar',
+        data: {
+            labels: masterDataGrafik.cakupan_puskesmas.labels,
+            datasets: [{
+                label: 'Capaian IDL (%)',
+                data: masterDataGrafik.risiko_imunisasi_puskesmas,
+                backgroundColor: '#10b981',
+                barPercentage: 0.6,
+                categoryPercentage: 0.8
+            }]
+        },
+        options: sharedOptions
+    });
+
+    // Chart Risiko 3: Vaksinasi PCV
+    const ctxRisikoPcv = document.getElementById('chartRisikoPcv').getContext('2d');
+    let chartRisikoPcvInstance = new Chart(ctxRisikoPcv, {
+        type: 'bar',
+        data: {
+            labels: masterDataGrafik.cakupan_puskesmas.labels,
+            datasets: [{
+                label: 'Cakupan PCV (%)',
+                data: masterDataGrafik.risiko_pcv_puskesmas,
+                backgroundColor: '#8b5cf6',
+                barPercentage: 0.6,
+                categoryPercentage: 0.8
+            }]
+        },
+        options: sharedOptions
+    });
+
+    // Chart Risiko 4: ASI Eksklusif
+    const ctxRisikoAsi = document.getElementById('chartRisikoAsi').getContext('2d');
+    let chartRisikoAsiInstance = new Chart(ctxRisikoAsi, {
+        type: 'bar',
+        data: {
+            labels: masterDataGrafik.cakupan_puskesmas.labels,
+            datasets: [{
+                label: 'ASI Eksklusif (%)',
+                data: masterDataGrafik.risiko_asi_puskesmas,
+                backgroundColor: '#3b82f6',
+                barPercentage: 0.6,
+                categoryPercentage: 0.8
+            }]
+        },
+        options: sharedOptions
+    });
+
+    // Chart Risiko 5: Gizi Buruk
+    const ctxRisikoGizi = document.getElementById('chartRisikoGizi').getContext('2d');
+    let chartRisikoGiziInstance = new Chart(ctxRisikoGizi, {
+        type: 'bar',
+        data: {
+            labels: masterDataGrafik.cakupan_puskesmas.labels,
+            datasets: [{
+                label: 'Balita Gizi Buruk (%)',
+                data: masterDataGrafik.risiko_gizi_puskesmas,
+                backgroundColor: '#f59e0b',
+                barPercentage: 0.6,
+                categoryPercentage: 0.8
+            }]
+        },
+        options: sharedOptions
+    });
+
+    // Chart Risiko 6: Kepadatan Penduduk (Hanya Kecamatan)
+    const ctxRisikoKepadatan = document.getElementById('chartRisikoKepadatan').getContext('2d');
+    let chartRisikoKepadatanInstance = new Chart(ctxRisikoKepadatan, {
+        type: 'bar',
+        data: {
+            labels: masterDataGrafik.cakupan_kecamatan.labels,
+            datasets: [{
+                label: 'Kepadatan Penduduk (Jiwa/km²)',
+                data: masterDataGrafik.risiko_kepadatan_kecamatan,
+                backgroundColor: '#64748b',
+                barPercentage: 0.6,
+                categoryPercentage: 0.8
+            }]
+        },
+        options: sharedOptions
+    });
+
+
     // Handle AJAX Filter
     document.getElementById('btnFilterGrafik').addEventListener('click', function() {
         const tahun = document.getElementById('filterTahunGrafik').value;
@@ -771,6 +874,7 @@
 
                     // Update Puskesmas/Kecamatan dependent charts with current dropdown selection
                     applyAgregasiFilter();
+                    applyAgregasiFilter2();
                 }
             })
             .catch(err => {
@@ -912,18 +1016,38 @@
                 wrapperRisikoGizi.style.display = 'none';
                 wrapperRisikoKepadatan.style.display = 'none';
                 
+                const filterContainer2 = document.getElementById('filterAgregasiContainer2');
+                
                 if (radio.value === 'risiko_incidence') {
                     wrapperRisikoIncidence.style.display = 'block';
+                    filterContainer2.style.display = 'block';
+                    chartRisikoIncidenceInstance.resize();
+                    chartRisikoIncidenceInstance.update();
                 } else if (radio.value === 'risiko_imunisasi') {
                     wrapperRisikoImunisasi.style.display = 'block';
+                    filterContainer2.style.display = 'block';
+                    chartRisikoImunisasiInstance.resize();
+                    chartRisikoImunisasiInstance.update();
                 } else if (radio.value === 'risiko_pcv') {
                     wrapperRisikoPcv.style.display = 'block';
+                    filterContainer2.style.display = 'block';
+                    chartRisikoPcvInstance.resize();
+                    chartRisikoPcvInstance.update();
                 } else if (radio.value === 'risiko_asi') {
                     wrapperRisikoAsi.style.display = 'block';
+                    filterContainer2.style.display = 'block';
+                    chartRisikoAsiInstance.resize();
+                    chartRisikoAsiInstance.update();
                 } else if (radio.value === 'risiko_gizi') {
                     wrapperRisikoGizi.style.display = 'block';
+                    filterContainer2.style.display = 'block';
+                    chartRisikoGiziInstance.resize();
+                    chartRisikoGiziInstance.update();
                 } else if (radio.value === 'risiko_kepadatan') {
                     wrapperRisikoKepadatan.style.display = 'block';
+                    filterContainer2.style.display = 'none'; // Kepadatan tidak difilter per puskesmas
+                    chartRisikoKepadatanInstance.resize();
+                    chartRisikoKepadatanInstance.update();
                 }
             }
         });
@@ -952,16 +1076,46 @@
         }
     }
 
+    function applyAgregasiFilter2() {
+        const mode = document.getElementById('selectAgregasi2').value;
+        const labels = mode === 'kecamatan' ? masterDataGrafik.cakupan_kecamatan.labels : masterDataGrafik.cakupan_puskesmas.labels;
+
+        chartRisikoIncidenceInstance.data.labels = labels;
+        chartRisikoIncidenceInstance.data.datasets[0].data = mode === 'kecamatan' ? masterDataGrafik.risiko_incidence_kecamatan : masterDataGrafik.risiko_incidence_puskesmas;
+        chartRisikoIncidenceInstance.update();
+
+        chartRisikoImunisasiInstance.data.labels = labels;
+        chartRisikoImunisasiInstance.data.datasets[0].data = mode === 'kecamatan' ? masterDataGrafik.risiko_imunisasi_kecamatan : masterDataGrafik.risiko_imunisasi_puskesmas;
+        chartRisikoImunisasiInstance.update();
+
+        chartRisikoPcvInstance.data.labels = labels;
+        chartRisikoPcvInstance.data.datasets[0].data = mode === 'kecamatan' ? masterDataGrafik.risiko_pcv_kecamatan : masterDataGrafik.risiko_pcv_puskesmas;
+        chartRisikoPcvInstance.update();
+
+        chartRisikoAsiInstance.data.labels = labels;
+        chartRisikoAsiInstance.data.datasets[0].data = mode === 'kecamatan' ? masterDataGrafik.risiko_asi_kecamatan : masterDataGrafik.risiko_asi_puskesmas;
+        chartRisikoAsiInstance.update();
+
+        chartRisikoGiziInstance.data.labels = labels;
+        chartRisikoGiziInstance.data.datasets[0].data = mode === 'kecamatan' ? masterDataGrafik.risiko_gizi_kecamatan : masterDataGrafik.risiko_gizi_puskesmas;
+        chartRisikoGiziInstance.update();
+        
+        // Kepadatan Penduduk uses kecamatan statically.
+        chartRisikoKepadatanInstance.data.labels = masterDataGrafik.cakupan_kecamatan.labels;
+        chartRisikoKepadatanInstance.data.datasets[0].data = masterDataGrafik.risiko_kepadatan_kecamatan;
+        chartRisikoKepadatanInstance.update();
+    }
+
     document.getElementById('selectAgregasi1').addEventListener('change', function() {
-        // Sync with container 2 if needed
         document.getElementById('selectAgregasi2').value = this.value;
         applyAgregasiFilter();
+        applyAgregasiFilter2();
     });
 
     document.getElementById('selectAgregasi2').addEventListener('change', function() {
-        // Sync with container 1
         document.getElementById('selectAgregasi1').value = this.value;
         applyAgregasiFilter();
+        applyAgregasiFilter2();
     });
 
     // Drag to scroll functionality for chart wrappers
