@@ -840,6 +840,7 @@
     // Handle AJAX Filter
     document.getElementById('btnFilterGrafik').addEventListener('click', function() {
         const tahun = document.getElementById('filterTahunGrafik').value;
+        document.getElementById('filterTahunFaktorRisiko').value = tahun; // Sync dropdown
         const btn = this;
         const icon = btn.querySelector('i');
         
@@ -887,10 +888,25 @@
             });
     });
 
-    // Handle Reset Button
     document.getElementById('btnResetGrafik').addEventListener('click', function() {
         document.getElementById('filterTahunGrafik').value = tahunAktifDefault;
+        document.getElementById('filterTahunFaktorRisiko').value = tahunAktifDefault; // Sync dropdown
         document.getElementById('btnFilterGrafik').click();
+    });
+
+    // Handle AJAX Filter Faktor Risiko
+    document.getElementById('btnFilterFaktorRisiko').addEventListener('click', function() {
+        const tahun = document.getElementById('filterTahunFaktorRisiko').value;
+        document.getElementById('filterTahunGrafik').value = tahun; // Sync dropdown
+        
+        // Trigger the main fetch logic
+        document.getElementById('btnFilterGrafik').click();
+    });
+
+    // Handle Reset Button Faktor Risiko
+    document.getElementById('btnResetFaktorRisiko').addEventListener('click', function() {
+        document.getElementById('filterTahunFaktorRisiko').value = tahunAktifDefault;
+        document.getElementById('btnFilterFaktorRisiko').click();
     });
 
     // Layer switcher logic for Grafik sidebar
