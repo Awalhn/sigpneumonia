@@ -777,7 +777,7 @@
             labels: masterDataGrafik.cakupan_puskesmas.labels,
             datasets: [{
                 label: 'Incidence Rate (per 1000 Balita)',
-                data: masterDataGrafik.risiko_incidence_puskesmas,
+                data: masterDataRisiko.risiko_incidence_puskesmas,
                 backgroundColor: '#3b82f6',
                 barPercentage: 0.6,
                 categoryPercentage: 0.8
@@ -794,7 +794,7 @@
             labels: masterDataGrafik.cakupan_puskesmas.labels,
             datasets: [{
                 label: 'Capaian IDL (%)',
-                data: masterDataGrafik.risiko_imunisasi_puskesmas,
+                data: masterDataRisiko.risiko_imunisasi_puskesmas,
                 backgroundColor: '#3b82f6',
                 barPercentage: 0.6,
                 categoryPercentage: 0.8
@@ -811,7 +811,7 @@
             labels: masterDataGrafik.cakupan_puskesmas.labels,
             datasets: [{
                 label: 'Cakupan PCV (%)',
-                data: masterDataGrafik.risiko_pcv_puskesmas,
+                data: masterDataRisiko.risiko_pcv_puskesmas,
                 backgroundColor: '#3b82f6',
                 barPercentage: 0.6,
                 categoryPercentage: 0.8
@@ -828,7 +828,7 @@
             labels: masterDataGrafik.cakupan_puskesmas.labels,
             datasets: [{
                 label: 'ASI Eksklusif (%)',
-                data: masterDataGrafik.risiko_asi_puskesmas,
+                data: masterDataRisiko.risiko_asi_puskesmas,
                 backgroundColor: '#3b82f6',
                 barPercentage: 0.6,
                 categoryPercentage: 0.8
@@ -845,7 +845,7 @@
             labels: masterDataGrafik.cakupan_puskesmas.labels,
             datasets: [{
                 label: 'Balita Gizi Buruk (%)',
-                data: masterDataGrafik.risiko_gizi_puskesmas,
+                data: masterDataRisiko.risiko_gizi_puskesmas,
                 backgroundColor: '#3b82f6',
                 barPercentage: 0.6,
                 categoryPercentage: 0.8
@@ -862,7 +862,7 @@
             labels: masterDataGrafik.cakupan_kecamatan.labels,
             datasets: [{
                 label: 'Kepadatan Penduduk (Jiwa/km²)',
-                data: masterDataGrafik.risiko_kepadatan_kecamatan,
+                data: masterDataRisiko.risiko_kepadatan_kecamatan,
                 backgroundColor: '#3b82f6',
                 barPercentage: 0.6,
                 categoryPercentage: 0.8
@@ -1144,43 +1144,39 @@
 
     function applyAgregasiFilter2() {
         const mode = document.getElementById('selectAgregasi2').value;
-        const labels = mode === 'kecamatan' ? masterDataGrafik.cakupan_kecamatan.labels : masterDataGrafik.cakupan_puskesmas.labels;
+        const labels = mode === 'kecamatan' ? masterDataRisiko.cakupan_kecamatan.labels : masterDataRisiko.cakupan_puskesmas.labels;
 
         chartRisikoIncidenceInstance.data.labels = labels;
-        chartRisikoIncidenceInstance.data.datasets[0].data = mode === 'kecamatan' ? masterDataGrafik.risiko_incidence_kecamatan : masterDataGrafik.risiko_incidence_puskesmas;
+        chartRisikoIncidenceInstance.data.datasets[0].data = mode === 'kecamatan' ? masterDataRisiko.risiko_incidence_kecamatan : masterDataRisiko.risiko_incidence_puskesmas;
         chartRisikoIncidenceInstance.update();
 
         chartRisikoImunisasiInstance.data.labels = labels;
-        chartRisikoImunisasiInstance.data.datasets[0].data = mode === 'kecamatan' ? masterDataGrafik.risiko_imunisasi_kecamatan : masterDataGrafik.risiko_imunisasi_puskesmas;
+        chartRisikoImunisasiInstance.data.datasets[0].data = mode === 'kecamatan' ? masterDataRisiko.risiko_imunisasi_kecamatan : masterDataRisiko.risiko_imunisasi_puskesmas;
         chartRisikoImunisasiInstance.update();
 
         chartRisikoPcvInstance.data.labels = labels;
-        chartRisikoPcvInstance.data.datasets[0].data = mode === 'kecamatan' ? masterDataGrafik.risiko_pcv_kecamatan : masterDataGrafik.risiko_pcv_puskesmas;
+        chartRisikoPcvInstance.data.datasets[0].data = mode === 'kecamatan' ? masterDataRisiko.risiko_pcv_kecamatan : masterDataRisiko.risiko_pcv_puskesmas;
         chartRisikoPcvInstance.update();
 
         chartRisikoAsiInstance.data.labels = labels;
-        chartRisikoAsiInstance.data.datasets[0].data = mode === 'kecamatan' ? masterDataGrafik.risiko_asi_kecamatan : masterDataGrafik.risiko_asi_puskesmas;
+        chartRisikoAsiInstance.data.datasets[0].data = mode === 'kecamatan' ? masterDataRisiko.risiko_asi_kecamatan : masterDataRisiko.risiko_asi_puskesmas;
         chartRisikoAsiInstance.update();
 
         chartRisikoGiziInstance.data.labels = labels;
-        chartRisikoGiziInstance.data.datasets[0].data = mode === 'kecamatan' ? masterDataGrafik.risiko_gizi_kecamatan : masterDataGrafik.risiko_gizi_puskesmas;
+        chartRisikoGiziInstance.data.datasets[0].data = mode === 'kecamatan' ? masterDataRisiko.risiko_gizi_kecamatan : masterDataRisiko.risiko_gizi_puskesmas;
         chartRisikoGiziInstance.update();
         
         // Kepadatan Penduduk uses kecamatan statically.
-        chartRisikoKepadatanInstance.data.labels = masterDataGrafik.cakupan_kecamatan.labels;
-        chartRisikoKepadatanInstance.data.datasets[0].data = masterDataGrafik.risiko_kepadatan_kecamatan;
+        chartRisikoKepadatanInstance.data.labels = masterDataRisiko.cakupan_kecamatan.labels;
+        chartRisikoKepadatanInstance.data.datasets[0].data = masterDataRisiko.risiko_kepadatan_kecamatan;
         chartRisikoKepadatanInstance.update();
     }
 
     document.getElementById('selectAgregasi1').addEventListener('change', function() {
-        document.getElementById('selectAgregasi2').value = this.value;
         applyAgregasiFilter();
-        applyAgregasiFilter2();
     });
 
     document.getElementById('selectAgregasi2').addEventListener('change', function() {
-        document.getElementById('selectAgregasi1').value = this.value;
-        applyAgregasiFilter();
         applyAgregasiFilter2();
     });
 
