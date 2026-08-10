@@ -94,7 +94,7 @@
                         </div>
 
                         {{-- Wrapper Chart 5 (Kelompok Umur - Pie Chart) --}}
-                        <div id="wrapperUmur" style="position: relative; height: 460px; width: 100%; display: none; padding-bottom: 10px; display: flex; justify-content: center; align-items: center;">
+                        <div id="wrapperUmur" style="position: relative; height: 460px; width: 100%; display: none; padding-bottom: 10px; justify-content: center; align-items: center;">
                             <div style="width: 100%; max-width: 450px; height: 100%;">
                                 <canvas id="chartUmur"></canvas>
                             </div>
