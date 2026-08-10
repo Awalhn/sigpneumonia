@@ -426,6 +426,78 @@ class KasusPneumonia extends Model
     }
 
     /**
+     * Logika Model: Agregasi Rekapan Tahunan Per Kecamatan
+     */
+    public static function getRekapanTahunanPerKecamatan($tahun)
+    {
+        // Ambil rekapan per puskesmas
+        $rekapanPuskesmas = self::getRekapanTahunanPerPuskesmas($tahun);
+        
+        $rekapanKecamatan = [];
+
+        foreach ($rekapanPuskesmas as $rekapan) {
+            $kecamatan = $rekapan['puskesmas']->kecamatan;
+            
+            if (!isset($rekapanKecamatan[$kecamatan])) {
+                $rekapanKecamatan[$kecamatan] = [
+                    'kecamatan' => $kecamatan,
+                    'target' => 0,
+                    'populasi' => 0,
+                    'p_kurang_1_l' => 0,
+                    'p_kurang_1_p' => 0,
+                    'p_1_5_l' => 0,
+                    'p_1_5_p' => 0,
+                    'pb_kurang_1_l' => 0,
+                    'pb_kurang_1_p' => 0,
+                    'pb_1_5_l' => 0,
+                    'pb_1_5_p' => 0,
+                    'sub_kurang_1_l' => 0,
+                    'sub_kurang_1_p' => 0,
+                    'sub_1_5_l' => 0,
+                    'sub_1_5_p' => 0,
+                    'subtotal_l' => 0,
+                    'subtotal_p' => 0,
+                    'total_kasus' => 0,
+                    'kematian' => 0,
+                ];
+            }
+
+            // Akumulasi sum
+            $rekapanKecamatan[$kecamatan]['target'] += $rekapan['target'];
+            $rekapanKecamatan[$kecamatan]['populasi'] += $rekapan['populasi'];
+            $rekapanKecamatan[$kecamatan]['p_kurang_1_l'] += $rekapan['p_kurang_1_l'];
+            $rekapanKecamatan[$kecamatan]['p_kurang_1_p'] += $rekapan['p_kurang_1_p'];
+            $rekapanKecamatan[$kecamatan]['p_1_5_l'] += $rekapan['p_1_5_l'];
+            $rekapanKecamatan[$kecamatan]['p_1_5_p'] += $rekapan['p_1_5_p'];
+            $rekapanKecamatan[$kecamatan]['pb_kurang_1_l'] += $rekapan['pb_kurang_1_l'];
+            $rekapanKecamatan[$kecamatan]['pb_kurang_1_p'] += $rekapan['pb_kurang_1_p'];
+            $rekapanKecamatan[$kecamatan]['pb_1_5_l'] += $rekapan['pb_1_5_l'];
+            $rekapanKecamatan[$kecamatan]['pb_1_5_p'] += $rekapan['pb_1_5_p'];
+            $rekapanKecamatan[$kecamatan]['sub_kurang_1_l'] += $rekapan['sub_kurang_1_l'];
+            $rekapanKecamatan[$kecamatan]['sub_kurang_1_p'] += $rekapan['sub_kurang_1_p'];
+            $rekapanKecamatan[$kecamatan]['sub_1_5_l'] += $rekapan['sub_1_5_l'];
+            $rekapanKecamatan[$kecamatan]['sub_1_5_p'] += $rekapan['sub_1_5_p'];
+            $rekapanKecamatan[$kecamatan]['subtotal_l'] += $rekapan['subtotal_l'];
+            $rekapanKecamatan[$kecamatan]['subtotal_p'] += $rekapan['subtotal_p'];
+            $rekapanKecamatan[$kecamatan]['total_kasus'] += $rekapan['total_kasus'];
+            $rekapanKecamatan[$kecamatan]['kematian'] += $rekapan['kematian'];
+        }
+
+        // Kalkulasi ulang IR dan Cakupan per Kecamatan
+        foreach ($rekapanKecamatan as &$rekapan) {
+            $populasi = $rekapan['populasi'];
+            $target = $rekapan['target'];
+            $totalKasus = $rekapan['total_kasus'];
+            
+            $rekapan['incidence_rate'] = $populasi > 0 ? round(($totalKasus / $populasi) * 1000, 1) : 0;
+            $rekapan['cakupan'] = $target > 0 ? round(($totalKasus / $target) * 100, 1) : 0;
+        }
+
+        // Return array re-indexed
+        return array_values($rekapanKecamatan);
+    }
+
+    /**
      * Logika Model: Agregasi Rekapan Tahunan untuk 1 Puskesmas Spesifik
      */
     public static function getRekapanTahunanPuskesmasId($tahun, $puskesmasId)

@@ -377,16 +377,34 @@ class PageController extends Controller
         $valuesCakupan = [];
         $valuesLaki = [];
         $valuesPerempuan = [];
+        $kecamatanCakupan = [];
 
         foreach ($rekapanPuskesmas as $rekapan) {
             // Bersihkan label jika terlalu panjang, misal "Puskesmas Kencong" -> "Kencong"
             $nama = str_replace(['Puskesmas ', 'Puskesmas'], '', $rekapan['puskesmas']->nama_puskesmas);
             $labelsCakupan[] = trim($nama);
+            $kecamatanCakupan[] = $rekapan['puskesmas']->kecamatan;
             $valuesCakupan[] = $rekapan['cakupan'];
             $valuesLaki[] = $rekapan['subtotal_l'];
             $valuesPerempuan[] = $rekapan['subtotal_p'];
         }
         $standarTarget = \App\Models\IndikatorTahunan::getStandarTahun($tahun);
+        
+        // Memanggil Logika Model: Cakupan Per Kecamatan
+        $rekapanKecamatan = \App\Models\KasusPneumonia::getRekapanTahunanPerKecamatan($tahun);
+        $labelsKecamatan = [];
+        $valuesCakupanKec = [];
+        $valuesLakiKec = [];
+        $valuesPerempuanKec = [];
+        $standarTargetKec = [];
+        
+        foreach ($rekapanKecamatan as $rekapan) {
+            $labelsKecamatan[] = $rekapan['kecamatan'];
+            $valuesCakupanKec[] = $rekapan['cakupan'];
+            $valuesLakiKec[] = $rekapan['subtotal_l'];
+            $valuesPerempuanKec[] = $rekapan['subtotal_p'];
+            $standarTargetKec[] = $standarTarget; // same standard across the board
+        }
 
         $dataGrafik = [
             'tren_cakupan' => [
@@ -400,13 +418,24 @@ class PageController extends Controller
             ],
             'cakupan_puskesmas' => [
                 'labels' => $labelsCakupan,
+                'kecamatan' => $kecamatanCakupan,
                 'values' => $valuesCakupan,
+                'standar' => $standarTarget,
+            ],
+            'cakupan_kecamatan' => [
+                'labels' => $labelsKecamatan,
+                'values' => $valuesCakupanKec,
                 'standar' => $standarTarget,
             ],
             'kasus_gender' => [
                 'labels' => $labelsCakupan,
                 'values_l' => $valuesLaki,
                 'values_p' => $valuesPerempuan,
+            ],
+            'kasus_gender_kecamatan' => [
+                'labels' => $labelsKecamatan,
+                'values_l' => $valuesLakiKec,
+                'values_p' => $valuesPerempuanKec,
             ],
             'kasus_umur' => [
                 'labels' => ['Bayi < 1 Tahun', 'Balita 1 - 5 Tahun'],
@@ -444,15 +473,33 @@ class PageController extends Controller
         $valuesCakupan = [];
         $valuesLaki = [];
         $valuesPerempuan = [];
+        $kecamatanCakupan = [];
 
         foreach ($rekapanPuskesmas as $rekapan) {
             $nama = str_replace(['Puskesmas ', 'Puskesmas'], '', $rekapan['puskesmas']->nama_puskesmas);
             $labelsCakupan[] = trim($nama);
+            $kecamatanCakupan[] = $rekapan['puskesmas']->kecamatan;
             $valuesCakupan[] = $rekapan['cakupan'];
             $valuesLaki[] = $rekapan['subtotal_l'];
             $valuesPerempuan[] = $rekapan['subtotal_p'];
         }
         $standarTarget = \App\Models\IndikatorTahunan::getStandarTahun($tahun);
+        
+        // Memanggil Logika Model: Cakupan Per Kecamatan
+        $rekapanKecamatan = \App\Models\KasusPneumonia::getRekapanTahunanPerKecamatan($tahun);
+        $labelsKecamatan = [];
+        $valuesCakupanKec = [];
+        $valuesLakiKec = [];
+        $valuesPerempuanKec = [];
+        $standarTargetKec = [];
+        
+        foreach ($rekapanKecamatan as $rekapan) {
+            $labelsKecamatan[] = $rekapan['kecamatan'];
+            $valuesCakupanKec[] = $rekapan['cakupan'];
+            $valuesLakiKec[] = $rekapan['subtotal_l'];
+            $valuesPerempuanKec[] = $rekapan['subtotal_p'];
+            $standarTargetKec[] = $standarTarget;
+        }
 
         return response()->json([
             'status' => 'success',
@@ -468,13 +515,24 @@ class PageController extends Controller
                 ],
                 'cakupan_puskesmas' => [
                     'labels' => $labelsCakupan,
+                    'kecamatan' => $kecamatanCakupan,
                     'values' => $valuesCakupan,
+                    'standar' => $standarTarget,
+                ],
+                'cakupan_kecamatan' => [
+                    'labels' => $labelsKecamatan,
+                    'values' => $valuesCakupanKec,
                     'standar' => $standarTarget,
                 ],
                 'kasus_gender' => [
                     'labels' => $labelsCakupan,
                     'values_l' => $valuesLaki,
                     'values_p' => $valuesPerempuan,
+                ],
+                'kasus_gender_kecamatan' => [
+                    'labels' => $labelsKecamatan,
+                    'values_l' => $valuesLakiKec,
+                    'values_p' => $valuesPerempuanKec,
                 ],
                 'kasus_umur' => [
                     'labels' => ['Bayi < 1 Tahun', 'Balita 1 - 5 Tahun'],

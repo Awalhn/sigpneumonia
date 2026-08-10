@@ -64,15 +64,25 @@
                     </aside>
 
                     {{-- Chart Container --}}
-                    <div class="map-container" style="border-radius: 10px; border: 1px solid var(--gray-200); padding: 1.5rem; background: #f8fafc; min-height: 500px;">
+                    <div class="map-container" style="border-radius: 10px; border: 1px solid var(--gray-200); padding: 1.5rem; background: #f8fafc; min-height: 500px; position: relative;">
                         
+                        {{-- Select Agregasi Puskesmas/Kecamatan --}}
+                        <div id="filterAgregasiContainer1" style="display: none; position: absolute; top: 0.5rem; left: 0; width: 100%; padding-right: 1.5rem; z-index: 10; pointer-events: none;">
+                            <div style="display: flex; justify-content: flex-end; width: 100%; pointer-events: auto;">
+                                <select id="selectAgregasi1" style="width: 200px; padding: 0.5rem 1rem; border: 1px solid var(--gray-300); border-radius: 6px; font-size: 0.85rem; outline: none; cursor: pointer; background-color: white; box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
+                                    <option value="puskesmas">Puskesmas</option>
+                                    <option value="kecamatan">Kecamatan</option>
+                                </select>
+                            </div>
+                        </div>
+
                         {{-- Wrapper Chart 1 (Tren Kasus Bulanan) --}}
-                        <div id="wrapperTren" style="position: relative; height: 450px; width: 100%;">
+                        <div id="wrapperTren" style="position: relative; height: 450px; width: 100%; margin-top: 1.5rem;">
                             <canvas id="chartTrenCakupan"></canvas>
                         </div>
 
                         {{-- Wrapper Chart 2 (Cakupan per Puskesmas) --}}
-                        <div id="wrapperCakupan" style="position: relative; height: 460px; width: 100%; overflow-x: auto; display: none; padding-bottom: 10px;">
+                        <div id="wrapperCakupan" style="position: relative; height: 460px; width: 100%; overflow-x: auto; display: none; padding-bottom: 10px; margin-top: 1.5rem;">
                             {{-- Min-width besar agar 50 puskesmas tidak sempit --}}
                             <div style="min-width: 2000px; height: 100%;">
                                 <canvas id="chartCakupanPuskesmas"></canvas>
@@ -80,28 +90,28 @@
                         </div>
 
                         {{-- Wrapper Chart 3 (Gender per Puskesmas) --}}
-                        <div id="wrapperGender" style="position: relative; height: 460px; width: 100%; overflow-x: auto; display: none; padding-bottom: 10px;">
+                        <div id="wrapperGender" style="position: relative; height: 460px; width: 100%; overflow-x: auto; display: none; padding-bottom: 10px; margin-top: 1.5rem;">
                             <div style="min-width: 2500px; height: 100%;">
                                 <canvas id="chartGenderPuskesmas"></canvas>
                             </div>
                         </div>
 
                         {{-- Wrapper Chart 4 (Gender per Bulan) --}}
-                        <div id="wrapperGenderBulanan" style="position: relative; height: 460px; width: 100%; overflow-x: auto; display: none; padding-bottom: 10px;">
+                        <div id="wrapperGenderBulanan" style="position: relative; height: 460px; width: 100%; overflow-x: auto; display: none; padding-bottom: 10px; margin-top: 1.5rem;">
                             <div style="min-width: 1000px; height: 100%;">
                                 <canvas id="chartGenderBulanan"></canvas>
                             </div>
                         </div>
 
                         {{-- Wrapper Chart 5 (Kelompok Umur - Pie Chart) --}}
-                        <div id="wrapperUmur" style="position: relative; height: 460px; width: 100%; display: none; padding-bottom: 10px; justify-content: center; align-items: center;">
+                        <div id="wrapperUmur" style="position: relative; height: 460px; width: 100%; display: none; padding-bottom: 10px; justify-content: center; align-items: center; margin-top: 1.5rem;">
                             <div style="width: 100%; max-width: 450px; height: 100%;">
                                 <canvas id="chartUmur"></canvas>
                             </div>
                         </div>
 
                         {{-- Wrapper Chart 6 (Kematian per Bulan) --}}
-                        <div id="wrapperKematian" style="position: relative; height: 460px; width: 100%; overflow-x: auto; display: none; padding-bottom: 10px;">
+                        <div id="wrapperKematian" style="position: relative; height: 460px; width: 100%; overflow-x: auto; display: none; padding-bottom: 10px; margin-top: 1.5rem;">
                             <div style="min-width: 1000px; height: 100%;">
                                 <canvas id="chartKematian"></canvas>
                             </div>
@@ -142,13 +152,9 @@
                     {{-- Sidebar Layer --}}
                     <aside class="map-sidebar">
                         <h3 class="map-sidebar-title"><i class="fas fa-layer-group"></i> Kategori Faktor Risiko</h3>
-                        <div class="layer-risiko-option active" data-layer="risiko_asi" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; border-radius: 8px; cursor: pointer; margin-bottom: 0.25rem; transition: background 0.2s; background: var(--primary-50); border-left: 3px solid var(--primary-500);">
-                            <input type="radio" name="layerFaktorRisiko" id="layerRisikoAsi" value="risiko_asi" checked style="accent-color: var(--primary-500);">
-                            <label for="layerRisikoAsi" style="font-size: 0.875rem; font-weight: 500; color: var(--gray-700); cursor: pointer; width: 100%;">Cakupan ASI Eksklusif</label>
-                        </div>
-                        <div class="layer-risiko-option" data-layer="risiko_gizi" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; border-radius: 8px; cursor: pointer; margin-bottom: 0.25rem; transition: background 0.2s;">
-                            <input type="radio" name="layerFaktorRisiko" id="layerRisikoGizi" value="risiko_gizi" style="accent-color: var(--primary-500);">
-                            <label for="layerRisikoGizi" style="font-size: 0.875rem; font-weight: 500; color: var(--gray-700); cursor: pointer; width: 100%;">Balita Gizi Buruk</label>
+                        <div class="layer-risiko-option active" data-layer="risiko_incidence" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; border-radius: 8px; cursor: pointer; margin-bottom: 0.25rem; transition: background 0.2s; background: var(--primary-50); border-left: 3px solid var(--primary-500);">
+                            <input type="radio" name="layerFaktorRisiko" id="layerRisikoIncidence" value="risiko_incidence" checked style="accent-color: var(--primary-500);">
+                            <label for="layerRisikoIncidence" style="font-size: 0.875rem; font-weight: 500; color: var(--gray-700); cursor: pointer; width: 100%;">Incidence Rate</label>
                         </div>
                         <div class="layer-risiko-option" data-layer="risiko_imunisasi" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; border-radius: 8px; cursor: pointer; margin-bottom: 0.25rem; transition: background 0.2s;">
                             <input type="radio" name="layerFaktorRisiko" id="layerRisikoImunisasi" value="risiko_imunisasi" style="accent-color: var(--primary-500);">
@@ -158,6 +164,14 @@
                             <input type="radio" name="layerFaktorRisiko" id="layerRisikoPcv" value="risiko_pcv" style="accent-color: var(--primary-500);">
                             <label for="layerRisikoPcv" style="font-size: 0.875rem; font-weight: 500; color: var(--gray-700); cursor: pointer; width: 100%;">Vaksinasi PCV</label>
                         </div>
+                        <div class="layer-risiko-option" data-layer="risiko_asi" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; border-radius: 8px; cursor: pointer; margin-bottom: 0.25rem; transition: background 0.2s;">
+                            <input type="radio" name="layerFaktorRisiko" id="layerRisikoAsi" value="risiko_asi" style="accent-color: var(--primary-500);">
+                            <label for="layerRisikoAsi" style="font-size: 0.875rem; font-weight: 500; color: var(--gray-700); cursor: pointer; width: 100%;">Pemberian ASI Eksklusif</label>
+                        </div>
+                        <div class="layer-risiko-option" data-layer="risiko_gizi" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; border-radius: 8px; cursor: pointer; margin-bottom: 0.25rem; transition: background 0.2s;">
+                            <input type="radio" name="layerFaktorRisiko" id="layerRisikoGizi" value="risiko_gizi" style="accent-color: var(--primary-500);">
+                            <label for="layerRisikoGizi" style="font-size: 0.875rem; font-weight: 500; color: var(--gray-700); cursor: pointer; width: 100%;">Balita Gizi Buruk (Underweight)</label>
+                        </div>
                         <div class="layer-risiko-option" data-layer="risiko_kepadatan" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; border-radius: 8px; cursor: pointer; margin-bottom: 0.25rem; transition: background 0.2s;">
                             <input type="radio" name="layerFaktorRisiko" id="layerRisikoKepadatan" value="risiko_kepadatan" style="accent-color: var(--primary-500);">
                             <label for="layerRisikoKepadatan" style="font-size: 0.875rem; font-weight: 500; color: var(--gray-700); cursor: pointer; width: 100%;">Kepadatan Penduduk</label>
@@ -165,37 +179,54 @@
                     </aside>
 
                     {{-- Chart Container --}}
-                    <div class="map-container" style="border-radius: 10px; border: 1px solid var(--gray-200); padding: 1.5rem; background: #f8fafc; min-height: 500px; display: flex; flex-direction: column; justify-content: center; align-items: center;">
+                    <div class="map-container" style="border-radius: 10px; border: 1px solid var(--gray-200); padding: 1.5rem; background: #f8fafc; min-height: 500px; display: flex; flex-direction: column; justify-content: flex-start; align-items: center; position: relative;">
                         
-                        {{-- Wrapper Chart 1 (ASI Eksklusif) --}}
-                        <div id="wrapperRisikoAsi" style="position: relative; height: 460px; width: 100%; overflow-x: auto; padding-bottom: 10px;">
-                            <div style="min-width: 2000px; height: 100%;">
-                                <canvas id="chartRisikoAsi"></canvas>
+                        {{-- Select Agregasi Puskesmas/Kecamatan --}}
+                        <div id="filterAgregasiContainer2" style="position: absolute; top: 0.5rem; left: 0; width: 100%; padding-right: 1.5rem; z-index: 10; pointer-events: none;">
+                            <div style="display: flex; justify-content: flex-end; width: 100%; pointer-events: auto;">
+                                <select id="selectAgregasi2" style="width: 200px; padding: 0.5rem 1rem; border: 1px solid var(--gray-300); border-radius: 6px; font-size: 0.85rem; outline: none; cursor: pointer; background-color: white; box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
+                                    <option value="puskesmas">Puskesmas</option>
+                                    <option value="kecamatan">Kecamatan</option>
+                                </select>
                             </div>
                         </div>
 
-                        {{-- Wrapper Chart 2 (Gizi Buruk) --}}
-                        <div id="wrapperRisikoGizi" style="position: relative; height: 460px; width: 100%; overflow-x: auto; display: none; padding-bottom: 10px;">
+                        {{-- Wrapper Chart 1 (Incidence Rate) --}}
+                        <div id="wrapperRisikoIncidence" style="position: relative; height: 460px; width: 100%; overflow-x: auto; padding-bottom: 10px;">
                             <div style="min-width: 2000px; height: 100%;">
-                                <canvas id="chartRisikoGizi"></canvas>
+                                <canvas id="chartRisikoIncidence"></canvas>
                             </div>
                         </div>
 
-                        {{-- Wrapper Chart 3 (Imunisasi) --}}
+                        {{-- Wrapper Chart 2 (Imunisasi) --}}
                         <div id="wrapperRisikoImunisasi" style="position: relative; height: 460px; width: 100%; overflow-x: auto; display: none; padding-bottom: 10px;">
                             <div style="min-width: 2000px; height: 100%;">
                                 <canvas id="chartRisikoImunisasi"></canvas>
                             </div>
                         </div>
 
-                        {{-- Wrapper Chart 4 (Vaksinasi PCV) --}}
+                        {{-- Wrapper Chart 3 (Vaksinasi PCV) --}}
                         <div id="wrapperRisikoPcv" style="position: relative; height: 460px; width: 100%; overflow-x: auto; display: none; padding-bottom: 10px;">
                             <div style="min-width: 2000px; height: 100%;">
                                 <canvas id="chartRisikoPcv"></canvas>
                             </div>
                         </div>
 
-                        {{-- Wrapper Chart 5 (Kepadatan Penduduk) --}}
+                        {{-- Wrapper Chart 4 (ASI Eksklusif) --}}
+                        <div id="wrapperRisikoAsi" style="position: relative; height: 460px; width: 100%; overflow-x: auto; display: none; padding-bottom: 10px;">
+                            <div style="min-width: 2000px; height: 100%;">
+                                <canvas id="chartRisikoAsi"></canvas>
+                            </div>
+                        </div>
+
+                        {{-- Wrapper Chart 5 (Gizi Buruk) --}}
+                        <div id="wrapperRisikoGizi" style="position: relative; height: 460px; width: 100%; overflow-x: auto; display: none; padding-bottom: 10px;">
+                            <div style="min-width: 2000px; height: 100%;">
+                                <canvas id="chartRisikoGizi"></canvas>
+                            </div>
+                        </div>
+
+                        {{-- Wrapper Chart 6 (Kepadatan Penduduk) --}}
                         <div id="wrapperRisikoKepadatan" style="position: relative; height: 460px; width: 100%; overflow-x: auto; display: none; padding-bottom: 10px;">
                             <div style="min-width: 1000px; height: 100%;">
                                 <canvas id="chartRisikoKepadatan"></canvas>
@@ -212,7 +243,7 @@
 @push('scripts')
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script>
-    const dataGrafik = @json($dataGrafik);
+    let masterDataGrafik = @json($dataGrafik);
     const tahunAktifDefault = '{{ $tahunAktif }}';
 
     // Shared chart options
@@ -250,10 +281,10 @@
     let chartTrenInstance = new Chart(ctxTren, {
         type: 'line',
         data: {
-            labels: dataGrafik.tren_cakupan.labels,
+            labels: masterDataGrafik.tren_cakupan.labels,
             datasets: [{
                 label: 'Total Kasus Bulanan',
-                data: dataGrafik.tren_cakupan.values,
+                data: masterDataGrafik.tren_cakupan.values,
                 borderColor: '#5B6ABF',
                 backgroundColor: 'transparent',
                 borderWidth: 2,
@@ -316,11 +347,11 @@
     let chartCakupanInstance = new Chart(ctxCakupan, {
         type: 'line',
         data: {
-            labels: dataGrafik.cakupan_puskesmas.labels,
+            labels: masterDataGrafik.cakupan_puskesmas.labels,
             datasets: [
                 {
                     label: 'Cakupan (%)',
-                    data: dataGrafik.cakupan_puskesmas.values,
+                    data: masterDataGrafik.cakupan_puskesmas.values,
                     borderColor: '#3b82f6', // Biru
                     backgroundColor: 'transparent',
                     borderWidth: 2.5,
@@ -333,7 +364,7 @@
                 },
                 {
                     label: 'Target',
-                    data: getTargetArray(dataGrafik.cakupan_puskesmas.labels.length, dataGrafik.cakupan_puskesmas.standar),
+                    data: getTargetArray(masterDataGrafik.cakupan_puskesmas.labels.length, masterDataGrafik.cakupan_puskesmas.standar),
                     borderColor: '#f97316', // Oranye/Merah
                     backgroundColor: 'transparent',
                     borderWidth: 2.5,
@@ -410,11 +441,11 @@
     let chartGenderInstance = new Chart(ctxGender, {
         type: 'bar',
         data: {
-            labels: dataGrafik.kasus_gender.labels,
+            labels: masterDataGrafik.kasus_gender.labels,
             datasets: [
                 {
                     label: 'L',
-                    data: dataGrafik.kasus_gender.values_l,
+                    data: masterDataGrafik.kasus_gender.values_l,
                     backgroundColor: '#3b82f6', // Biru untuk Laki-laki
                     borderColor: 'transparent',
                     borderWidth: 0,
@@ -423,7 +454,7 @@
                 },
                 {
                     label: 'P',
-                    data: dataGrafik.kasus_gender.values_p,
+                    data: masterDataGrafik.kasus_gender.values_p,
                     backgroundColor: '#ec4899', // Merah Muda untuk Perempuan
                     borderColor: 'transparent',
                     borderWidth: 0,
@@ -496,11 +527,11 @@
     let chartGenderBulananInstance = new Chart(ctxGenderBulanan, {
         type: 'bar',
         data: {
-            labels: dataGrafik.tren_gender_bulanan.labels,
+            labels: masterDataGrafik.tren_gender_bulanan.labels,
             datasets: [
                 {
                     label: 'L',
-                    data: dataGrafik.tren_gender_bulanan.values_l,
+                    data: masterDataGrafik.tren_gender_bulanan.values_l,
                     backgroundColor: '#3b82f6', // Biru untuk Laki-laki
                     borderColor: 'transparent',
                     borderWidth: 0,
@@ -509,7 +540,7 @@
                 },
                 {
                     label: 'P',
-                    data: dataGrafik.tren_gender_bulanan.values_p,
+                    data: masterDataGrafik.tren_gender_bulanan.values_p,
                     backgroundColor: '#ec4899', // Merah Muda untuk Perempuan
                     borderColor: 'transparent',
                     borderWidth: 0,
@@ -580,10 +611,10 @@
     let chartUmurInstance = new Chart(ctxUmur, {
         type: 'pie',
         data: {
-            labels: dataGrafik.kasus_umur.labels,
+            labels: masterDataGrafik.kasus_umur.labels,
             datasets: [
                 {
-                    data: dataGrafik.kasus_umur.values,
+                    data: masterDataGrafik.kasus_umur.values,
                     backgroundColor: [
                         '#8b5cf6', // Ungu untuk Bayi < 1 Tahun
                         '#10b981'  // Hijau untuk Balita 1 - 5 Tahun
@@ -634,11 +665,11 @@
     let chartKematianInstance = new Chart(ctxKematian, {
         type: 'bar',
         data: {
-            labels: dataGrafik.tren_kematian.labels,
+            labels: masterDataGrafik.tren_kematian.labels,
             datasets: [
                 {
                     label: 'Jumlah Kematian',
-                    data: dataGrafik.tren_kematian.values,
+                    data: masterDataGrafik.tren_kematian.values,
                     backgroundColor: '#ef4444', // Merah Kematian
                     borderColor: 'transparent',
                     borderWidth: 0,
@@ -716,37 +747,30 @@
             .then(response => response.json())
             .then(res => {
                 if(res.status === 'success') {
+                    masterDataGrafik = res.data; // Update master data
+
                     // Update Chart 1
-                    chartTrenInstance.data.datasets[0].data = res.data.tren_cakupan.values;
+                    chartTrenInstance.data.datasets[0].data = masterDataGrafik.tren_cakupan.values;
                     chartTrenInstance.update();
 
-                    // Update Chart 2
-                    chartCakupanInstance.data.labels = res.data.cakupan_puskesmas.labels;
-                    chartCakupanInstance.data.datasets[0].data = res.data.cakupan_puskesmas.values;
-                    chartCakupanInstance.data.datasets[1].data = getTargetArray(res.data.cakupan_puskesmas.labels.length, res.data.cakupan_puskesmas.standar);
-                    chartCakupanInstance.update();
-
-                    // Update Chart 3
-                    chartGenderInstance.data.labels = res.data.kasus_gender.labels;
-                    chartGenderInstance.data.datasets[0].data = res.data.kasus_gender.values_l;
-                    chartGenderInstance.data.datasets[1].data = res.data.kasus_gender.values_p;
-                    chartGenderInstance.update();
-
                     // Update Chart 4
-                    chartGenderBulananInstance.data.labels = res.data.tren_gender_bulanan.labels;
-                    chartGenderBulananInstance.data.datasets[0].data = res.data.tren_gender_bulanan.values_l;
-                    chartGenderBulananInstance.data.datasets[1].data = res.data.tren_gender_bulanan.values_p;
+                    chartGenderBulananInstance.data.labels = masterDataGrafik.tren_gender_bulanan.labels;
+                    chartGenderBulananInstance.data.datasets[0].data = masterDataGrafik.tren_gender_bulanan.values_l;
+                    chartGenderBulananInstance.data.datasets[1].data = masterDataGrafik.tren_gender_bulanan.values_p;
                     chartGenderBulananInstance.update();
 
                     // Update Chart 5
-                    chartUmurInstance.data.labels = res.data.kasus_umur.labels;
-                    chartUmurInstance.data.datasets[0].data = res.data.kasus_umur.values;
+                    chartUmurInstance.data.labels = masterDataGrafik.kasus_umur.labels;
+                    chartUmurInstance.data.datasets[0].data = masterDataGrafik.kasus_umur.values;
                     chartUmurInstance.update();
 
                     // Update Chart 6
-                    chartKematianInstance.data.labels = res.data.tren_kematian.labels;
-                    chartKematianInstance.data.datasets[0].data = res.data.tren_kematian.values;
+                    chartKematianInstance.data.labels = masterDataGrafik.tren_kematian.labels;
+                    chartKematianInstance.data.datasets[0].data = masterDataGrafik.tren_kematian.values;
                     chartKematianInstance.update();
+
+                    // Update Puskesmas/Kecamatan dependent charts with current dropdown selection
+                    applyAgregasiFilter();
                 }
             })
             .catch(err => {
@@ -788,7 +812,11 @@
                 const wrapperGenderBulanan = document.getElementById('wrapperGenderBulanan');
                 const wrapperUmur = document.getElementById('wrapperUmur');
                 const wrapperKematian = document.getElementById('wrapperKematian');
+                const filterContainer1 = document.getElementById('filterAgregasiContainer1');
                 
+                // Hide filter container by default
+                filterContainer1.style.display = 'none';
+
                 if (radio.value === 'tren_kasus') {
                     wrapperTren.style.display = 'block';
                     wrapperCakupan.style.display = 'none';
@@ -805,7 +833,9 @@
                     wrapperGenderBulanan.style.display = 'none';
                     wrapperUmur.style.display = 'none';
                     wrapperKematian.style.display = 'none';
+                    filterContainer1.style.display = 'block';
                     chartCakupanInstance.reset();
+                    chartCakupanInstance.resize();
                     chartCakupanInstance.update();
                 } else if (radio.value === 'tren_gender') {
                     wrapperTren.style.display = 'none';
@@ -814,7 +844,9 @@
                     wrapperGenderBulanan.style.display = 'none';
                     wrapperUmur.style.display = 'none';
                     wrapperKematian.style.display = 'none';
+                    filterContainer1.style.display = 'block';
                     chartGenderInstance.reset();
+                    chartGenderInstance.resize();
                     chartGenderInstance.update();
                 } else if (radio.value === 'tren_gender_bulanan') {
                     wrapperTren.style.display = 'none';
@@ -865,45 +897,101 @@
                 radio.checked = true;
                 
                 // Toggle Canvas Display
-                const wrapperRisikoAsi = document.getElementById('wrapperRisikoAsi');
-                const wrapperRisikoGizi = document.getElementById('wrapperRisikoGizi');
+                const wrapperRisikoIncidence = document.getElementById('wrapperRisikoIncidence');
                 const wrapperRisikoImunisasi = document.getElementById('wrapperRisikoImunisasi');
                 const wrapperRisikoPcv = document.getElementById('wrapperRisikoPcv');
+                const wrapperRisikoAsi = document.getElementById('wrapperRisikoAsi');
+                const wrapperRisikoGizi = document.getElementById('wrapperRisikoGizi');
                 const wrapperRisikoKepadatan = document.getElementById('wrapperRisikoKepadatan');
                 
-                if (radio.value === 'risiko_asi') {
-                    wrapperRisikoAsi.style.display = 'block';
-                    wrapperRisikoGizi.style.display = 'none';
-                    wrapperRisikoImunisasi.style.display = 'none';
-                    wrapperRisikoPcv.style.display = 'none';
-                    wrapperRisikoKepadatan.style.display = 'none';
-                } else if (radio.value === 'risiko_gizi') {
-                    wrapperRisikoAsi.style.display = 'none';
-                    wrapperRisikoGizi.style.display = 'block';
-                    wrapperRisikoImunisasi.style.display = 'none';
-                    wrapperRisikoPcv.style.display = 'none';
-                    wrapperRisikoKepadatan.style.display = 'none';
+                // Hide all wrappers
+                wrapperRisikoIncidence.style.display = 'none';
+                wrapperRisikoImunisasi.style.display = 'none';
+                wrapperRisikoPcv.style.display = 'none';
+                wrapperRisikoAsi.style.display = 'none';
+                wrapperRisikoGizi.style.display = 'none';
+                wrapperRisikoKepadatan.style.display = 'none';
+                
+                if (radio.value === 'risiko_incidence') {
+                    wrapperRisikoIncidence.style.display = 'block';
                 } else if (radio.value === 'risiko_imunisasi') {
-                    wrapperRisikoAsi.style.display = 'none';
-                    wrapperRisikoGizi.style.display = 'none';
                     wrapperRisikoImunisasi.style.display = 'block';
-                    wrapperRisikoPcv.style.display = 'none';
-                    wrapperRisikoKepadatan.style.display = 'none';
                 } else if (radio.value === 'risiko_pcv') {
-                    wrapperRisikoAsi.style.display = 'none';
-                    wrapperRisikoGizi.style.display = 'none';
-                    wrapperRisikoImunisasi.style.display = 'none';
                     wrapperRisikoPcv.style.display = 'block';
-                    wrapperRisikoKepadatan.style.display = 'none';
+                } else if (radio.value === 'risiko_asi') {
+                    wrapperRisikoAsi.style.display = 'block';
+                } else if (radio.value === 'risiko_gizi') {
+                    wrapperRisikoGizi.style.display = 'block';
                 } else if (radio.value === 'risiko_kepadatan') {
-                    wrapperRisikoAsi.style.display = 'none';
-                    wrapperRisikoGizi.style.display = 'none';
-                    wrapperRisikoImunisasi.style.display = 'none';
-                    wrapperRisikoPcv.style.display = 'none';
                     wrapperRisikoKepadatan.style.display = 'block';
                 }
             }
         });
     });
+
+    // Agregasi Filter Logic (Dropdown)
+    function applyAgregasiFilter() {
+        const mode = document.getElementById('selectAgregasi1').value; // 'puskesmas' or 'kecamatan'
+        
+        // 1. Chart Cakupan
+        const cakupanData = mode === 'kecamatan' ? masterDataGrafik.cakupan_kecamatan : masterDataGrafik.cakupan_puskesmas;
+        if (cakupanData) {
+            chartCakupanInstance.data.labels = cakupanData.labels;
+            chartCakupanInstance.data.datasets[0].data = cakupanData.values;
+            chartCakupanInstance.data.datasets[1].data = getTargetArray(cakupanData.labels.length, cakupanData.standar);
+            chartCakupanInstance.update();
+        }
+
+        // 2. Chart Gender per Lokasi
+        const genderData = mode === 'kecamatan' ? masterDataGrafik.kasus_gender_kecamatan : masterDataGrafik.kasus_gender;
+        if (genderData) {
+            chartGenderInstance.data.labels = genderData.labels;
+            chartGenderInstance.data.datasets[0].data = genderData.values_l;
+            chartGenderInstance.data.datasets[1].data = genderData.values_p;
+            chartGenderInstance.update();
+        }
+    }
+
+    document.getElementById('selectAgregasi1').addEventListener('change', function() {
+        // Sync with container 2 if needed
+        document.getElementById('selectAgregasi2').value = this.value;
+        applyAgregasiFilter();
+    });
+
+    document.getElementById('selectAgregasi2').addEventListener('change', function() {
+        // Sync with container 1
+        document.getElementById('selectAgregasi1').value = this.value;
+        applyAgregasiFilter();
+    });
+
+    // Drag to scroll functionality for chart wrappers
+    document.querySelectorAll('[style*="overflow-x: auto"]').forEach(wrapper => {
+        let isDown = false;
+        let startX;
+        let scrollLeft;
+
+        wrapper.addEventListener('mousedown', (e) => {
+            isDown = true;
+            wrapper.style.cursor = 'grabbing';
+            startX = e.pageX - wrapper.offsetLeft;
+            scrollLeft = wrapper.scrollLeft;
+        });
+        wrapper.addEventListener('mouseleave', () => {
+            isDown = false;
+            wrapper.style.cursor = 'default';
+        });
+        wrapper.addEventListener('mouseup', () => {
+            isDown = false;
+            wrapper.style.cursor = 'default';
+        });
+        wrapper.addEventListener('mousemove', (e) => {
+            if (!isDown) return;
+            e.preventDefault();
+            const x = e.pageX - wrapper.offsetLeft;
+            const walk = (x - startX) * 2; // scroll speed
+            wrapper.scrollLeft = scrollLeft - walk;
+        });
+    });
+
 </script>
 @endpush
