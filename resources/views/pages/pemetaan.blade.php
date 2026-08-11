@@ -1004,51 +1004,100 @@
         maxZoom: 18,
     }).addTo(mapPrioritas);
 
-    // Placeholder data for prioritas, you can fetch this from backend later
-    // Default color #cbd5e1 if no data
-    function getPrioritasColor(kecName) {
-        // Dummy logic for now: all grey since no real prioritas data yet
-        return '#cbd5e1'; 
+    // Implementasi pewarnaan prioritas
+    function getPrioritasColor(kecData) {
+        if (!kecData || !kecData.prioritas) return '#cbd5e1'; 
+        const kat = kecData.prioritas.kategori;
+        if (kat === 'Tinggi') return '#e74c3c'; // Merah
+        if (kat === 'Sedang') return '#f1c40f'; // Kuning
+        if (kat === 'Rendah') return '#2ecc71'; // Hijau
+        return '#cbd5e1';
     }
 
-    fetch('{{ asset("misc/kecamatan-jember.geojson") }}')
-        .then(response => {
-            if (!response.ok) throw new Error('GeoJSON not found');
-            return response.json();
-        })
-        .then(data => {
-            L.geoJSON(data, {
-                style: function(feature) {
-                    const kecName = feature.properties.NAME_3 || feature.properties.name || feature.properties.NAMOBJ || '';
-                    return {
-                        fillColor: getPrioritasColor(kecName),
-                        weight: 2,
-                        opacity: 1,
-                        color: '#000000',
-                        fillOpacity: 0.6,
-                    };
-                },
-                onEachFeature: function(feature, layer) {
-                    const kecName = feature.properties.NAME_3 || feature.properties.name || feature.properties.NAMOBJ || 'Unknown';
-                    
-                    layer.bindPopup(`
-                        <h4>${kecName}</h4>
-                        <div class="popup-stat">
-                            <span>Status Prioritas</span>
-                            <strong>Belum ada data</strong>
-                        </div>
-                    `);
+    let geojsonPrioritasLayer = null;
 
-                    layer.on('mouseover', function() {
-                        this.setStyle({ fillOpacity: 0.8, weight: 3, color: '#000000' });
-                    });
-                    layer.on('mouseout', function() {
-                        this.setStyle({ fillOpacity: 0.6, weight: 2, color: '#000000' });
-                    });
+    function renderPrioritasMap() {
+        if (geojsonPrioritasLayer) {
+            mapPrioritas.removeLayer(geojsonPrioritasLayer);
+        }
+
+        fetch('{{ asset("misc/kecamatan-jember.geojson") }}')
+            .then(response => {
+                if (!response.ok) throw new Error('GeoJSON not found');
+                return response.json();
+            })
+            .then(data => {
+                geojsonPrioritasLayer = L.geoJSON(data, {
+                    style: function(feature) {
+                        const kecName = feature.properties.NAME_3 || feature.properties.name || feature.properties.NAMOBJ || '';
+                        let kecData = null;
+                        if (typeof kecamatanData !== 'undefined') {
+                            kecData = kecamatanData.find(k => normalizeKecName(k.nama) === normalizeKecName(kecName));
+                        }
+                        return {
+                            fillColor: getPrioritasColor(kecData),
+                            weight: 2,
+                            opacity: 1,
+                            color: '#000000',
+                            fillOpacity: 0.6,
+                        };
+                    },
+                    onEachFeature: function(feature, layer) {
+                        const kecName = feature.properties.NAME_3 || feature.properties.name || feature.properties.NAMOBJ || 'Unknown';
+                        let kecData = null;
+                        if (typeof kecamatanData !== 'undefined') {
+                            kecData = kecamatanData.find(k => normalizeKecName(k.nama) === normalizeKecName(kecName));
+                        }
+                        
+                        let popupContent = `<h4>${kecName}</h4>`;
+                        if (kecData && kecData.prioritas) {
+                            const p = kecData.prioritas;
+                            let badgeColor = '#cbd5e1';
+                            if (p.kategori === 'Tinggi') badgeColor = '#e74c3c';
+                            if (p.kategori === 'Sedang') badgeColor = '#f1c40f';
+                            if (p.kategori === 'Rendah') badgeColor = '#2ecc71';
+    
+                            popupContent += `
+                            <div style="margin-bottom: 8px;">
+                                <span style="background:${badgeColor}; color:white; padding:3px 10px; border-radius:12px; font-size:0.8rem; font-weight:bold;">Prioritas ${p.kategori}</span>
+                            </div>
+                            <div style="font-size: 0.8rem; line-height: 1.4;">
+                                <div style="display:flex; justify-content:space-between;"><span>Skor Incidence:</span> <strong>${p.skor_ir}</strong></div>
+                                <div style="display:flex; justify-content:space-between;"><span>Skor Imunisasi:</span> <strong>${p.skor_idl}</strong></div>
+                                <div style="display:flex; justify-content:space-between;"><span>Skor Vaksin PCV:</span> <strong>${p.skor_pcv}</strong></div>
+                                <div style="display:flex; justify-content:space-between;"><span>Skor ASI Eksklusif:</span> <strong>${p.skor_asi}</strong></div>
+                                <div style="display:flex; justify-content:space-between;"><span>Skor Gizi Buruk:</span> <strong>${p.skor_gizi}</strong></div>
+                                <div style="display:flex; justify-content:space-between; border-bottom:1px solid #ddd; padding-bottom:4px; margin-bottom:4px;"><span>Skor Kepadatan:</span> <strong>${p.skor_kepadatan}</strong></div>
+                                <div style="display:flex; justify-content:space-between; font-weight:bold;"><span>Total Skor:</span> <span>${p.total_skor} / 18</span></div>
+                            </div>`;
+                        } else {
+                            popupContent += `
+                            <div class="popup-stat">
+                                <span>Status Prioritas</span>
+                                <strong>Belum ada data</strong>
+                            </div>`;
+                        }
+    
+                        layer.bindPopup(popupContent);
+    
+                        layer.on('mouseover', function() {
+                            this.setStyle({ fillOpacity: 0.8, weight: 3, color: '#000000' });
+                        });
+                        layer.on('mouseout', function() {
+                            this.setStyle({ fillOpacity: 0.6, weight: 2, color: '#000000' });
+                        });
+                    }
+                }).addTo(mapPrioritas);
+                
+                // Add Puskesmas layer on top
+                if (typeof addPuskesmasMarkersToMap === 'function') {
+                    addPuskesmasMarkersToMap(puskesmasLayerGroups.prioritas, 'prioritas');
                 }
-            }).addTo(mapPrioritas);
-        })
-        .catch(err => console.log('GeoJSON Prioritas error:', err.message));
+            })
+            .catch(err => console.log('GeoJSON Prioritas error:', err.message));
+    }
+
+    renderPrioritasMap();
 
     // Legend for Prioritas map
     const legendPrioritas = L.control({ position: 'bottomright' });

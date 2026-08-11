@@ -259,9 +259,14 @@
         maintainAspectRatio: false,
         plugins: {
             legend: {
+                display: true,
+                position: 'bottom',
+                align: 'center',
                 labels: {
                     font: { family: 'Poppins', size: 12 },
                     color: '#64748b',
+                    padding: 20,
+                    boxWidth: 15
                 }
             }
         },
@@ -321,7 +326,7 @@
                 label: 'Total Kasus Bulanan',
                 data: masterDataGrafik.tren_cakupan.values,
                 borderColor: '#5B6ABF',
-                backgroundColor: 'transparent',
+                backgroundColor: '#5B6ABF',
                 borderWidth: 2,
                 fill: false,
                 tension: 0,
@@ -388,7 +393,7 @@
                     label: 'Cakupan (%)',
                     data: masterDataGrafik.cakupan_puskesmas.values,
                     borderColor: '#3b82f6', // Biru
-                    backgroundColor: 'transparent',
+                    backgroundColor: '#3b82f6',
                     borderWidth: 2.5,
                     fill: false,
                     tension: 0,
@@ -401,7 +406,7 @@
                     label: 'Target',
                     data: getTargetArray(masterDataGrafik.cakupan_puskesmas.labels.length, masterDataGrafik.cakupan_puskesmas.standar),
                     borderColor: '#f97316', // Oranye/Merah
-                    backgroundColor: 'transparent',
+                    backgroundColor: '#f97316',
                     borderWidth: 2.5,
                     fill: false,
                     tension: 0,
@@ -1088,31 +1093,37 @@
                     wrapperRisikoIncidence.style.display = 'block';
                     filterContainer2.style.display = 'block';
                     chartRisikoIncidenceInstance.resize();
+                    chartRisikoIncidenceInstance.reset();
                     chartRisikoIncidenceInstance.update();
                 } else if (radio.value === 'risiko_imunisasi') {
                     wrapperRisikoImunisasi.style.display = 'block';
                     filterContainer2.style.display = 'block';
                     chartRisikoImunisasiInstance.resize();
+                    chartRisikoImunisasiInstance.reset();
                     chartRisikoImunisasiInstance.update();
                 } else if (radio.value === 'risiko_pcv') {
                     wrapperRisikoPcv.style.display = 'block';
                     filterContainer2.style.display = 'block';
                     chartRisikoPcvInstance.resize();
+                    chartRisikoPcvInstance.reset();
                     chartRisikoPcvInstance.update();
                 } else if (radio.value === 'risiko_asi') {
                     wrapperRisikoAsi.style.display = 'block';
                     filterContainer2.style.display = 'block';
                     chartRisikoAsiInstance.resize();
+                    chartRisikoAsiInstance.reset();
                     chartRisikoAsiInstance.update();
                 } else if (radio.value === 'risiko_gizi') {
                     wrapperRisikoGizi.style.display = 'block';
                     filterContainer2.style.display = 'block';
                     chartRisikoGiziInstance.resize();
+                    chartRisikoGiziInstance.reset();
                     chartRisikoGiziInstance.update();
                 } else if (radio.value === 'risiko_kepadatan') {
                     wrapperRisikoKepadatan.style.display = 'block';
                     filterContainer2.style.display = 'none'; // Kepadatan tidak difilter per puskesmas
                     chartRisikoKepadatanInstance.resize();
+                    chartRisikoKepadatanInstance.reset();
                     chartRisikoKepadatanInstance.update();
                 }
             }

@@ -70,16 +70,25 @@ class PageController extends Controller
         } catch (\Exception $e) {}
 
         // 5. Kepadatan Penduduk
-        $kepadatanVal = '0 /km²';
+        $kepadatanVal = '0 jiwa/km²';
         try {
             $kepadatanAvg = \App\Models\KepadatanPenduduk::where('tahun', $tahun)->avg('kepadatan_penduduk');
             if ($kepadatanAvg !== null && $kepadatanAvg > 0) {
-                $kepadatanVal = number_format(round($kepadatanAvg), 0, ',', '.') . ' /km²';
+                $kepadatanVal = number_format(round($kepadatanAvg), 0, ',', '.') . ' jiwa/km²';
             }
         } catch (\Exception $e) {}
 
-        // 6. Daerah Prioritas Intervensi Categories
-        $prioritasKategori = $this->kalkulasiDaerahPrioritas();
+        // 6. Prevalensi Balita Underweight
+        $giziBurukVal = '0%';
+        try {
+            $giziBurukAvg = \App\Models\BalitaGiziBuruk::where('tahun', $tahun)->avg('persentase_underweight');
+            if ($giziBurukAvg !== null && $giziBurukAvg > 0) {
+                $giziBurukVal = round($giziBurukAvg, 1) . '%';
+            }
+        } catch (\Exception $e) {}
+
+        // 7. Daerah Prioritas Intervensi Categories
+        $prioritasKategori = $this->kalkulasiDaerahPrioritas($tahun);
         $totalPrioritasTinggi = count($prioritasKategori[0]['kecamatan']);
 
         $data = [
@@ -95,7 +104,7 @@ class PageController extends Controller
                 ['key' => 'vaksinasi_pcv', 'label' => 'Vaksinasi PCV', 'value' => $pcvVal, 'icon' => 'fa-shield-virus'],
                 ['key' => 'asi_eksklusif', 'label' => 'Pemberian ASI Eksklusif', 'value' => $asiVal, 'icon' => 'fa-baby'],
                 ['key' => 'kepadatan_penduduk', 'label' => 'Kepadatan Penduduk', 'value' => $kepadatanVal, 'icon' => 'fa-users'],
-                ['key' => 'kecamatan_prioritas', 'label' => 'Daerah Prioritas Intervensi Tinggi', 'value' => $totalPrioritasTinggi, 'icon' => 'fa-map-marker-alt'],
+                ['key' => 'balita_underweight', 'label' => 'Prevalensi Balita Underweight', 'value' => $giziBurukVal, 'icon' => 'fa-weight-scale'],
             ],
             'prioritas_kategori' => $prioritasKategori,
         ];
@@ -144,6 +153,8 @@ class PageController extends Controller
         $kepadatanKecamatan = \App\Models\KepadatanPenduduk::getDataPerKecamatan($tahunFaktor);
 
         // 4. Menggabungkan nilai indikator pendukung dari masing-masing Model ke data kecamatan
+        $prioritasData = \App\Models\PrioritasIntervensi::hitungPrioritas($tahunFaktor)['detail_kecamatan'] ?? [];
+
         foreach ($kecamatan as $kecName => &$item) {
             $normKec = strtolower(preg_replace('/[^a-zA-Z0-9]/', '', $kecName));
             $item['imunisasi'] = $idlKecamatan[$kecName] ?? $idlKecamatan[$normKec] ?? 0;
@@ -153,6 +164,13 @@ class PageController extends Controller
             $item['kepadatan'] = isset($kepadatanKecamatan[$kecName]) 
                 ? (float)$kepadatanKecamatan[$kecName] 
                 : (isset($kepadatanKecamatan[$normKec]) ? (float)$kepadatanKecamatan[$normKec] : 0);
+                
+            // Inject Skor Prioritas
+            if (isset($prioritasData[$kecName])) {
+                $item['prioritas'] = $prioritasData[$kecName];
+            } else {
+                $item['prioritas'] = null; // Fallback jika tidak ada data
+            }
         }
         unset($item);
 
@@ -224,6 +242,8 @@ class PageController extends Controller
         $kepadatanKecamatan = \App\Models\KepadatanPenduduk::getDataPerKecamatan($tahun);
 
         // 3. Menggabungkan nilai indikator pendukung
+        $prioritasData = \App\Models\PrioritasIntervensi::hitungPrioritas($tahun)['detail_kecamatan'] ?? [];
+
         foreach ($kecamatan as $kecName => &$item) {
             $normKec = strtolower(preg_replace('/[^a-zA-Z0-9]/', '', $kecName));
             $item['imunisasi'] = $idlKecamatan[$kecName] ?? $idlKecamatan[$normKec] ?? 0;
@@ -233,6 +253,13 @@ class PageController extends Controller
             $item['kepadatan'] = isset($kepadatanKecamatan[$kecName]) 
                 ? (float)$kepadatanKecamatan[$kecName] 
                 : (isset($kepadatanKecamatan[$normKec]) ? (float)$kepadatanKecamatan[$normKec] : 0);
+                
+            // Inject Skor Prioritas
+            if (isset($prioritasData[$kecName])) {
+                $item['prioritas'] = $prioritasData[$kecName];
+            } else {
+                $item['prioritas'] = null; // Fallback jika tidak ada data
+            }
         }
         unset($item);
 
@@ -325,17 +352,26 @@ class PageController extends Controller
         } catch (\Exception $e) {}
 
         // 5. Kepadatan Penduduk
-        $kepadatanVal = '0 /km²';
+        $kepadatanVal = '0 jiwa/km²';
         try {
             $kepadatanAvg = \App\Models\KepadatanPenduduk::where('tahun', $tahun)->avg('kepadatan_penduduk');
             if ($kepadatanAvg !== null && $kepadatanAvg > 0) {
-                $kepadatanVal = number_format(round($kepadatanAvg), 0, ',', '.') . ' /km²';
+                $kepadatanVal = number_format(round($kepadatanAvg), 0, ',', '.') . ' jiwa/km²';
             }
         } catch (\Exception $e) {}
 
-        // 6. Daerah Prioritas Intervensi Categories
+        // 6. Prevalensi Balita Underweight
+        $giziBurukVal = '0%';
+        try {
+            $giziBurukAvg = \App\Models\BalitaGiziBuruk::where('tahun', $tahun)->avg('persentase_underweight');
+            if ($giziBurukAvg !== null && $giziBurukAvg > 0) {
+                $giziBurukVal = round($giziBurukAvg, 1) . '%';
+            }
+        } catch (\Exception $e) {}
+
+        // 7. Daerah Prioritas Intervensi Categories
         // You can update this logic if prioritas calculation depends on $tahun
-        $prioritasKategori = $this->kalkulasiDaerahPrioritas();
+        $prioritasKategori = $this->kalkulasiDaerahPrioritas($tahun);
         $totalPrioritasTinggi = count($prioritasKategori[0]['kecamatan']);
 
         $statistik = [
@@ -346,7 +382,7 @@ class PageController extends Controller
             'vaksinasi_pcv' => $pcvVal,
             'asi_eksklusif' => $asiVal,
             'kepadatan_penduduk' => $kepadatanVal,
-            'kecamatan_prioritas' => $totalPrioritasTinggi,
+            'balita_underweight' => $giziBurukVal,
         ];
 
         return response()->json([
@@ -717,8 +753,11 @@ class PageController extends Controller
      * Helper Metode Kalkulasi Daerah Prioritas Intervensi
      * (Tempat terstruktur untuk menerapkan metode kalkulasi khusus sesuai kebutuhan analisis pengguna).
      */
-    private function kalkulasiDaerahPrioritas()
+    private function kalkulasiDaerahPrioritas($tahun)
     {
+        $hasilPrioritas = \App\Models\PrioritasIntervensi::hitungPrioritas($tahun);
+        $stat = $hasilPrioritas['kategori_stat'];
+
         $prioritasKategori = [
             [
                 'tingkat' => 'Tinggi',
@@ -726,7 +765,7 @@ class PageController extends Controller
                 'badge_color' => '#dc2626',
                 'badge_bg' => '#fee2e2',
                 'icon' => 'fa-circle-exclamation',
-                'kecamatan' => [] // Kosong secara default; diisi sesuai metode kalkulasi pengguna
+                'kecamatan' => $stat['Tinggi']
             ],
             [
                 'tingkat' => 'Sedang',
@@ -734,7 +773,7 @@ class PageController extends Controller
                 'badge_color' => '#d97706',
                 'badge_bg' => '#fef3c7',
                 'icon' => 'fa-triangle-exclamation',
-                'kecamatan' => [] // Kosong secara default; diisi sesuai metode kalkulasi pengguna
+                'kecamatan' => $stat['Sedang']
             ],
             [
                 'tingkat' => 'Rendah',
@@ -742,22 +781,9 @@ class PageController extends Controller
                 'badge_color' => '#059669',
                 'badge_bg' => '#d1fae5',
                 'icon' => 'fa-circle-check',
-                'kecamatan' => [] // Kosong secara default; diisi sesuai metode kalkulasi pengguna
+                'kecamatan' => $stat['Rendah']
             ],
         ];
-
-        /*
-        |--------------------------------------------------------------------------
-        | PLACEHOLDER LOGIKA KALKULASI PENGGUNA
-        |--------------------------------------------------------------------------
-        | Silakan masukkan algoritma / rumus kalkulasi penentuan daerah prioritas
-        | (misalnya: TOPSIS, SAW, K-Means, Spasial Risiko, AHP, dsb.) di sini.
-        |
-        | Contoh Hasil Akhir:
-        | $prioritasKategori[0]['kecamatan'] = ['Kecamatan Kencong', 'Kecamatan Puger'];
-        | $prioritasKategori[1]['kecamatan'] = ['Kecamatan Balung', 'Kecamatan Wuluhan'];
-        | $prioritasKategori[2]['kecamatan'] = ['Kecamatan Pakusari', 'Kecamatan Kalisat'];
-        */
 
         return $prioritasKategori;
     }
