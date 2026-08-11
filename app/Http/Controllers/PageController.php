@@ -401,50 +401,8 @@ class PageController extends Controller
         $tahunTersedia = $this->getTahunTersedia();
         $tahun = $request->input('tahun', !empty($tahunTersedia) ? max($tahunTersedia) : date('Y'));
 
-        // Memanggil Logika Model
-        $trenBulanan = \App\Models\KasusPneumonia::getTrenKasusBulanan($tahun);
-        $trenGenderBulanan = \App\Models\KasusPneumonia::getTrenGenderBulanan($tahun);
-        $trenUmurTahunan = \App\Models\KasusPneumonia::getTrenUmurTahunan($tahun);
-        $trenKematian = \App\Models\KasusPneumonia::getTrenKematianBulanan($tahun);
-
-        // Memanggil Logika Model: Cakupan Per Puskesmas
-        $rekapanPuskesmas = \App\Models\KasusPneumonia::getRekapanTahunanPerPuskesmas($tahun);
-        $labelsCakupan = [];
-        $valuesCakupan = [];
-        $valuesLaki = [];
-        $valuesPerempuan = [];
-        $kecamatanCakupan = [];
-        $valuesIrPuskesmas = [];
-
-        foreach ($rekapanPuskesmas as $rekapan) {
-            // Bersihkan label jika terlalu panjang, misal "Puskesmas Kencong" -> "Kencong"
-            $nama = str_replace(['Puskesmas ', 'Puskesmas'], '', $rekapan['puskesmas']->nama_puskesmas);
-            $labelsCakupan[] = trim($nama);
-            $kecamatanCakupan[] = $rekapan['puskesmas']->kecamatan;
-            $valuesCakupan[] = $rekapan['cakupan'];
-            $valuesLaki[] = $rekapan['subtotal_l'];
-            $valuesPerempuan[] = $rekapan['subtotal_p'];
-            $valuesIrPuskesmas[] = $rekapan['incidence_rate'] ?? 0;
-        }
-        $standarTarget = \App\Models\IndikatorTahunan::getStandarTahun($tahun);
-        
-        // Memanggil Logika Model: Cakupan Per Kecamatan
-        $rekapanKecamatan = \App\Models\KasusPneumonia::getRekapanTahunanPerKecamatan($tahun);
-        $labelsKecamatan = [];
-        $valuesCakupanKec = [];
-        $valuesLakiKec = [];
-        $valuesPerempuanKec = [];
-        $standarTargetKec = [];
-        $valuesIrKecamatan = [];
-        
-        foreach ($rekapanKecamatan as $rekapan) {
-            $labelsKecamatan[] = $rekapan['kecamatan'];
-            $valuesCakupanKec[] = $rekapan['cakupan'];
-            $valuesLakiKec[] = $rekapan['subtotal_l'];
-            $valuesPerempuanKec[] = $rekapan['subtotal_p'];
-            $standarTargetKec[] = $standarTarget; // same standard across the board
-            $valuesIrKecamatan[] = $rekapan['incidence_rate'] ?? 0;
-        }
+        // Memanggil Logika Model Utama (Grafik Tren Kasus, Gender, Umur, Cakupan)
+        $dataGrafikUtama = \App\Models\KasusPneumonia::getGrafikDataUtama($tahun);
 
         // --- Tambahan Data Faktor Risiko ---
         
@@ -481,7 +439,7 @@ class PageController extends Controller
             $valuesGiziPuskesmas[] = isset($dataGizi[$p->id]) ? $dataGizi[$p->id]->persentase_underweight : 0;
         }
 
-        foreach ($labelsKecamatan as $kecName) {
+        foreach ($dataGrafikUtama['cakupan_kecamatan']['labels'] as $kecName) {
             $valuesImunisasiKec[] = $imunisasiKecamatan[$kecName] ?? 0;
             $valuesPcvKec[] = $pcvKecamatan[$kecName] ?? 0;
             $valuesAsiKec[] = $asiKecamatan[$kecName] ?? 0;
@@ -527,53 +485,15 @@ class PageController extends Controller
             count($hasilPrioritas['kategori_stat']['Rendah'])
         ];
 
-        $dataGrafik = [
-            'tren_cakupan' => [
-                'labels' => ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'],
-                'values' => $trenBulanan,
-            ],
-            'tren_gender_bulanan' => [
-                'labels' => ['JAN', 'FEB', 'MAR', 'APR', 'MEI', 'JUN', 'JUL', 'AGU', 'SEP', 'OKT', 'NOV', 'DES'],
-                'values_l' => $trenGenderBulanan['l'],
-                'values_p' => $trenGenderBulanan['p'],
-            ],
-            'cakupan_puskesmas' => [
-                'labels' => $labelsCakupan,
-                'kecamatan' => $kecamatanCakupan,
-                'values' => $valuesCakupan,
-                'standar' => $standarTarget,
-            ],
-            'cakupan_kecamatan' => [
-                'labels' => $labelsKecamatan,
-                'values' => $valuesCakupanKec,
-                'standar' => $standarTarget,
-            ],
-            'kasus_gender' => [
-                'labels' => $labelsCakupan,
-                'values_l' => $valuesLaki,
-                'values_p' => $valuesPerempuan,
-            ],
-            'kasus_gender_kecamatan' => [
-                'labels' => $labelsKecamatan,
-                'values_l' => $valuesLakiKec,
-                'values_p' => $valuesPerempuanKec,
-            ],
-            'kasus_umur' => [
-                'labels' => ['Bayi < 1 Tahun', 'Balita 1 - 5 Tahun'],
-                'values' => [$trenUmurTahunan['kurang_1'], $trenUmurTahunan['lebih_1']]
-            ],
-            'tren_kematian' => [
-                'labels' => ['JAN', 'FEB', 'MAR', 'APR', 'MEI', 'JUN', 'JUL', 'AGU', 'SEP', 'OKT', 'NOV', 'DES'],
-                'values' => $trenKematian
-            ],
+        $dataGrafik = array_merge($dataGrafikUtama, [
             // Data Risiko Puskesmas
-            'risiko_incidence_puskesmas' => $valuesIrPuskesmas,
+            'risiko_incidence_puskesmas' => $dataGrafikUtama['incidence_rate_puskesmas'],
             'risiko_imunisasi_puskesmas' => $valuesImunisasiPuskesmas,
             'risiko_pcv_puskesmas' => $valuesPcvPuskesmas,
             'risiko_asi_puskesmas' => $valuesAsiPuskesmas,
             'risiko_gizi_puskesmas' => $valuesGiziPuskesmas,
             // Data Risiko Kecamatan
-            'risiko_incidence_kecamatan' => $valuesIrKecamatan,
+            'risiko_incidence_kecamatan' => $dataGrafikUtama['incidence_rate_kecamatan'],
             'risiko_imunisasi_kecamatan' => $valuesImunisasiKec,
             'risiko_pcv_kecamatan' => $valuesPcvKec,
             'risiko_asi_kecamatan' => $valuesAsiKec,
@@ -589,7 +509,7 @@ class PageController extends Controller
             'prioritas_skor_kepadatan' => $prioritasSkorKepadatan,
             'prioritas_total_skor' => $prioritasTotalSkor,
             'prioritas_kategori_count' => $kategoriStatCount,
-        ];
+        ]);
 
         return view('pages.grafik', [
             'dataGrafik' => $dataGrafik,
@@ -605,51 +525,7 @@ class PageController extends Controller
     {
         $tahun = $request->input('tahun', date('Y'));
 
-        // Memanggil Logika Model
-        $trenBulanan = \App\Models\KasusPneumonia::getTrenKasusBulanan($tahun);
-        $trenGenderBulanan = \App\Models\KasusPneumonia::getTrenGenderBulanan($tahun);
-        $trenUmurTahunan = \App\Models\KasusPneumonia::getTrenUmurTahunan($tahun);
-        $trenKematian = \App\Models\KasusPneumonia::getTrenKematianBulanan($tahun);
-
-        // Memanggil Logika Model: Cakupan Per Puskesmas
-        $rekapanPuskesmas = \App\Models\KasusPneumonia::getRekapanTahunanPerPuskesmas($tahun);
-        $labelsCakupan = [];
-        $valuesCakupan = [];
-        $valuesLaki = [];
-        $valuesPerempuan = [];
-        $kecamatanCakupan = [];
-
-        $valuesIrPuskesmas = [];
-        
-        foreach ($rekapanPuskesmas as $rekapan) {
-            $nama = str_replace(['Puskesmas ', 'Puskesmas'], '', $rekapan['puskesmas']->nama_puskesmas);
-            $labelsCakupan[] = trim($nama);
-            $kecamatanCakupan[] = $rekapan['puskesmas']->kecamatan;
-            $valuesCakupan[] = $rekapan['cakupan'];
-            $valuesLaki[] = $rekapan['subtotal_l'];
-            $valuesPerempuan[] = $rekapan['subtotal_p'];
-            $valuesIrPuskesmas[] = $rekapan['incidence_rate'] ?? 0;
-        }
-        $standarTarget = \App\Models\IndikatorTahunan::getStandarTahun($tahun);
-        
-        // Memanggil Logika Model: Cakupan Per Kecamatan
-        $rekapanKecamatan = \App\Models\KasusPneumonia::getRekapanTahunanPerKecamatan($tahun);
-        $labelsKecamatan = [];
-        $valuesCakupanKec = [];
-        $valuesLakiKec = [];
-        $valuesPerempuanKec = [];
-        $standarTargetKec = [];
-        
-        $valuesIrKecamatan = [];
-        
-        foreach ($rekapanKecamatan as $rekapan) {
-            $labelsKecamatan[] = $rekapan['kecamatan'];
-            $valuesCakupanKec[] = $rekapan['cakupan'];
-            $valuesLakiKec[] = $rekapan['subtotal_l'];
-            $valuesPerempuanKec[] = $rekapan['subtotal_p'];
-            $standarTargetKec[] = $standarTarget;
-            $valuesIrKecamatan[] = $rekapan['incidence_rate'] ?? 0;
-        }
+        $dataGrafikUtamaApi = \App\Models\KasusPneumonia::getGrafikDataUtama($tahun);
 
         // --- Tambahan Data Faktor Risiko ---
         $puskesmasList = \App\Models\Puskesmas::orderBy('id')->get();
@@ -682,7 +558,7 @@ class PageController extends Controller
         $valuesGiziKec = [];
         $valuesKepadatanKec = [];
 
-        foreach ($labelsKecamatan as $kecName) {
+        foreach ($dataGrafikUtamaApi['cakupan_kecamatan']['labels'] as $kecName) {
             $valuesImunisasiKec[] = $imunisasiKecamatan[$kecName] ?? 0;
             $valuesPcvKec[] = $pcvKecamatan[$kecName] ?? 0;
             $valuesAsiKec[] = $asiKecamatan[$kecName] ?? 0;
@@ -725,71 +601,35 @@ class PageController extends Controller
             count($hasilPrioritas['kategori_stat']['Rendah'])
         ];
 
+        $dataGrafik = array_merge($dataGrafikUtamaApi, [
+            // Data Risiko Puskesmas
+            'risiko_incidence_puskesmas' => $dataGrafikUtamaApi['incidence_rate_puskesmas'],
+            'risiko_imunisasi_puskesmas' => $valuesImunisasiPuskesmas,
+            'risiko_pcv_puskesmas' => $valuesPcvPuskesmas,
+            'risiko_asi_puskesmas' => $valuesAsiPuskesmas,
+            'risiko_gizi_puskesmas' => $valuesGiziPuskesmas,
+            // Data Risiko Kecamatan
+            'risiko_incidence_kecamatan' => $dataGrafikUtamaApi['incidence_rate_kecamatan'],
+            'risiko_imunisasi_kecamatan' => $valuesImunisasiKec,
+            'risiko_pcv_kecamatan' => $valuesPcvKec,
+            'risiko_asi_kecamatan' => $valuesAsiKec,
+            'risiko_gizi_kecamatan' => $valuesGiziKec,
+            'risiko_kepadatan_kecamatan' => $valuesKepadatanKec,
+            // Data Prioritas Intervensi
+            'prioritas_labels' => $prioritasLabels,
+            'prioritas_skor_ir' => $prioritasSkorIr,
+            'prioritas_skor_idl' => $prioritasSkorIdl,
+            'prioritas_skor_pcv' => $prioritasSkorPcv,
+            'prioritas_skor_asi' => $prioritasSkorAsi,
+            'prioritas_skor_gizi' => $prioritasSkorGizi,
+            'prioritas_skor_kepadatan' => $prioritasSkorKepadatan,
+            'prioritas_total_skor' => $prioritasTotalSkor,
+            'prioritas_kategori_count' => $kategoriStatCount,
+        ]);
+
         return response()->json([
             'status' => 'success',
-            'data' => [
-                'tren_cakupan' => [
-                    'labels' => ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'],
-                    'values' => $trenBulanan,
-                ],
-                'tren_gender_bulanan' => [
-                    'labels' => ['JAN', 'FEB', 'MAR', 'APR', 'MEI', 'JUN', 'JUL', 'AGU', 'SEP', 'OKT', 'NOV', 'DES'],
-                    'values_l' => $trenGenderBulanan['l'],
-                    'values_p' => $trenGenderBulanan['p'],
-                ],
-                'cakupan_puskesmas' => [
-                    'labels' => $labelsCakupan,
-                    'kecamatan' => $kecamatanCakupan,
-                    'values' => $valuesCakupan,
-                    'standar' => $standarTarget,
-                ],
-                'cakupan_kecamatan' => [
-                    'labels' => $labelsKecamatan,
-                    'values' => $valuesCakupanKec,
-                    'standar' => $standarTarget,
-                ],
-                'kasus_gender' => [
-                    'labels' => $labelsCakupan,
-                    'values_l' => $valuesLaki,
-                    'values_p' => $valuesPerempuan,
-                ],
-                'kasus_gender_kecamatan' => [
-                    'labels' => $labelsKecamatan,
-                    'values_l' => $valuesLakiKec,
-                    'values_p' => $valuesPerempuanKec,
-                ],
-                'kasus_umur' => [
-                    'labels' => ['Bayi < 1 Tahun', 'Balita 1 - 5 Tahun'],
-                    'values' => [$trenUmurTahunan['kurang_1'], $trenUmurTahunan['lebih_1']]
-                ],
-                'tren_kematian' => [
-                    'labels' => ['JAN', 'FEB', 'MAR', 'APR', 'MEI', 'JUN', 'JUL', 'AGU', 'SEP', 'OKT', 'NOV', 'DES'],
-                    'values' => $trenKematian
-                ],
-                // Data Risiko Puskesmas
-                'risiko_incidence_puskesmas' => $valuesIrPuskesmas,
-                'risiko_imunisasi_puskesmas' => $valuesImunisasiPuskesmas,
-                'risiko_pcv_puskesmas' => $valuesPcvPuskesmas,
-                'risiko_asi_puskesmas' => $valuesAsiPuskesmas,
-                'risiko_gizi_puskesmas' => $valuesGiziPuskesmas,
-                // Data Risiko Kecamatan
-                'risiko_incidence_kecamatan' => $valuesIrKecamatan,
-                'risiko_imunisasi_kecamatan' => $valuesImunisasiKec,
-                'risiko_pcv_kecamatan' => $valuesPcvKec,
-                'risiko_asi_kecamatan' => $valuesAsiKec,
-                'risiko_gizi_kecamatan' => $valuesGiziKec,
-                'risiko_kepadatan_kecamatan' => $valuesKepadatanKec,
-                // Data Prioritas Intervensi
-                'prioritas_labels' => $prioritasLabels,
-                'prioritas_skor_ir' => $prioritasSkorIr,
-                'prioritas_skor_idl' => $prioritasSkorIdl,
-                'prioritas_skor_pcv' => $prioritasSkorPcv,
-                'prioritas_skor_asi' => $prioritasSkorAsi,
-                'prioritas_skor_gizi' => $prioritasSkorGizi,
-                'prioritas_skor_kepadatan' => $prioritasSkorKepadatan,
-                'prioritas_total_skor' => $prioritasTotalSkor,
-                'prioritas_kategori_count' => $kategoriStatCount,
-            ]
+            'data' => $dataGrafik
         ]);
     }
 

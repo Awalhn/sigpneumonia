@@ -80,7 +80,7 @@
         </div>
 
         <div>
-            <button type="submit" class="btn-primary" style="padding: 0.6rem 2rem;">Filter Data</button>
+            <button type="submit" class="btn-primary" style="padding: 0.6rem 2rem;">Filter</button>
         </div>
     </form>
 
@@ -244,6 +244,132 @@
     </div>
 </div>
 
+
+<div class="admin-card" style="margin-top: 2rem; padding: 0;">
+<div class="chart-page-inner" style="margin-bottom: 2rem;">
+        <div class="container">
+            <div style="background: white; border-radius: 12px; padding: 1.5rem; box-shadow: 0 4px 12px rgba(0,0,0,0.08); border: 1px solid var(--gray-200);">
+                <h2 style="font-size: 1.15rem; font-weight: 700; color: #1e293b; margin-bottom: 0.25rem;">
+                    <i class="fas fa-chart-line" style="color: #5B6ABF; margin-right: 8px;"></i>Grafik Kasus dan Cakupan Penemuan Pneumonia pada Balita
+                </h2>
+                <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 1.5rem;">Visualisasi tren data kasus pneumonia per bulan di Kabupaten Jember</p>
+
+                
+                {{-- Filter Form Grafik --}}
+                <form method="GET" action="{{ route('dinkes.laporan.kasus') }}" class="filter-form" style="display: flex; gap: 1rem; margin-bottom: 1.5rem; background: #f8fafc; padding: 1.25rem; border-radius: 8px; border: 1px solid #e2e8f0; align-items: flex-end; flex-wrap: wrap;">
+                    <input type="hidden" name="tahun" value="{{ $tahun }}">
+                    <input type="hidden" name="bulan" value="{{ $bulan }}">
+                    <input type="hidden" name="tingkat_laporan" value="{{ $tingkatLaporan }}">
+                    <input type="hidden" name="tahun_map" value="{{ $tahunMap }}">
+                    <input type="hidden" name="bulan_map" value="{{ $bulanMap }}">
+                    <input type="hidden" name="tahun_cakupan" value="{{ $tahunCakupan }}">
+                    
+                    <div style="flex: 1; max-width: 250px;">
+                        <label for="tahun_grafik" style="display: block; font-size: 0.875rem; font-weight: 600; color: #475569; margin-bottom: 0.5rem;">Tahun</label>
+                        <select name="tahun_grafik" id="tahun_grafik" class="form-input" style="width: 100%; border: 1px solid #cbd5e1; padding: 0.6rem; border-radius: 6px;">
+                            @foreach($availableYears as $y)
+                                <option value="{{ $y }}" {{ $tahunGrafik == $y ? 'selected' : '' }}>{{ $y }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div>
+                        <button type="submit" class="btn-primary" style="padding: 0.6rem 2rem;">Filter</button>
+                    </div>
+                </form>
+<div class="map-wrapper">
+                    {{-- Sidebar Layer --}}
+                    <aside class="map-sidebar">
+                        <h3 class="map-sidebar-title"><i class="fas fa-layer-group"></i> Kategori Grafik</h3>
+                        <div class="layer-grafik-option active" data-layer="tren_kasus" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; border-radius: 8px; cursor: pointer; margin-bottom: 0.25rem; transition: background 0.2s; background: var(--primary-50); border-left: 3px solid var(--primary-500);">
+                            <input type="radio" name="layerGrafik" id="layerTrenKasus" value="tren_kasus" checked style="accent-color: var(--primary-500);">
+                            <label for="layerTrenKasus" style="font-size: 0.875rem; font-weight: 500; color: var(--gray-700); cursor: pointer; width: 100%;">Tren Kasus Bulanan</label>
+                        </div>
+                        <div class="layer-grafik-option" data-layer="tren_cakupan" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; border-radius: 8px; cursor: pointer; margin-bottom: 0.25rem; transition: background 0.2s;">
+                            <input type="radio" name="layerGrafik" id="layerTrenCakupan" value="tren_cakupan" style="accent-color: var(--primary-500);">
+                            <label for="layerTrenCakupan" style="font-size: 0.875rem; font-weight: 500; color: var(--gray-700); cursor: pointer; width: 100%;">Grafik Penemuan Pneumonia pada Balita</label>
+                        </div>
+                        <div class="layer-grafik-option" data-layer="tren_gender" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; border-radius: 8px; cursor: pointer; margin-bottom: 0.25rem; transition: background 0.2s;">
+                            <input type="radio" name="layerGrafik" id="layerTrenGender" value="tren_gender" style="accent-color: var(--primary-500);">
+                            <label for="layerTrenGender" style="font-size: 0.875rem; font-weight: 500; color: var(--gray-700); cursor: pointer; width: 100%;">Kasus Berdasarkan Gender per Lokasi</label>
+                        </div>
+                        <div class="layer-grafik-option" data-layer="tren_gender_bulanan" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; border-radius: 8px; cursor: pointer; margin-bottom: 0.25rem; transition: background 0.2s;">
+                            <input type="radio" name="layerGrafik" id="layerTrenGenderBulanan" value="tren_gender_bulanan" style="accent-color: var(--primary-500);">
+                            <label for="layerTrenGenderBulanan" style="font-size: 0.875rem; font-weight: 500; color: var(--gray-700); cursor: pointer; width: 100%;">Kasus Berdasarkan Gender per Bulan</label>
+                        </div>
+                        <div class="layer-grafik-option" data-layer="tren_umur" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; border-radius: 8px; cursor: pointer; margin-bottom: 0.25rem; transition: background 0.2s;">
+                            <input type="radio" name="layerGrafik" id="layerTrenUmur" value="tren_umur" style="accent-color: var(--primary-500);">
+                            <label for="layerTrenUmur" style="font-size: 0.875rem; font-weight: 500; color: var(--gray-700); cursor: pointer; width: 100%;">Kasus Berdasarkan Kelompok Umur</label>
+                        </div>
+                        <div class="layer-grafik-option" data-layer="tren_kematian" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; border-radius: 8px; cursor: pointer; margin-bottom: 0.25rem; transition: background 0.2s;">
+                            <input type="radio" name="layerGrafik" id="layerTrenKematian" value="tren_kematian" style="accent-color: var(--primary-500);">
+                            <label for="layerTrenKematian" style="font-size: 0.875rem; font-weight: 500; color: var(--gray-700); cursor: pointer; width: 100%;">Grafik Kematian Pneumonia pada Balita</label>
+                        </div>
+                    </aside>
+
+                    {{-- Chart Container --}}
+                    <div class="map-container" style="border-radius: 10px; border: 1px solid var(--gray-200); padding: 1.5rem; background: #f8fafc; min-height: 500px; position: relative;">
+                        
+                        {{-- Select Agregasi Puskesmas/Kecamatan --}}
+                        <div id="filterAgregasiContainer1" style="display: none; position: absolute; top: 0.5rem; left: 0; width: 100%; padding-right: 1.5rem; z-index: 10; pointer-events: none;">
+                            <div style="display: flex; justify-content: flex-end; width: 100%; pointer-events: auto;">
+                                <select id="selectAgregasi1" style="width: 200px; padding: 0.5rem 1rem; border: 1px solid var(--gray-300); border-radius: 6px; font-size: 0.85rem; outline: none; cursor: pointer; background-color: white; box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
+                                    <option value="puskesmas">Puskesmas</option>
+                                    <option value="kecamatan">Kecamatan</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        {{-- Wrapper Chart 1 (Tren Kasus Bulanan) --}}
+                        <div id="wrapperTren" style="position: relative; height: 450px; width: 100%; margin-top: 1.5rem;">
+                            <canvas id="chartTrenCakupan"></canvas>
+                        </div>
+
+                        {{-- Wrapper Chart 2 (Cakupan per Puskesmas) --}}
+                        <div id="wrapperCakupan" style="position: relative; height: 460px; width: 100%; overflow-x: auto; display: none; padding-bottom: 10px; margin-top: 1.5rem;">
+                            {{-- Min-width besar agar 50 puskesmas tidak sempit --}}
+                            <div style="min-width: 2000px; height: 100%;">
+                                <canvas id="chartCakupanPuskesmas"></canvas>
+                            </div>
+                        </div>
+
+                        {{-- Wrapper Chart 3 (Gender per Puskesmas) --}}
+                        <div id="wrapperGender" style="position: relative; height: 460px; width: 100%; overflow-x: auto; display: none; padding-bottom: 10px; margin-top: 1.5rem;">
+                            <div style="min-width: 2500px; height: 100%;">
+                                <canvas id="chartGenderPuskesmas"></canvas>
+                            </div>
+                        </div>
+
+                        {{-- Wrapper Chart 4 (Gender per Bulan) --}}
+                        <div id="wrapperGenderBulanan" style="position: relative; height: 460px; width: 100%; overflow-x: auto; display: none; padding-bottom: 10px; margin-top: 1.5rem;">
+                            <div style="min-width: 1000px; height: 100%;">
+                                <canvas id="chartGenderBulanan"></canvas>
+                            </div>
+                        </div>
+
+                        {{-- Wrapper Chart 5 (Kelompok Umur - Pie Chart) --}}
+                        <div id="wrapperUmur" style="position: relative; height: 460px; width: 100%; display: none; padding-bottom: 10px; justify-content: center; align-items: center; margin-top: 1.5rem;">
+                            <div style="width: 100%; max-width: 450px; height: 100%;">
+                                <canvas id="chartUmur"></canvas>
+                            </div>
+                        </div>
+
+                        {{-- Wrapper Chart 6 (Kematian per Bulan) --}}
+                        <div id="wrapperKematian" style="position: relative; height: 460px; width: 100%; overflow-x: auto; display: none; padding-bottom: 10px; margin-top: 1.5rem;">
+                            <div style="min-width: 1000px; height: 100%;">
+                                <canvas id="chartKematian"></canvas>
+                            </div>
+                        </div>
+                        
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    
+</div>
+
+
 <div class="admin-card" style="margin-top: 2rem;">
     <div class="admin-actions" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
         <div>
@@ -287,7 +413,7 @@
         </div>
 
         <div>
-            <button type="submit" class="btn-primary" style="padding: 0.6rem 2rem; background-color: #0ea5e9;">Filter Peta</button>
+            <button type="submit" class="btn-primary" style="padding: 0.6rem 2rem; background-color: #0ea5e9;">Filter</button>
         </div>
     </form>
 
@@ -346,7 +472,7 @@
         </div>
 
         <div>
-            <button type="submit" class="btn-primary" style="padding: 0.6rem 2rem; background-color: #0ea5e9;">Filter Peta Cakupan</button>
+            <button type="submit" class="btn-primary" style="padding: 0.6rem 2rem; background-color: #0ea5e9;">Filter</button>
         </div>
     </form>
 
@@ -360,6 +486,8 @@
 @endsection
 
 @push('scripts')
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script>
@@ -425,7 +553,688 @@
         return (name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
     }
 
-    // ===== PETA KASUS =====
+        Chart.register(ChartDataLabels);
+    Chart.defaults.set('plugins.datalabels', { display: false });
+    // ===== CHART GRAFIK KASUS =====
+    let masterDataGrafik = @json($dataGrafik);
+    let masterDataRisiko = @json($dataGrafik);
+    const tahunAktifDefault = '{{ $tahunGrafik }}';
+
+    // Shared chart options
+    const sharedOptions = {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                display: true,
+                position: 'bottom',
+                align: 'center',
+                labels: {
+                    font: { family: 'Poppins', size: 12 },
+                    color: '#64748b',
+                    padding: 20,
+                    boxWidth: 15
+                }
+            }
+        },
+        scales: {
+            x: {
+                ticks: { font: { family: 'Poppins', size: 11 }, color: '#94a3b8' },
+                grid: { color: 'rgba(0,0,0,0.04)' }
+            },
+            y: {
+                ticks: { font: { family: 'Poppins', size: 11 }, color: '#94a3b8' },
+                grid: { color: 'rgba(0,0,0,0.04)' }
+            }
+        },
+        layout: {
+            padding: {
+                top: 25,
+                right: 20
+            }
+        }
+    };
+
+    // Shared options specifically for Bar charts (Faktor Risiko)
+    const sharedBarOptions = {
+        ...sharedOptions,
+        layout: {
+            padding: {
+                top: 35, // Extra top padding for datalabels
+                right: 20
+            }
+        },
+        plugins: {
+            ...sharedOptions.plugins,
+            datalabels: {
+                display: true,
+                anchor: 'end',
+                align: 'top',
+                color: '#475569',
+                font: {
+                    family: 'Poppins',
+                    size: 11,
+                    weight: 600
+                },
+                formatter: function(value) {
+                    return Number.isInteger(value) ? value : parseFloat(value).toFixed(1);
+                }
+            }
+        }
+    };
+
+    // Chart 1: Tren Kasus Bulanan
+    const ctxTren = document.getElementById('chartTrenCakupan').getContext('2d');
+    let chartTrenInstance = new Chart(ctxTren, {
+        type: 'line',
+        data: {
+            labels: masterDataGrafik.tren_cakupan.labels,
+            datasets: [{
+                label: 'Total Kasus Bulanan',
+                data: masterDataGrafik.tren_cakupan.values,
+                borderColor: '#5B6ABF',
+                backgroundColor: '#5B6ABF',
+                borderWidth: 2,
+                fill: false,
+                tension: 0,
+                pointBackgroundColor: '#5B6ABF',
+                pointBorderColor: '#5B6ABF',
+                pointRadius: 4,
+                pointHoverRadius: 6,
+            }]
+        },
+        options: {
+            ...sharedOptions,
+            plugins: {
+                ...sharedOptions.plugins,
+                legend: {
+                    display: true,
+                    position: 'bottom'
+                }
+            },
+            animation: {
+                onComplete: function() {
+                    const chartInstance = this;
+                    const ctx = chartInstance.ctx;
+                    // Font styling
+                    let fontString = '11px Poppins';
+                    if(Chart.helpers && Chart.helpers.fontString) {
+                        fontString = Chart.helpers.fontString(11, 'normal', 'Poppins');
+                    }
+                    ctx.font = fontString;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillStyle = '#000000';
+
+                    this.data.datasets.forEach(function(dataset, i) {
+                        const meta = chartInstance.getDatasetMeta(i);
+                        meta.data.forEach(function(bar, index) {
+                            const data = dataset.data[index];
+                            ctx.fillText(data, bar.x, bar.y - 15);
+                        });
+                    });
+                }
+            },
+            scales: {
+                ...sharedOptions.scales,
+                y: {
+                    ...sharedOptions.scales.y,
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+
+    // Chart 2: Cakupan Penemuan Pneumonia per Puskesmas
+    const ctxCakupan = document.getElementById('chartCakupanPuskesmas').getContext('2d');
+    
+    // Array untuk garis target yang lurus
+    const getTargetArray = (len, val) => Array(len).fill(val);
+
+    let chartCakupanInstance = new Chart(ctxCakupan, {
+        type: 'line',
+        data: {
+            labels: masterDataGrafik.cakupan_puskesmas.labels,
+            datasets: [
+                {
+                    label: 'Cakupan (%)',
+                    data: masterDataGrafik.cakupan_puskesmas.values,
+                    borderColor: '#3b82f6', // Biru
+                    backgroundColor: '#3b82f6',
+                    borderWidth: 2.5,
+                    fill: false,
+                    tension: 0,
+                    pointBackgroundColor: '#3b82f6',
+                    pointBorderColor: '#fff',
+                    pointRadius: 4,
+                    pointHoverRadius: 6,
+                },
+                {
+                    label: 'Target',
+                    data: getTargetArray(masterDataGrafik.cakupan_puskesmas.labels.length, masterDataGrafik.cakupan_puskesmas.standar),
+                    borderColor: '#f97316', // Oranye/Merah
+                    backgroundColor: '#f97316',
+                    borderWidth: 2.5,
+                    fill: false,
+                    tension: 0,
+                    pointRadius: 0, // Sembunyikan titik untuk garis target
+                    pointHoverRadius: 0,
+                }
+            ]
+        },
+        options: {
+            ...sharedOptions,
+            plugins: {
+                ...sharedOptions.plugins,
+                legend: {
+                    display: true,
+                    position: 'bottom'
+                }
+            },
+            animation: {
+                onComplete: function() {
+                    const chartInstance = this;
+                    const ctx = chartInstance.ctx;
+                    // Font styling
+                    let fontString = '10px Poppins';
+                    if(Chart.helpers && Chart.helpers.fontString) {
+                        fontString = Chart.helpers.fontString(10, 'normal', 'Poppins');
+                    }
+                    ctx.font = fontString;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillStyle = '#000000';
+
+                    // Hanya tampilkan angka pada dataset pertama (Cakupan)
+                    const dataset = this.data.datasets[0];
+                    const meta = chartInstance.getDatasetMeta(0);
+                    meta.data.forEach(function(bar, index) {
+                        const data = dataset.data[index];
+                        // Render format dengan koma untuk desimal misal 101,00%
+                        const formattedText = parseFloat(data).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%';
+                        ctx.fillText(formattedText, bar.x, bar.y - 12);
+                    });
+                }
+            },
+            scales: {
+                x: {
+                    ticks: { 
+                        font: { family: 'Poppins', size: 10 }, 
+                        color: '#64748b',
+                        maxRotation: 45, // Miringkan label sumbu x agar tidak bertumpuk
+                        minRotation: 45,
+                        autoSkip: false // Paksa semua label ditampilkan
+                    },
+                    grid: { color: 'rgba(0,0,0,0.04)' }
+                },
+                y: {
+                    ticks: { 
+                        font: { family: 'Poppins', size: 11 }, 
+                        color: '#64748b',
+                        callback: function(value) {
+                            return value + '%';
+                        }
+                    },
+                    grid: { color: 'rgba(0,0,0,0.04)' },
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+
+    // Chart 3: Kasus per Gender per Puskesmas
+    const ctxGender = document.getElementById('chartGenderPuskesmas').getContext('2d');
+    
+    let chartGenderInstance = new Chart(ctxGender, {
+        type: 'bar',
+        data: {
+            labels: masterDataGrafik.kasus_gender.labels,
+            datasets: [
+                {
+                    label: 'L',
+                    data: masterDataGrafik.kasus_gender.values_l,
+                    backgroundColor: '#3b82f6', // Biru untuk Laki-laki
+                    borderColor: 'transparent',
+                    borderWidth: 0,
+                    barPercentage: 0.8,
+                    categoryPercentage: 0.8
+                },
+                {
+                    label: 'P',
+                    data: masterDataGrafik.kasus_gender.values_p,
+                    backgroundColor: '#ec4899', // Merah Muda untuk Perempuan
+                    borderColor: 'transparent',
+                    borderWidth: 0,
+                    barPercentage: 0.8,
+                    categoryPercentage: 0.8
+                }
+            ]
+        },
+        options: {
+            ...sharedOptions,
+            plugins: {
+                ...sharedOptions.plugins,
+                legend: {
+                    display: true,
+                    position: 'bottom'
+                }
+            },
+            animation: {
+                onComplete: function() {
+                    const chartInstance = this;
+                    const ctx = chartInstance.ctx;
+                    // Font styling
+                    let fontString = '10px Poppins';
+                    if(Chart.helpers && Chart.helpers.fontString) {
+                        fontString = Chart.helpers.fontString(10, 'normal', 'Poppins');
+                    }
+                    ctx.font = fontString;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'bottom';
+                    ctx.fillStyle = '#000000';
+
+                    // Tampilkan angka pada tiap bar
+                    this.data.datasets.forEach(function(dataset, i) {
+                        const meta = chartInstance.getDatasetMeta(i);
+                        meta.data.forEach(function(bar, index) {
+                            const data = dataset.data[index];
+                            if(data > 0) { // Hanya tampilkan angka jika > 0 agar tidak terlalu ramai
+                                ctx.fillText(data, bar.x, bar.y - 2);
+                            }
+                        });
+                    });
+                }
+            },
+            scales: {
+                x: {
+                    ticks: { 
+                        font: { family: 'Poppins', size: 10 }, 
+                        color: '#64748b',
+                        maxRotation: 45,
+                        minRotation: 45,
+                        autoSkip: false // Paksa semua label ditampilkan
+                    },
+                    grid: { color: 'rgba(0,0,0,0.04)', drawOnChartArea: false } // Hilangkan grid vertikal
+                },
+                y: {
+                    ticks: { 
+                        font: { family: 'Poppins', size: 11 }, 
+                        color: '#64748b',
+                    },
+                    grid: { color: 'rgba(0,0,0,0.04)' },
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+
+    // Chart 4: Kasus per Gender per Bulan
+    const ctxGenderBulanan = document.getElementById('chartGenderBulanan').getContext('2d');
+    
+    let chartGenderBulananInstance = new Chart(ctxGenderBulanan, {
+        type: 'bar',
+        data: {
+            labels: masterDataGrafik.tren_gender_bulanan.labels,
+            datasets: [
+                {
+                    label: 'L',
+                    data: masterDataGrafik.tren_gender_bulanan.values_l,
+                    backgroundColor: '#3b82f6', // Biru untuk Laki-laki
+                    borderColor: 'transparent',
+                    borderWidth: 0,
+                    barPercentage: 0.8,
+                    categoryPercentage: 0.8
+                },
+                {
+                    label: 'P',
+                    data: masterDataGrafik.tren_gender_bulanan.values_p,
+                    backgroundColor: '#ec4899', // Merah Muda untuk Perempuan
+                    borderColor: 'transparent',
+                    borderWidth: 0,
+                    barPercentage: 0.8,
+                    categoryPercentage: 0.8
+                }
+            ]
+        },
+        options: {
+            ...sharedOptions,
+            plugins: {
+                ...sharedOptions.plugins,
+                legend: {
+                    display: true,
+                    position: 'bottom'
+                }
+            },
+            animation: {
+                onComplete: function() {
+                    const chartInstance = this;
+                    const ctx = chartInstance.ctx;
+                    // Font styling
+                    let fontString = '10px Poppins';
+                    if(Chart.helpers && Chart.helpers.fontString) {
+                        fontString = Chart.helpers.fontString(10, 'normal', 'Poppins');
+                    }
+                    ctx.font = fontString;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'bottom';
+                    ctx.fillStyle = '#000000';
+
+                    // Tampilkan angka pada tiap bar
+                    this.data.datasets.forEach(function(dataset, i) {
+                        const meta = chartInstance.getDatasetMeta(i);
+                        meta.data.forEach(function(bar, index) {
+                            const data = dataset.data[index];
+                            if(data > 0) { // Hanya tampilkan angka jika > 0 agar tidak terlalu ramai
+                                ctx.fillText(data, bar.x, bar.y - 2);
+                            }
+                        });
+                    });
+                }
+            },
+            scales: {
+                x: {
+                    ticks: { 
+                        font: { family: 'Poppins', size: 10 }, 
+                        color: '#64748b',
+                        autoSkip: false // Paksa semua label ditampilkan
+                    },
+                    grid: { color: 'rgba(0,0,0,0.04)', drawOnChartArea: false } // Hilangkan grid vertikal
+                },
+                y: {
+                    ticks: { 
+                        font: { family: 'Poppins', size: 11 }, 
+                        color: '#64748b',
+                    },
+                    grid: { color: 'rgba(0,0,0,0.04)' },
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+
+    // Chart 5: Kasus Berdasarkan Kelompok Umur (Pie Chart)
+    const ctxUmur = document.getElementById('chartUmur').getContext('2d');
+    
+    let chartUmurInstance = new Chart(ctxUmur, {
+        type: 'pie',
+        data: {
+            labels: masterDataGrafik.kasus_umur.labels,
+            datasets: [
+                {
+                    data: masterDataGrafik.kasus_umur.values,
+                    backgroundColor: [
+                        '#8b5cf6', // Ungu untuk Bayi < 1 Tahun
+                        '#10b981'  // Hijau untuk Balita 1 - 5 Tahun
+                    ],
+                    borderColor: '#ffffff',
+                    borderWidth: 2,
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: true,
+                    position: 'bottom',
+                    labels: {
+                        font: { family: 'Poppins', size: 12 },
+                        color: '#64748b',
+                        padding: 20
+                    }
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            let label = context.label || '';
+                            if (label) {
+                                label += ': ';
+                            }
+                            if (context.parsed !== null) {
+                                label += context.parsed + ' Kasus';
+                            }
+                            return label;
+                        }
+                    }
+                }
+            },
+            animation: {
+                animateScale: true,
+                animateRotate: true
+            }
+        }
+    });
+
+    // Chart 6: Kematian Pneumonia per Bulan (Bar Chart)
+    const ctxKematian = document.getElementById('chartKematian').getContext('2d');
+    
+    let chartKematianInstance = new Chart(ctxKematian, {
+        type: 'bar',
+        data: {
+            labels: masterDataGrafik.tren_kematian.labels,
+            datasets: [
+                {
+                    label: 'Jumlah Kematian',
+                    data: masterDataGrafik.tren_kematian.values,
+                    backgroundColor: '#ef4444', // Merah Kematian
+                    borderColor: 'transparent',
+                    borderWidth: 0,
+                    barPercentage: 0.6,
+                    categoryPercentage: 0.8
+                }
+            ]
+        },
+        options: {
+            ...sharedOptions,
+            plugins: {
+                ...sharedOptions.plugins,
+                legend: {
+                    display: true,
+                    position: 'bottom'
+                }
+            },
+            animation: {
+                onComplete: function() {
+                    const chartInstance = this;
+                    const ctx = chartInstance.ctx;
+                    // Font styling
+                    let fontString = '10px Poppins';
+                    if(Chart.helpers && Chart.helpers.fontString) {
+                        fontString = Chart.helpers.fontString(10, 'normal', 'Poppins');
+                    }
+                    ctx.font = fontString;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'bottom';
+                    ctx.fillStyle = '#000000';
+
+                    // Tampilkan angka pada tiap bar
+                    this.data.datasets.forEach(function(dataset, i) {
+                        const meta = chartInstance.getDatasetMeta(i);
+                        meta.data.forEach(function(bar, index) {
+                            const data = dataset.data[index];
+                            if(data > 0) { // Hanya tampilkan angka jika > 0
+                                ctx.fillText(data, bar.x, bar.y - 2);
+                            }
+                        });
+                    });
+                }
+            },
+            scales: {
+                x: {
+                    ticks: { 
+                        font: { family: 'Poppins', size: 10 }, 
+                        color: '#64748b',
+                        autoSkip: false // Paksa semua label ditampilkan
+                    },
+                    grid: { color: 'rgba(0,0,0,0.04)', drawOnChartArea: false } // Hilangkan grid vertikal
+                },
+                y: {
+                    ticks: { 
+                        font: { family: 'Poppins', size: 11 }, 
+                        color: '#64748b',
+                    },
+                    grid: { color: 'rgba(0,0,0,0.04)' },
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+
+    
+    
+    
+// Layer switcher logic for Grafik sidebar
+    document.querySelectorAll('.layer-grafik-option').forEach(function(option) {
+        option.addEventListener('click', function() {
+            document.querySelectorAll('.layer-grafik-option').forEach(o => {
+                o.classList.remove('active');
+                o.style.background = 'transparent';
+                o.style.borderLeft = 'none';
+            });
+            this.classList.add('active');
+            this.style.background = 'var(--primary-50)';
+            this.style.borderLeft = '3px solid var(--primary-500)';
+            const radio = this.querySelector('input[type="radio"]');
+            
+            if (radio) {
+                radio.checked = true;
+                
+                // Toggle Canvas Display
+                const wrapperTren = document.getElementById('wrapperTren');
+                const wrapperCakupan = document.getElementById('wrapperCakupan');
+                const wrapperGender = document.getElementById('wrapperGender');
+                const wrapperGenderBulanan = document.getElementById('wrapperGenderBulanan');
+                const wrapperUmur = document.getElementById('wrapperUmur');
+                const wrapperKematian = document.getElementById('wrapperKematian');
+                const filterContainer1 = document.getElementById('filterAgregasiContainer1');
+                
+                // Hide filter container by default
+                filterContainer1.style.display = 'none';
+
+                if (radio.value === 'tren_kasus') {
+                    wrapperTren.style.display = 'block';
+                    wrapperCakupan.style.display = 'none';
+                    wrapperGender.style.display = 'none';
+                    wrapperGenderBulanan.style.display = 'none';
+                    wrapperUmur.style.display = 'none';
+                    wrapperKematian.style.display = 'none';
+                    chartTrenInstance.reset();
+                    chartTrenInstance.update();
+                } else if (radio.value === 'tren_cakupan') {
+                    wrapperTren.style.display = 'none';
+                    wrapperCakupan.style.display = 'block';
+                    wrapperGender.style.display = 'none';
+                    wrapperGenderBulanan.style.display = 'none';
+                    wrapperUmur.style.display = 'none';
+                    wrapperKematian.style.display = 'none';
+                    filterContainer1.style.display = 'block';
+                    chartCakupanInstance.reset();
+                    chartCakupanInstance.resize();
+                    chartCakupanInstance.update();
+                } else if (radio.value === 'tren_gender') {
+                    wrapperTren.style.display = 'none';
+                    wrapperCakupan.style.display = 'none';
+                    wrapperGender.style.display = 'block';
+                    wrapperGenderBulanan.style.display = 'none';
+                    wrapperUmur.style.display = 'none';
+                    wrapperKematian.style.display = 'none';
+                    filterContainer1.style.display = 'block';
+                    chartGenderInstance.reset();
+                    chartGenderInstance.resize();
+                    chartGenderInstance.update();
+                } else if (radio.value === 'tren_gender_bulanan') {
+                    wrapperTren.style.display = 'none';
+                    wrapperCakupan.style.display = 'none';
+                    wrapperGender.style.display = 'none';
+                    wrapperGenderBulanan.style.display = 'block';
+                    wrapperUmur.style.display = 'none';
+                    wrapperKematian.style.display = 'none';
+                    chartGenderBulananInstance.reset();
+                    chartGenderBulananInstance.update();
+                } else if (radio.value === 'tren_umur') {
+                    wrapperTren.style.display = 'none';
+                    wrapperCakupan.style.display = 'none';
+                    wrapperGender.style.display = 'none';
+                    wrapperGenderBulanan.style.display = 'none';
+                    wrapperUmur.style.display = 'flex'; // Pakai flex untuk center pie chart
+                    wrapperKematian.style.display = 'none';
+                    chartUmurInstance.reset();
+                    chartUmurInstance.update();
+                } else if (radio.value === 'tren_kematian') {
+                    wrapperTren.style.display = 'none';
+                    wrapperCakupan.style.display = 'none';
+                    wrapperGender.style.display = 'none';
+                    wrapperGenderBulanan.style.display = 'none';
+                    wrapperUmur.style.display = 'none';
+                    wrapperKematian.style.display = 'block';
+                    chartKematianInstance.reset();
+                    chartKematianInstance.update();
+                }
+            }
+        });
+    });
+
+    
+// Agregasi Filter Logic (Dropdown)
+    function applyAgregasiFilter() {
+        const mode = document.getElementById('selectAgregasi1').value; // 'puskesmas' or 'kecamatan'
+        
+        // 1. Chart Cakupan
+        const cakupanData = mode === 'kecamatan' ? masterDataGrafik.cakupan_kecamatan : masterDataGrafik.cakupan_puskesmas;
+        if (cakupanData) {
+            chartCakupanInstance.data.labels = cakupanData.labels;
+            chartCakupanInstance.data.datasets[0].data = cakupanData.values;
+            chartCakupanInstance.data.datasets[1].data = getTargetArray(cakupanData.labels.length, cakupanData.standar);
+            chartCakupanInstance.update();
+        }
+
+        // 2. Chart Gender per Lokasi
+        const genderData = mode === 'kecamatan' ? masterDataGrafik.kasus_gender_kecamatan : masterDataGrafik.kasus_gender;
+        if (genderData) {
+            chartGenderInstance.data.labels = genderData.labels;
+            chartGenderInstance.data.datasets[0].data = genderData.values_l;
+            chartGenderInstance.data.datasets[1].data = genderData.values_p;
+            chartGenderInstance.update();
+        }
+    }
+
+    
+
+    document.getElementById('selectAgregasi1').addEventListener('change', function() {
+        applyAgregasiFilter();
+    });
+    
+    // Drag to scroll functionality for chart wrappers
+    document.querySelectorAll('[style*="overflow-x: auto"]').forEach(wrapper => {
+        let isDown = false;
+        let startX;
+        let scrollLeft;
+
+        wrapper.addEventListener('mousedown', (e) => {
+            isDown = true;
+            wrapper.style.cursor = 'grabbing';
+            startX = e.pageX - wrapper.offsetLeft;
+            scrollLeft = wrapper.scrollLeft;
+        });
+        wrapper.addEventListener('mouseleave', () => {
+            isDown = false;
+            wrapper.style.cursor = 'default';
+        });
+        wrapper.addEventListener('mouseup', () => {
+            isDown = false;
+            wrapper.style.cursor = 'default';
+        });
+        wrapper.addEventListener('mousemove', (e) => {
+            if (!isDown) return;
+            e.preventDefault();
+            const x = e.pageX - wrapper.offsetLeft;
+            const walk = (x - startX) * 2; // scroll speed
+            wrapper.scrollLeft = scrollLeft - walk;
+        });
+    });
+    
+// ===== PETA KASUS =====
     const mapKasus = L.map('mapKasus', { center: [-8.1845, 113.6681], zoom: 11, zoomControl: true, scrollWheelZoom: true });
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: 'OSM' }).addTo(mapKasus);
 

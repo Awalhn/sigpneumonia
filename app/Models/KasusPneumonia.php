@@ -584,4 +584,92 @@ class KasusPneumonia extends Model
             'cakupan' => $cakupan,
         ];
     }
+
+    /**
+     * Logika Model: Mengambil rangkuman data grafik utama yang digunakan bersama oleh Beranda & Laporan
+     */
+    public static function getGrafikDataUtama($tahun)
+    {
+        $trenBulanan = self::getTrenKasusBulanan($tahun);
+        $trenGenderBulanan = self::getTrenGenderBulanan($tahun);
+        $trenKematian = self::getTrenKematianBulanan($tahun);
+        $trenUmurTahunan = self::getTrenUmurTahunan($tahun);
+
+        $rekapanPuskesmas = self::getRekapanTahunanPerPuskesmas($tahun);
+        $labelsCakupan = [];
+        $valuesCakupan = [];
+        $valuesLaki = [];
+        $valuesPerempuan = [];
+        $kecamatanCakupan = [];
+        $valuesIrPuskesmas = [];
+
+        foreach ($rekapanPuskesmas as $rekapan) {
+            $nama = str_replace(['Puskesmas ', 'Puskesmas'], '', $rekapan['puskesmas']->nama_puskesmas);
+            $labelsCakupan[] = trim($nama);
+            $kecamatanCakupan[] = $rekapan['puskesmas']->kecamatan;
+            $valuesCakupan[] = $rekapan['cakupan'];
+            $valuesLaki[] = $rekapan['subtotal_l'];
+            $valuesPerempuan[] = $rekapan['subtotal_p'];
+            $valuesIrPuskesmas[] = $rekapan['incidence_rate'] ?? 0;
+        }
+        $standarTarget = \App\Models\IndikatorTahunan::getStandarTahun($tahun);
+
+        $rekapanKecamatan = self::getRekapanTahunanPerKecamatan($tahun);
+        $labelsKecamatan = [];
+        $valuesCakupanKec = [];
+        $valuesLakiKec = [];
+        $valuesPerempuanKec = [];
+        $valuesIrKecamatan = [];
+
+        foreach ($rekapanKecamatan as $rekapan) {
+            $labelsKecamatan[] = $rekapan['kecamatan'];
+            $valuesCakupanKec[] = $rekapan['cakupan'];
+            $valuesLakiKec[] = $rekapan['subtotal_l'];
+            $valuesPerempuanKec[] = $rekapan['subtotal_p'];
+            $valuesIrKecamatan[] = $rekapan['incidence_rate'] ?? 0;
+        }
+
+        return [
+            'tren_cakupan' => [
+                'labels' => ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'],
+                'values' => $trenBulanan,
+            ],
+            'tren_gender_bulanan' => [
+                'labels' => ['JAN', 'FEB', 'MAR', 'APR', 'MEI', 'JUN', 'JUL', 'AGU', 'SEP', 'OKT', 'NOV', 'DES'],
+                'values_l' => $trenGenderBulanan['l'],
+                'values_p' => $trenGenderBulanan['p'],
+            ],
+            'cakupan_puskesmas' => [
+                'labels' => $labelsCakupan,
+                'kecamatan' => $kecamatanCakupan,
+                'values' => $valuesCakupan,
+                'standar' => $standarTarget,
+            ],
+            'cakupan_kecamatan' => [
+                'labels' => $labelsKecamatan,
+                'values' => $valuesCakupanKec,
+                'standar' => $standarTarget,
+            ],
+            'kasus_gender' => [
+                'labels' => $labelsCakupan,
+                'values_l' => $valuesLaki,
+                'values_p' => $valuesPerempuan,
+            ],
+            'kasus_gender_kecamatan' => [
+                'labels' => $labelsKecamatan,
+                'values_l' => $valuesLakiKec,
+                'values_p' => $valuesPerempuanKec,
+            ],
+            'kasus_umur' => [
+                'labels' => ['Bayi < 1 Tahun', 'Balita 1 - 5 Tahun'],
+                'values' => [$trenUmurTahunan['kurang_1'], $trenUmurTahunan['lebih_1']]
+            ],
+            'tren_kematian' => [
+                'labels' => ['JAN', 'FEB', 'MAR', 'APR', 'MEI', 'JUN', 'JUL', 'AGU', 'SEP', 'OKT', 'NOV', 'DES'],
+                'values' => $trenKematian
+            ],
+            'incidence_rate_puskesmas' => $valuesIrPuskesmas,
+            'incidence_rate_kecamatan' => $valuesIrKecamatan,
+        ];
+    }
 }

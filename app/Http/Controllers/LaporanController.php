@@ -81,11 +81,15 @@ class LaporanController extends Controller
             $pkmC->memenuhi_standar = ($pkmC->target > 0 && $hasData && $cakupanVal >= $standarCakupan);
             $pkmC->has_kasus_data = $hasData;
         }
+        // --- DATA GRAFIK KASUS DAN CAKUPAN (DIPISAH) ---
+        $tahunGrafik = $request->input('tahun_grafik', count($availableYears) > 0 ? $availableYears[0] : date('Y'));
+        $dataGrafik = \App\Models\KasusPneumonia::getGrafikDataUtama($tahunGrafik);
 
         return view('dinkes.laporan.kasus', compact(
             'tahun', 'bulan', 'tingkatLaporan', 'availableYears', 'dataLaporan', 
             'kecamatanData', 'tahunMap', 'bulanMap', 'puskesmasList',
-            'cakupan', 'standarCakupan', 'tahunCakupan', 'puskesmasCakupanList'
+            'cakupan', 'standarCakupan', 'tahunCakupan', 'puskesmasCakupanList',
+            'tahunGrafik', 'dataGrafik'
         ));
     }
 
