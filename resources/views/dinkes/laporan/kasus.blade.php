@@ -47,6 +47,7 @@
     <form method="GET" action="{{ route('dinkes.laporan.kasus') }}" class="filter-form" style="display: flex; gap: 1rem; margin-bottom: 1.5rem; background: #f8fafc; padding: 1.25rem; border-radius: 8px; border: 1px solid #e2e8f0; flex-wrap: wrap; align-items: flex-end;">
         <input type="hidden" name="tahun_map" value="{{ $tahunMap }}">
         <input type="hidden" name="bulan_map" value="{{ $bulanMap }}">
+        <input type="hidden" name="tahun_cakupan" value="{{ $tahunCakupan }}">
         
         <div style="flex: 1; min-width: 150px;">
             <label for="bulan" style="display: block; font-size: 0.875rem; font-weight: 600; color: #475569; margin-bottom: 0.5rem;">Bulan</label>
@@ -256,11 +257,12 @@
         </div>
     </div>
 
-    {{-- Filter Form Peta --}}
-    <form method="GET" action="{{ route('dinkes.laporan.kasus') }}" class="filter-form" style="display: flex; gap: 1rem; margin-bottom: 1.5rem; background: #f8fafc; padding: 1.25rem; border-radius: 8px; border: 1px solid #e2e8f0; flex-wrap: wrap; align-items: flex-end;">
+    {{-- Filter Form Peta Kasus --}}
+    <form method="GET" action="{{ route('dinkes.laporan.kasus') }}#mapExportContainer" class="filter-form" style="display: flex; gap: 1rem; margin-bottom: 1.5rem; background: #f8fafc; padding: 1.25rem; border-radius: 8px; border: 1px solid #e2e8f0; flex-wrap: wrap; align-items: flex-end;">
         <input type="hidden" name="tahun" value="{{ $tahun }}">
         <input type="hidden" name="bulan" value="{{ $bulan }}">
         <input type="hidden" name="tingkat_laporan" value="{{ $tingkatLaporan }}">
+        <input type="hidden" name="tahun_cakupan" value="{{ $tahunCakupan }}">
         
         <div style="flex: 1; min-width: 150px;">
             <label for="bulan_map" style="display: block; font-size: 0.875rem; font-weight: 600; color: #475569; margin-bottom: 0.5rem;">Bulan</label>
@@ -309,6 +311,49 @@
 
         <div class="map-container">
             <div id="mapKasus" style="height: 500px; width: 100%;"></div>
+        </div>
+    </div>
+</div>
+
+<div class="admin-card" style="margin-top: 2rem;">
+    <div class="admin-actions" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+        <div>
+            <h2 style="font-size: 1.35rem; font-weight: 700; color: #1e293b; margin: 0;">Peta Cakupan Penemuan Pneumonia pada Balita</h2>
+            <p style="font-size: 0.875rem; color: #64748b; margin: 0.25rem 0 0 0;">Visualisasi pencapaian target penemuan kasus berdasarkan standar tahunan</p>
+        </div>
+        <div style="display: flex; gap: 0.75rem; align-items: center;">
+            <button type="button" class="btn-secondary" id="btnDownloadMapCakupan" style="padding: 0.6rem 1.5rem; font-weight: 600; background-color: #10b981; color: white; border: none; border-radius: 6px; cursor: pointer; transition: 0.2s;">
+                <i class="fas fa-download"></i> Unduh Peta (PNG)
+            </button>
+        </div>
+    </div>
+
+    {{-- Filter Form Peta Cakupan --}}
+    <form method="GET" action="{{ route('dinkes.laporan.kasus') }}#mapCakupanExportContainer" class="filter-form" style="display: flex; gap: 1rem; margin-bottom: 1.5rem; background: #f8fafc; padding: 1.25rem; border-radius: 8px; border: 1px solid #e2e8f0; flex-wrap: wrap; align-items: flex-end;">
+        <input type="hidden" name="tahun" value="{{ $tahun }}">
+        <input type="hidden" name="bulan" value="{{ $bulan }}">
+        <input type="hidden" name="tingkat_laporan" value="{{ $tingkatLaporan }}">
+        <input type="hidden" name="tahun_map" value="{{ $tahunMap }}">
+        <input type="hidden" name="bulan_map" value="{{ $bulanMap }}">
+        
+        <div style="flex: 1; min-width: 150px; max-width: 250px;">
+            <label for="tahun_cakupan" style="display: block; font-size: 0.875rem; font-weight: 600; color: #475569; margin-bottom: 0.5rem;">Tahun</label>
+            <select name="tahun_cakupan" id="tahun_cakupan" class="form-input" style="width: 100%; border: 1px solid #cbd5e1; padding: 0.6rem; border-radius: 6px;">
+                @foreach($availableYears as $y)
+                    <option value="{{ $y }}" {{ $tahunCakupan == $y ? 'selected' : '' }}>{{ $y }}</option>
+                @endforeach
+            </select>
+        </div>
+
+        <div>
+            <button type="submit" class="btn-primary" style="padding: 0.6rem 2rem; background-color: #0ea5e9;">Filter Peta Cakupan</button>
+        </div>
+    </form>
+
+    {{-- Kontainer Peta Cakupan --}}
+    <div class="map-wrapper" id="mapCakupanExportContainer" style="background: white; border: 1px solid #e2e8f0; padding: 1.5rem; border-radius: 12px;">
+        <div class="map-container" style="width: 100%; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; position: relative;">
+            <div id="mapCakupan" style="height: 500px; width: 100%;"></div>
         </div>
     </div>
 </div>
@@ -571,12 +616,145 @@
         });
     }
 
+    // ===== PETA CAKUPAN PENEMUAN =====
+    const mapCakupan = L.map('mapCakupan', { center: [-8.1845, 113.6681], zoom: 11, zoomControl: true, scrollWheelZoom: true });
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: 'OSM' }).addTo(mapCakupan);
+
+    const cakupanData = @json($cakupan ?? []);
+    const puskesmasCakupanList = @json($puskesmasCakupanList ?? []);
+    let currentStandarCakupan = {{ $standarCakupan ?? 100 }};
+    let geojsonCakupanLayer = null;
+
+    const legendCakupan = L.control({ position: 'bottomright' });
+    legendCakupan.onAdd = function() {
+        const div = L.DomUtil.create('div', 'map-legend');
+        div.innerHTML = `
+            <div class="map-legend-title">Keterangan Standar (${currentStandarCakupan}%)</div>
+            <div class="map-legend-item"><span class="map-legend-color" style="background:#2ecc71"></span> Memenuhi Standar (≥ ${currentStandarCakupan}%)</div>
+            <div class="map-legend-item"><span class="map-legend-color" style="background:#e74c3c"></span> Belum Memenuhi (< ${currentStandarCakupan}%)</div>
+            <div class="map-legend-item"><span class="map-legend-color" style="background:#cbd5e1"></span> Belum ada data</div>
+            <div class="map-legend-item" style="margin-top: 6px; border-top: 1px dashed #cbd5e1; padding-top: 6px;">
+                <span style="display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: #0284c7; color: white; font-size: 9px; margin-right: 6px;"><i class="fas fa-hospital"></i></span>
+                <span>Lokasi Puskesmas</span>
+            </div>
+        `;
+        return div;
+    };
+    legendCakupan.addTo(mapCakupan);
+
+    let puskesmasCakupanLayerGroup = L.layerGroup().addTo(mapCakupan);
+
+    function getCakupanColor(kecName) {
+        const data = cakupanData.find(c => normalizeKecName(c.nama) === normalizeKecName(kecName));
+        if (!data || !data.has_data) return '#cbd5e1';
+        return data.memenuhi_standar ? '#2ecc71' : '#e74c3c';
+    }
+
+    function renderCakupanMap() {
+        if (!kasusGeojsonData) return;
+        if (geojsonCakupanLayer) mapCakupan.removeLayer(geojsonCakupanLayer);
+
+        geojsonCakupanLayer = L.geoJSON(kasusGeojsonData, {
+            style: function(feature) {
+                const kecName = feature.properties.NAME_3 || feature.properties.name || feature.properties.NAMOBJ || '';
+                return { fillColor: getCakupanColor(kecName), weight: 2, opacity: 1, color: '#000000', fillOpacity: 0.6 };
+            },
+            onEachFeature: function(feature, layer) {
+                const kecName = feature.properties.NAME_3 || feature.properties.name || feature.properties.NAMOBJ || 'Unknown';
+                const data = cakupanData.find(c => normalizeKecName(c.nama) === normalizeKecName(kecName));
+                const stdVal = currentStandarCakupan;
+                
+                let statusText = '⚪ Belum ada data';
+                let statusColor = '#64748b';
+                let nilaiText = '-';
+
+                if (data && data.has_data) {
+                    nilaiText = data.nilai + '%';
+                    if (data.memenuhi_standar) {
+                        statusText = `✅ Memenuhi Standar (≥ ${stdVal}%)`;
+                        statusColor = '#16a34a';
+                    } else {
+                        statusText = `❌ Belum Memenuhi Standar (< ${stdVal}%)`;
+                        statusColor = '#dc2626';
+                    }
+                }
+
+                layer.bindPopup(`
+                    <div style="min-width: 160px;">
+                        <h4 style="margin: 0 0 8px; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px;">${kecName}</h4>
+                        <div class="popup-stat" style="display:flex; justify-content:space-between; margin-bottom:4px; font-size:11px;">
+                            <span>Cakupan Penemuan:</span> <strong>${nilaiText}</strong>
+                        </div>
+                        <div class="popup-stat" style="display:flex; justify-content:space-between; margin-bottom:4px; font-size:11px;">
+                            <span>Standar Target:</span> <strong>${stdVal}%</strong>
+                        </div>
+                        <div class="popup-stat" style="margin-top: 8px; color: ${statusColor}; font-weight: bold; font-size:11px;">
+                            ${statusText}
+                        </div>
+                    </div>
+                `);
+
+                layer.on('mouseover', function() { this.setStyle({ fillOpacity: 0.8, weight: 3, color: '#000000' }); });
+                layer.on('mouseout', function() { this.setStyle({ fillOpacity: 0.6, weight: 2, color: '#000000' }); });
+            }
+        }).addTo(mapCakupan);
+    }
+
+    function renderPuskesmasMarkersCakupan() {
+        puskesmasCakupanLayerGroup.clearLayers();
+        if (!puskesmasCakupanList || !puskesmasCakupanList.length) return;
+        
+        puskesmasCakupanList.forEach(pusk => {
+            if (pusk.latitude && pusk.longitude) {
+                const marker = L.marker([parseFloat(pusk.latitude), parseFloat(pusk.longitude)], { icon: createPuskesmasIcon() });
+                const stdVal = pusk.standar_target || currentStandarCakupan;
+                const statusText = pusk.memenuhi_standar ? `Memenuhi Standar (≥ ${stdVal}%)` : `Belum Memenuhi Standar (< ${stdVal}%)`;
+                const statusColor = pusk.memenuhi_standar ? '#059669' : '#dc2626';
+                
+                let extraContent = '';
+                if (pusk.has_kasus_data) {
+                    extraContent = `
+                        <div style="font-size: 11px; color: #334155; margin-top: 6px; padding-top: 6px; border-top: 1px solid #e2e8f0;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 2px;">
+                                <span>Total Kasus:</span> <strong>${(pusk.kasus || 0).toLocaleString('id-ID')}</strong>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 2px;">
+                                <span>Target Penemuan:</span> <strong>${(pusk.target || 0).toLocaleString('id-ID')}</strong>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 2px;">
+                                <span>Cakupan Penemuan:</span> <strong style="color: #0284c7;">${pusk.cakupan_penemuan}%</strong>
+                            </div>
+                            <div style="margin-top: 6px; color: ${statusColor}; font-weight: 700;">
+                                ${statusText}
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    extraContent = `<div style="font-size: 11px; color: #94a3b8; margin-top: 6px; padding-top: 6px; border-top: 1px dashed #cbd5e1; text-align: center;">Belum ada data kasus</div>`;
+                }
+
+                marker.bindPopup(`
+                    <div style="min-width: 160px;">
+                        <h4 style="margin: 0 0 4px 0; font-size: 13px; color: #0284c7; border-bottom: none; padding-bottom: 0;">${pusk.nama_puskesmas}</h4>
+                        <div style="font-size: 11px; color: #64748b; margin-bottom: 4px;"><i class="fas fa-map-marker-alt" style="margin-right: 4px;"></i>Kec. ${pusk.kecamatan}</div>
+                        ${extraContent}
+                    </div>
+                `);
+
+                marker.on('mouseover', function (e) { this.openPopup(); });
+                puskesmasCakupanLayerGroup.addLayer(marker);
+            }
+        });
+    }
+
     fetch('{{ asset("misc/kecamatan-jember.geojson") }}')
         .then(res => res.json())
         .then(data => { 
             kasusGeojsonData = data; 
             renderKasusMap(); 
             renderPuskesmasMarkers();
+            renderCakupanMap();
+            renderPuskesmasMarkersCakupan();
         });
 
     document.querySelectorAll('.layer-kasus-option').forEach(opt => {
@@ -613,6 +791,39 @@
         }).then(canvas => {
             const link = document.createElement('a');
             link.download = 'Peta_Kasus_Pneumonia.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+        }).catch(err => {
+            console.error('Error exporting map:', err);
+            alert('Terjadi kesalahan saat mengunduh peta. Pastikan koneksi internet Anda stabil.');
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+        }).catch(err => {
+            console.error('Error exporting map:', err);
+            alert('Terjadi kesalahan saat mengunduh peta. Pastikan koneksi internet Anda stabil.');
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+        });
+    });
+
+    document.getElementById('btnDownloadMapCakupan').addEventListener('click', function() {
+        const mapContainer = document.getElementById('mapCakupanExportContainer');
+        const btn = this;
+        const originalText = btn.innerHTML;
+        
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Memproses...';
+        btn.disabled = true;
+
+        html2canvas(mapContainer, {
+            useCORS: true,
+            allowTaint: false,
+            backgroundColor: '#ffffff'
+        }).then(canvas => {
+            const link = document.createElement('a');
+            link.download = 'Peta_Cakupan_Pneumonia.png';
             link.href = canvas.toDataURL('image/png');
             link.click();
             

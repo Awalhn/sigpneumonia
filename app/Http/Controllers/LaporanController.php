@@ -42,9 +42,20 @@ class LaporanController extends Controller
         $kasusAgregasi = KasusPneumonia::getAgregasiPerKecamatan($tahunMap, $bulanMap);
         $kecamatanData = array_values($kasusAgregasi['kecamatan'] ?? []);
 
-        // --- DATA PUSKESMAS (MARKER PETA) ---
+        // --- DATA PETA CAKUPAN PENEMUAN (DIPISAH) ---
+        $tahunCakupan = $request->input('tahun_cakupan', count($availableYears) > 0 ? $availableYears[0] : date('Y'));
+        $cakupanAgregasi = KasusPneumonia::getAgregasiPerKecamatan($tahunCakupan, null); // Cakupan biasanya dihitung tahunan
+        $cakupan = array_values($cakupanAgregasi['cakupan'] ?? []);
+        $standarCakupan = \App\Models\IndikatorTahunan::getStandarTahun($tahunCakupan);
+
+        // --- DATA PUSKESMAS (MARKER PETA KASUS) ---
         $puskesmasList = \App\Models\Puskesmas::whereNotNull('latitude')->whereNotNull('longitude')->get();
         $pkmKasusData = KasusPneumonia::getAgregasiPerPuskesmas($tahunMap, $bulanMap)->keyBy('puskesmas_id');
+        
+        // --- DATA PUSKESMAS (MARKER PETA CAKUPAN) ---
+        $pkmCakupanData = KasusPneumonia::getAgregasiPerPuskesmas($tahunCakupan, null)->keyBy('puskesmas_id');
+
+        // Proses Marker Kasus
         foreach ($puskesmasList as $pkm) {
             $kasusObj = $pkmKasusData[$pkm->id] ?? null;
             $pkm->kasus = $kasusObj ? (int)$kasusObj->kasus : 0;
@@ -55,7 +66,27 @@ class LaporanController extends Controller
             $pkm->has_kasus_data = ($pkm->kasus > 0);
         }
 
-        return view('dinkes.laporan.kasus', compact('tahun', 'bulan', 'tingkatLaporan', 'availableYears', 'dataLaporan', 'kecamatanData', 'tahunMap', 'bulanMap', 'puskesmasList'));
+        // Kloning objek Puskesmas untuk Peta Cakupan (karena filter tahunnya bisa berbeda)
+        $puskesmasCakupanList = clone $puskesmasList;
+        foreach ($puskesmasCakupanList as $pkmC) {
+            $cakupanObj = $pkmCakupanData[$pkmC->id] ?? null;
+            $pkmC->kasus = $cakupanObj ? (int)$cakupanObj->kasus : 0;
+            $pkmC->target = $cakupanObj ? (int)$cakupanObj->target : 0;
+            
+            $hasData = ($pkmC->kasus > 0);
+            $cakupanVal = ($pkmC->target > 0 && $hasData) ? round(($pkmC->kasus / $pkmC->target) * 100, 1) : 0;
+            
+            $pkmC->cakupan_penemuan = $cakupanVal;
+            $pkmC->standar_target = $standarCakupan;
+            $pkmC->memenuhi_standar = ($pkmC->target > 0 && $hasData && $cakupanVal >= $standarCakupan);
+            $pkmC->has_kasus_data = $hasData;
+        }
+
+        return view('dinkes.laporan.kasus', compact(
+            'tahun', 'bulan', 'tingkatLaporan', 'availableYears', 'dataLaporan', 
+            'kecamatanData', 'tahunMap', 'bulanMap', 'puskesmasList',
+            'cakupan', 'standarCakupan', 'tahunCakupan', 'puskesmasCakupanList'
+        ));
     }
 
     public function risiko(Request $request)
