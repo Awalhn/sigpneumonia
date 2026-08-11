@@ -23,6 +23,8 @@ class LaporanController extends Controller
     public function kasus(Request $request)
     {
         $availableYears = $this->getAvailableYears();
+        
+        // --- DATA TABEL LAPORAN ---
         $tahun = $request->input('tahun', count($availableYears) > 0 ? $availableYears[0] : date('Y'));
         $bulan = $request->input('bulan');
         $tingkatLaporan = $request->input('tingkat_laporan', 'puskesmas');
@@ -33,7 +35,27 @@ class LaporanController extends Controller
             $dataLaporan = KasusPneumonia::getRekapanTahunanPerPuskesmas($tahun, $bulan);
         }
 
-        return view('dinkes.laporan.kasus', compact('tahun', 'bulan', 'tingkatLaporan', 'availableYears', 'dataLaporan'));
+        // --- DATA PETA SEBARAN (DIPISAH DARI TABEL) ---
+        $tahunMap = $request->input('tahun_map', count($availableYears) > 0 ? $availableYears[0] : date('Y'));
+        $bulanMap = $request->input('bulan_map');
+
+        $kasusAgregasi = KasusPneumonia::getAgregasiPerKecamatan($tahunMap, $bulanMap);
+        $kecamatanData = array_values($kasusAgregasi['kecamatan'] ?? []);
+
+        // --- DATA PUSKESMAS (MARKER PETA) ---
+        $puskesmasList = \App\Models\Puskesmas::whereNotNull('latitude')->whereNotNull('longitude')->get();
+        $pkmKasusData = KasusPneumonia::getAgregasiPerPuskesmas($tahunMap, $bulanMap)->keyBy('puskesmas_id');
+        foreach ($puskesmasList as $pkm) {
+            $kasusObj = $pkmKasusData[$pkm->id] ?? null;
+            $pkm->kasus = $kasusObj ? (int)$kasusObj->kasus : 0;
+            $pkm->kasus_l = $kasusObj ? (int)$kasusObj->kasus_l : 0;
+            $pkm->kasus_p = $kasusObj ? (int)$kasusObj->kasus_p : 0;
+            $pkm->kasus_bayi = $kasusObj ? (int)$kasusObj->kasus_bayi : 0;
+            $pkm->kasus_balita = $kasusObj ? (int)$kasusObj->kasus_balita : 0;
+            $pkm->has_kasus_data = ($pkm->kasus > 0);
+        }
+
+        return view('dinkes.laporan.kasus', compact('tahun', 'bulan', 'tingkatLaporan', 'availableYears', 'dataLaporan', 'kecamatanData', 'tahunMap', 'bulanMap', 'puskesmasList'));
     }
 
     public function risiko(Request $request)
