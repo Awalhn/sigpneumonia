@@ -1351,7 +1351,7 @@
             maintainAspectRatio: false,
             indexAxis: 'y', // Horizontal Bar
             scales: {
-                x: { stacked: true, grid: { color: 'rgba(0,0,0,0.04)' }, title: { display: true, text: 'Skor' } },
+                x: { stacked: true, grid: { color: 'rgba(0,0,0,0.04)' }, title: { display: true, text: 'Skor' }, max: 18 },
                 y: { stacked: true, grid: { display: false }, ticks: { font: { family: 'Poppins', size: 11 } } }
             },
             plugins: {

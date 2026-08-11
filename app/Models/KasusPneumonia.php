@@ -348,13 +348,24 @@ class KasusPneumonia extends Model
      * Logika Model: Agregasi Rekapan Tahunan per Puskesmas (Seluruh 12 Bulan dalam 1 Tahun)
      * Menjumlahkan akumulasi seluruh bulan (Januari - Desember) untuk setiap indikator Puskesmas.
      */
-    public static function getRekapanTahunanPerPuskesmas($tahun)
+    public static function getRekapanTahunanPerPuskesmas($tahun, $bulan = null, $kecamatan = null, $puskesmas_id = null)
     {
         // Memuat daftar Puskesmas yang diurutkan berdasarkan kecamatan dan nama puskesmas
-        $puskesmasList = Puskesmas::orderBy('kecamatan', 'asc')->orderBy('nama_puskesmas', 'asc')->get();
+        $queryPuskesmas = Puskesmas::orderBy('kecamatan', 'asc')->orderBy('nama_puskesmas', 'asc');
+        if ($kecamatan) {
+            $queryPuskesmas->where('kecamatan', $kecamatan);
+        }
+        if ($puskesmas_id) {
+            $queryPuskesmas->where('id', $puskesmas_id);
+        }
+        $puskesmasList = $queryPuskesmas->get();
 
-        // Mengambil seluruh record KasusPneumonia pada tahun yang disaring
-        $records = self::where('tahun', $tahun)->get()->groupBy('puskesmas_id');
+        // Mengambil record KasusPneumonia pada tahun (dan bulan) yang disaring
+        $queryRecords = self::where('tahun', $tahun);
+        if ($bulan) {
+            $queryRecords->where('bulan', $bulan);
+        }
+        $records = $queryRecords->get()->groupBy('puskesmas_id');
 
         // Memuat acuan populasi balita & target penemuan master data per puskesmas
         $populasiMasterMap = PopulasiBalita::getPopulasiBalitaMap($tahun);
@@ -367,7 +378,11 @@ class KasusPneumonia extends Model
 
             // Menghitung akumulasi SUM untuk seluruh kolom data 12 bulan (atau fallback ke master data jika kosong)
             // Khusus Target Penemuan dan Populasi, gunakan MAX karena nilainya adalah data master tahunan yang disimpan berulang
-            $target = $pkmRecords->max('target_penemuan_kasus_pneumonia') ?: ($targetMasterMap[$pkm->id] ?? 0);
+            if ($bulan) {
+                $target = $pkmRecords->max('target_penemuan_kasus_pneumonia') ?: (isset($targetMasterMap[$pkm->id]) ? round($targetMasterMap[$pkm->id] / 12) : 0);
+            } else {
+                $target = $pkmRecords->max('target_penemuan_kasus_pneumonia') ?: ($targetMasterMap[$pkm->id] ?? 0);
+            }
             $populasi = $pkmRecords->max('populasi_balita') ?: ($populasiMasterMap[$pkm->id] ?? 0);
             
             $p_kurang_1_l = $pkmRecords->sum('pneumonia_kurang_1_l');
@@ -428,10 +443,10 @@ class KasusPneumonia extends Model
     /**
      * Logika Model: Agregasi Rekapan Tahunan Per Kecamatan
      */
-    public static function getRekapanTahunanPerKecamatan($tahun)
+    public static function getRekapanTahunanPerKecamatan($tahun, $bulan = null)
     {
         // Ambil rekapan per puskesmas
-        $rekapanPuskesmas = self::getRekapanTahunanPerPuskesmas($tahun);
+        $rekapanPuskesmas = self::getRekapanTahunanPerPuskesmas($tahun, $bulan);
         
         $rekapanKecamatan = [];
 

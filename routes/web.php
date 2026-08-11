@@ -115,6 +115,11 @@ Route::middleware(['auth', 'role:dinkes'])->prefix('dinkes')->name('dinkes.')->g
     // Pengaturan Deadline Pengisian Data
     Route::post('/deadline/store', [\App\Http\Controllers\DinkesController::class, 'storeDeadline'])->name('deadline.store');
     Route::post('/deadline/toggle-unlock', [\App\Http\Controllers\DinkesController::class, 'toggleUnlockDeadline'])->name('deadline.toggle_unlock');
+
+    // Laporan Dinkes
+    Route::get('/laporan/kasus', [\App\Http\Controllers\LaporanController::class, 'kasus'])->name('laporan.kasus');
+    Route::get('/laporan/risiko', [\App\Http\Controllers\LaporanController::class, 'risiko'])->name('laporan.risiko');
+    Route::get('/laporan/prioritas', [\App\Http\Controllers\LaporanController::class, 'prioritas'])->name('laporan.prioritas');
 });
 
 // Puskesmas Routes

@@ -129,6 +129,7 @@ body {
     display: flex;
     flex-direction: column;
     min-height: 100vh;
+    min-width: 0;
 }
 
 /* --- Topbar --- */
@@ -206,6 +207,7 @@ body {
 .admin-content {
     padding: 2rem;
     flex: 1;
+    min-width: 0;
 }
 
 .admin-card {
@@ -427,6 +429,7 @@ body {
     overflow-x: auto;
     overflow-y: auto;
     max-height: 70vh;
+    max-width: 100%;
     border: 1px solid #cbd5e1;
     border-radius: 8px;
     box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);

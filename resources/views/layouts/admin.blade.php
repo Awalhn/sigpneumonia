@@ -150,13 +150,15 @@
 
                 @if(auth()->check() && auth()->user()->role === 'dinkes')
                     {{-- Laporan (HANYA DINKES) --}}
-                    <div class="menu-group">
+                    <div class="menu-group {{ request()->is('dinkes/laporan*') ? 'active' : '' }}">
                         <div class="menu-title" onclick="toggleMenu(this)">
                             <span>Laporan</span>
                             <i class="fas fa-chevron-down"></i>
                         </div>
                         <div class="menu-items">
-                            <a href="#" class="menu-item">Kasus Pneumonia pada Balita</a>
+                            <a href="{{ route('dinkes.laporan.kasus') }}" class="menu-item {{ request()->routeIs('dinkes.laporan.kasus') ? 'active' : '' }}">Kasus & Temuan Pneumonia</a>
+                            <a href="{{ route('dinkes.laporan.risiko') }}" class="menu-item {{ request()->routeIs('dinkes.laporan.risiko') ? 'active' : '' }}">Faktor Risiko</a>
+                            <a href="{{ route('dinkes.laporan.prioritas') }}" class="menu-item {{ request()->routeIs('dinkes.laporan.prioritas') ? 'active' : '' }}">Prioritas Intervensi</a>
                         </div>
                     </div>
                 @endif

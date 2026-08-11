@@ -42,4 +42,28 @@ class KepadatanPenduduk extends Model
         }
         return $result;
     }
+
+    public static function getAgregasiDetailPerKecamatan($tahun = null)
+    {
+        $query = self::query();
+        if ($tahun) {
+            $query->where('tahun', $tahun);
+        }
+        $records = $query->get();
+        
+        $result = [];
+        foreach ($records as $row) {
+            $val = (float)$row->kepadatan_penduduk;
+            $detail = [
+                'sasaran' => 0,   // tidak ada data jumlah penduduk di tabel
+                'capaian' => 0,   // tidak ada data luas di tabel
+                'persentase' => $val // nilai kepadatan digunakan sbg persentase/kepadatan akhir
+            ];
+            $result[$row->kecamatan] = $detail;
+            
+            $normKey = strtolower(preg_replace('/[^a-zA-Z0-9]/', '', $row->kecamatan));
+            $result[$normKey] = $detail;
+        }
+        return $result;
+    }
 }

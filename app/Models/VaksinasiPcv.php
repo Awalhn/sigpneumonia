@@ -82,4 +82,51 @@ class VaksinasiPcv extends Model
 
         return $result;
     }
+
+    public static function getAgregasiDetailPerKecamatan($tahun = null)
+    {
+        $query = self::with('puskesmas');
+        if ($tahun) {
+            $query->where('tahun', $tahun);
+        }
+        $records = $query->get();
+
+        $kecMap = [];
+        foreach ($records as $rec) {
+            if ($rec->puskesmas && $rec->puskesmas->kecamatan) {
+                $kecName = $rec->puskesmas->kecamatan;
+                if (!isset($kecMap[$kecName])) {
+                    $kecMap[$kecName] = [
+                        'sasaran' => 0,
+                        'capaian' => 0,
+                        'fallback_sum' => 0,
+                        'count' => 0,
+                    ];
+                }
+                $kecMap[$kecName]['sasaran'] += ($rec->surviving_infant ?? 0);
+                $kecMap[$kecName]['capaian'] += ($rec->total_capaian ?? 0);
+                $kecMap[$kecName]['fallback_sum'] += ($rec->persentase_pcv ?? 0);
+                $kecMap[$kecName]['count']++;
+            }
+        }
+
+        $result = [];
+        foreach ($kecMap as $kecName => $val) {
+            if ($val['sasaran'] > 0) {
+                $persentase = round(($val['capaian'] / $val['sasaran']) * 100, 2);
+            } elseif ($val['count'] > 0) {
+                $persentase = round($val['fallback_sum'] / $val['count'], 2);
+            } else {
+                $persentase = 0;
+            }
+            
+            $result[$kecName] = [
+                'sasaran' => $val['sasaran'],
+                'capaian' => $val['capaian'],
+                'persentase' => $persentase
+            ];
+        }
+
+        return $result;
+    }
 }
