@@ -492,6 +492,41 @@ class PageController extends Controller
             $valuesKepadatanKec[] = $kepadatanKecamatan[$normKey] ?? 0;
         }
 
+        // --- Tambahan Data Prioritas Intervensi ---
+        $hasilPrioritas = \App\Models\PrioritasIntervensi::hitungPrioritas($tahun);
+        $detailKecamatan = $hasilPrioritas['detail_kecamatan'];
+        
+        // Urutkan berdasarkan total skor DESC
+        uasort($detailKecamatan, function($a, $b) {
+            return $b['total_skor'] <=> $a['total_skor'];
+        });
+
+        $prioritasLabels = [];
+        $prioritasSkorIr = [];
+        $prioritasSkorIdl = [];
+        $prioritasSkorPcv = [];
+        $prioritasSkorAsi = [];
+        $prioritasSkorGizi = [];
+        $prioritasSkorKepadatan = [];
+        $prioritasTotalSkor = [];
+
+        foreach ($detailKecamatan as $kec => $d) {
+            $prioritasLabels[] = $kec;
+            $prioritasSkorIr[] = $d['skor_ir'];
+            $prioritasSkorIdl[] = $d['skor_idl'];
+            $prioritasSkorPcv[] = $d['skor_pcv'];
+            $prioritasSkorAsi[] = $d['skor_asi'];
+            $prioritasSkorGizi[] = $d['skor_gizi'];
+            $prioritasSkorKepadatan[] = $d['skor_kepadatan'];
+            $prioritasTotalSkor[] = $d['total_skor'];
+        }
+
+        $kategoriStatCount = [
+            count($hasilPrioritas['kategori_stat']['Tinggi']),
+            count($hasilPrioritas['kategori_stat']['Sedang']),
+            count($hasilPrioritas['kategori_stat']['Rendah'])
+        ];
+
         $dataGrafik = [
             'tren_cakupan' => [
                 'labels' => ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'],
@@ -544,6 +579,16 @@ class PageController extends Controller
             'risiko_asi_kecamatan' => $valuesAsiKec,
             'risiko_gizi_kecamatan' => $valuesGiziKec,
             'risiko_kepadatan_kecamatan' => $valuesKepadatanKec,
+            // Data Prioritas Intervensi
+            'prioritas_labels' => $prioritasLabels,
+            'prioritas_skor_ir' => $prioritasSkorIr,
+            'prioritas_skor_idl' => $prioritasSkorIdl,
+            'prioritas_skor_pcv' => $prioritasSkorPcv,
+            'prioritas_skor_asi' => $prioritasSkorAsi,
+            'prioritas_skor_gizi' => $prioritasSkorGizi,
+            'prioritas_skor_kepadatan' => $prioritasSkorKepadatan,
+            'prioritas_total_skor' => $prioritasTotalSkor,
+            'prioritas_kategori_count' => $kategoriStatCount,
         ];
 
         return view('pages.grafik', [
@@ -646,6 +691,40 @@ class PageController extends Controller
             $valuesKepadatanKec[] = $kepadatanKecamatan[$normKey] ?? 0;
         }
 
+        // --- Tambahan Data Prioritas Intervensi ---
+        $hasilPrioritas = \App\Models\PrioritasIntervensi::hitungPrioritas($tahun);
+        $detailKecamatan = $hasilPrioritas['detail_kecamatan'];
+        
+        uasort($detailKecamatan, function($a, $b) {
+            return $b['total_skor'] <=> $a['total_skor'];
+        });
+
+        $prioritasLabels = [];
+        $prioritasSkorIr = [];
+        $prioritasSkorIdl = [];
+        $prioritasSkorPcv = [];
+        $prioritasSkorAsi = [];
+        $prioritasSkorGizi = [];
+        $prioritasSkorKepadatan = [];
+        $prioritasTotalSkor = [];
+
+        foreach ($detailKecamatan as $kec => $d) {
+            $prioritasLabels[] = $kec;
+            $prioritasSkorIr[] = $d['skor_ir'];
+            $prioritasSkorIdl[] = $d['skor_idl'];
+            $prioritasSkorPcv[] = $d['skor_pcv'];
+            $prioritasSkorAsi[] = $d['skor_asi'];
+            $prioritasSkorGizi[] = $d['skor_gizi'];
+            $prioritasSkorKepadatan[] = $d['skor_kepadatan'];
+            $prioritasTotalSkor[] = $d['total_skor'];
+        }
+
+        $kategoriStatCount = [
+            count($hasilPrioritas['kategori_stat']['Tinggi']),
+            count($hasilPrioritas['kategori_stat']['Sedang']),
+            count($hasilPrioritas['kategori_stat']['Rendah'])
+        ];
+
         return response()->json([
             'status' => 'success',
             'data' => [
@@ -700,6 +779,16 @@ class PageController extends Controller
                 'risiko_asi_kecamatan' => $valuesAsiKec,
                 'risiko_gizi_kecamatan' => $valuesGiziKec,
                 'risiko_kepadatan_kecamatan' => $valuesKepadatanKec,
+                // Data Prioritas Intervensi
+                'prioritas_labels' => $prioritasLabels,
+                'prioritas_skor_ir' => $prioritasSkorIr,
+                'prioritas_skor_idl' => $prioritasSkorIdl,
+                'prioritas_skor_pcv' => $prioritasSkorPcv,
+                'prioritas_skor_asi' => $prioritasSkorAsi,
+                'prioritas_skor_gizi' => $prioritasSkorGizi,
+                'prioritas_skor_kepadatan' => $prioritasSkorKepadatan,
+                'prioritas_total_skor' => $prioritasTotalSkor,
+                'prioritas_kategori_count' => $kategoriStatCount,
             ]
         ]);
     }

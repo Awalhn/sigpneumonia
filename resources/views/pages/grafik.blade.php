@@ -238,7 +238,74 @@
             </div>
         </div>
     </div>
+    {{-- Container 3: Daerah Prioritas Intervensi --}}
+    <div class="chart-page" style="margin-bottom: 2rem;">
+        <div class="container">
+            <div style="background: white; border-radius: 12px; padding: 1.5rem; box-shadow: 0 4px 12px rgba(0,0,0,0.08); border: 1px solid var(--gray-200);">
+                <h2 style="font-size: 1.15rem; font-weight: 700; color: #1e293b; margin-bottom: 0.25rem;">
+                    <i class="fas fa-map-marked-alt" style="color: #059669; margin-right: 8px;"></i>Peringkat Daerah Prioritas Intervensi
+                </h2>
+                <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 1.5rem;">Visualisasi ranking kecamatan berdasarkan skoring akumulatif dari ke-6 faktor risiko.</p>
+
+                {{-- Filter --}}
+                <div class="filter-form" style="display: flex; gap: 1rem; margin-bottom: 1rem; align-items: flex-end;">
+                    <div>
+                        <label for="filterTahunPrioritas" style="font-size: 0.8rem; font-weight: 600; color: var(--gray-600); display: block; margin-bottom: 0.25rem;">Periode Tahun</label>
+                        <select class="filter-select" name="tahun_prioritas" id="filterTahunPrioritas" style="padding: 0.4rem 2rem 0.4rem 0.75rem; border: 1px solid var(--gray-300); border-radius: 6px; font-size: 0.85rem; outline: none; background: white;">
+                            @foreach($tahunTersedia as $t)
+                                <option value="{{ $t }}" {{ $tahunAktif == $t ? 'selected' : '' }}>{{ $t }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <button type="button" id="btnFilterPrioritas" style="padding: 0.4rem 1rem; font-size: 0.85rem; border-radius: 6px; border: none; background: var(--primary-500); color: white; cursor: pointer; transition: 0.2s;"><i class="fas fa-filter" style="margin-right: 4px;"></i> Filter</button>
+                        <button type="button" id="btnResetPrioritas" style="padding: 0.4rem 1rem; font-size: 0.85rem; border-radius: 6px; border: 1px solid var(--gray-300); background: white; color: var(--gray-700); cursor: pointer; display: inline-flex; align-items: center; transition: 0.2s;"><i class="fas fa-undo" style="margin-right: 4px;"></i> Reset</button>
+                    </div>
+                </div>
+
+                <div class="map-wrapper">
+                    {{-- Sidebar Layer --}}
+                    <aside class="map-sidebar">
+                        <h3 class="map-sidebar-title"><i class="fas fa-layer-group"></i> Jenis Grafik</h3>
+                        
+                        <div class="layer-prioritas-option active" data-layer="prioritas_donut" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; border-radius: 8px; cursor: pointer; margin-bottom: 0.25rem; transition: background 0.2s; background: var(--primary-50); border-left: 3px solid var(--primary-500);">
+                            <input type="radio" name="layerPrioritas" id="layerPrioritasDonut" value="prioritas_donut" checked style="accent-color: var(--primary-500);">
+                            <label for="layerPrioritasDonut" style="font-size: 0.875rem; font-weight: 500; color: var(--gray-700); cursor: pointer; width: 100%;">Ringkasan Kategori Prioritas</label>
+                        </div>
+                        
+                        <div class="layer-prioritas-option" data-layer="prioritas_bar" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; border-radius: 8px; cursor: pointer; margin-bottom: 0.25rem; transition: background 0.2s;">
+                            <input type="radio" name="layerPrioritas" id="layerPrioritasBar" value="prioritas_bar" style="accent-color: var(--primary-500);">
+                            <label for="layerPrioritasBar" style="font-size: 0.875rem; font-weight: 500; color: var(--gray-700); cursor: pointer; width: 100%;">Rincian Skor Wilayah (Ranking)</label>
+                        </div>
+                    </aside>
+
+                    {{-- Chart Container --}}
+                    <div class="map-container" style="border-radius: 10px; border: 1px solid var(--gray-200); padding: 1.5rem; background: #f8fafc; min-height: 550px; display: flex; flex-direction: column; justify-content: flex-start; align-items: center; position: relative;">
+                        
+                        {{-- Wrapper Chart 1 (Pie) --}}
+                        <div id="wrapperPrioritasDonut" style="position: relative; height: 500px; width: 100%; display: flex; justify-content: center; align-items: center; padding-bottom: 10px;">
+                            <div style="width: 100%; max-width: 450px; height: 100%;">
+                                <canvas id="chartPrioritasDonut"></canvas>
+                            </div>
+                        </div>
+
+                        {{-- Wrapper Chart 2 (Stacked Bar) --}}
+                        <div id="wrapperPrioritasBar" style="position: relative; height: 600px; width: 100%; display: none; overflow-y: auto; overflow-x: hidden; padding-bottom: 10px;">
+                            {{-- Min-height dibuat cukup besar agar setiap kecamatan terlihat --}}
+                            <div style="min-height: 800px; width: 100%;">
+                                <canvas id="chartPrioritasBar"></canvas>
+                            </div>
+                        </div>
+                        
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 @endsection
+
+@push('styles')
+@endpush
 
 @push('scripts')
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -1218,6 +1285,176 @@
             const walk = (x - startX) * 2; // scroll speed
             wrapper.scrollLeft = scrollLeft - walk;
         });
+    });
+
+    // --- Container 3: Grafik Prioritas Intervensi ---
+    
+    // 1. Pie Chart (Ringkasan Prioritas)
+    const ctxPrioritasDonut = document.getElementById('chartPrioritasDonut').getContext('2d');
+    let chartPrioritasDonutInstance = new Chart(ctxPrioritasDonut, {
+        type: 'pie',
+        data: {
+            labels: ['Tinggi', 'Sedang', 'Rendah'],
+            datasets: [{
+                data: masterDataGrafik.prioritas_kategori_count,
+                backgroundColor: ['#ef4444', '#f59e0b', '#10b981'],
+                borderWidth: 0,
+                hoverOffset: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            layout: {
+                padding: {
+                    bottom: 20
+                }
+            },
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: { 
+                        font: { family: 'Poppins', size: 12 },
+                        padding: 15,
+                        boxWidth: 15
+                    }
+                },
+                datalabels: {
+                    display: true,
+                    color: '#fff',
+                    font: { family: 'Poppins', size: 14, weight: 'bold' },
+                    formatter: (value) => {
+                        return value > 0 ? value : '';
+                    }
+                }
+            }
+        }
+    });
+
+    // 2. Stacked Bar Chart (Rincian Skor)
+    const ctxPrioritasBar = document.getElementById('chartPrioritasBar').getContext('2d');
+    let chartPrioritasBarInstance = new Chart(ctxPrioritasBar, {
+        type: 'bar',
+        data: {
+            labels: masterDataGrafik.prioritas_labels,
+            datasets: [
+                { label: 'Skor IR', data: masterDataGrafik.prioritas_skor_ir, backgroundColor: '#dc2626' },
+                { label: 'Skor Imunisasi', data: masterDataGrafik.prioritas_skor_idl, backgroundColor: '#f97316' },
+                { label: 'Skor PCV', data: masterDataGrafik.prioritas_skor_pcv, backgroundColor: '#eab308' },
+                { label: 'Skor ASI', data: masterDataGrafik.prioritas_skor_asi, backgroundColor: '#84cc16' },
+                { label: 'Skor Gizi', data: masterDataGrafik.prioritas_skor_gizi, backgroundColor: '#06b6d4' },
+                { label: 'Skor Kepadatan', data: masterDataGrafik.prioritas_skor_kepadatan, backgroundColor: '#6366f1' }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            indexAxis: 'y', // Horizontal Bar
+            scales: {
+                x: { stacked: true, grid: { color: 'rgba(0,0,0,0.04)' }, title: { display: true, text: 'Skor' } },
+                y: { stacked: true, grid: { display: false }, ticks: { font: { family: 'Poppins', size: 11 } } }
+            },
+            plugins: {
+                legend: { position: 'bottom', labels: { font: { family: 'Poppins', size: 12 } } },
+                tooltip: {
+                    callbacks: {
+                        footer: function(tooltipItems) {
+                            let total = 0;
+                            const idx = tooltipItems[0].dataIndex;
+                            total += masterDataGrafik.prioritas_skor_ir[idx];
+                            total += masterDataGrafik.prioritas_skor_idl[idx];
+                            total += masterDataGrafik.prioritas_skor_pcv[idx];
+                            total += masterDataGrafik.prioritas_skor_asi[idx];
+                            total += masterDataGrafik.prioritas_skor_gizi[idx];
+                            total += masterDataGrafik.prioritas_skor_kepadatan[idx];
+                            return 'Total Skor: ' + total;
+                        }
+                    }
+                },
+                datalabels: { display: false }
+            }
+        }
+    });
+
+    // Layer Toggle Prioritas
+    const layerPrioritasOptions = document.querySelectorAll('.layer-prioritas-option');
+    const wrapperPrioritasDonut = document.getElementById('wrapperPrioritasDonut');
+    const wrapperPrioritasBar = document.getElementById('wrapperPrioritasBar');
+
+    layerPrioritasOptions.forEach(option => {
+        option.addEventListener('click', function() {
+            layerPrioritasOptions.forEach(opt => {
+                opt.classList.remove('active');
+                opt.style.background = 'transparent';
+                opt.style.borderLeft = 'none';
+            });
+            this.classList.add('active');
+            this.style.background = 'var(--primary-50)';
+            this.style.borderLeft = '3px solid var(--primary-500)';
+            
+            const radio = this.querySelector('input[type="radio"]');
+            radio.checked = true;
+
+            wrapperPrioritasDonut.style.display = 'none';
+            wrapperPrioritasBar.style.display = 'none';
+
+            if (radio.value === 'prioritas_donut') {
+                wrapperPrioritasDonut.style.display = 'flex';
+                chartPrioritasDonutInstance.reset();
+                chartPrioritasDonutInstance.resize();
+                chartPrioritasDonutInstance.update();
+            } else if (radio.value === 'prioritas_bar') {
+                wrapperPrioritasBar.style.display = 'block';
+                chartPrioritasBarInstance.reset();
+                chartPrioritasBarInstance.resize();
+                chartPrioritasBarInstance.update();
+            }
+        });
+    });
+
+    // Handle AJAX Filter Prioritas
+    document.getElementById('btnFilterPrioritas').addEventListener('click', function() {
+        const tahun = document.getElementById('filterTahunPrioritas').value;
+        const btn = this;
+        const icon = btn.querySelector('i');
+        
+        btn.disabled = true;
+        icon.className = 'fas fa-spinner fa-spin';
+
+        fetch(`{{ route('grafik.api_filter') }}?tahun=${tahun}`)
+            .then(response => response.json())
+            .then(res => {
+                if(res.status === 'success') {
+                    masterDataGrafik = res.data; // Update master data
+
+                    // Update Doughnut Chart
+                    chartPrioritasDonutInstance.data.datasets[0].data = masterDataGrafik.prioritas_kategori_count;
+                    chartPrioritasDonutInstance.update();
+
+                    // Update Stacked Bar Chart
+                    chartPrioritasBarInstance.data.labels = masterDataGrafik.prioritas_labels;
+                    chartPrioritasBarInstance.data.datasets[0].data = masterDataGrafik.prioritas_skor_ir;
+                    chartPrioritasBarInstance.data.datasets[1].data = masterDataGrafik.prioritas_skor_idl;
+                    chartPrioritasBarInstance.data.datasets[2].data = masterDataGrafik.prioritas_skor_pcv;
+                    chartPrioritasBarInstance.data.datasets[3].data = masterDataGrafik.prioritas_skor_asi;
+                    chartPrioritasBarInstance.data.datasets[4].data = masterDataGrafik.prioritas_skor_gizi;
+                    chartPrioritasBarInstance.data.datasets[5].data = masterDataGrafik.prioritas_skor_kepadatan;
+                    chartPrioritasBarInstance.update();
+                }
+            })
+            .catch(err => {
+                console.error("Gagal memuat data grafik prioritas:", err);
+                alert("Terjadi kesalahan saat memuat data grafik prioritas.");
+            })
+            .finally(() => {
+                btn.disabled = false;
+                icon.className = 'fas fa-filter';
+            });
+    });
+
+    document.getElementById('btnResetPrioritas').addEventListener('click', function() {
+        document.getElementById('filterTahunPrioritas').value = tahunAktifDefault;
+        document.getElementById('btnFilterPrioritas').click();
     });
 
 </script>
