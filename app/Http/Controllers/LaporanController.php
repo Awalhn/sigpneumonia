@@ -121,13 +121,20 @@ class LaporanController extends Controller
         $availableYears = $this->getAvailableYears();
         $tahun = $request->input('tahun', count($availableYears) > 0 ? $availableYears[0] : date('Y'));
 
-        $dataLaporan = PrioritasIntervensi::hitungPrioritas($tahun);
+        $dataPrioritas = PrioritasIntervensi::hitungPrioritas($tahun);
         
-        if (isset($dataLaporan['data'])) {
-            usort($dataLaporan['data'], function($a, $b) {
+        $dataList = [];
+        if (isset($dataPrioritas['detail_kecamatan'])) {
+            $dataList = array_values($dataPrioritas['detail_kecamatan']);
+            usort($dataList, function($a, $b) {
                 return $b['total_skor'] <=> $a['total_skor'];
             });
         }
+        
+        $dataLaporan = [
+            'data' => $dataList,
+            'kategori_stat' => $dataPrioritas['kategori_stat'] ?? []
+        ];
 
         return view('dinkes.laporan.prioritas', compact('tahun', 'availableYears', 'dataLaporan'));
     }

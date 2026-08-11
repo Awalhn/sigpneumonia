@@ -63,7 +63,7 @@
                     @foreach($dataLaporan['data'] as $index => $row)
                         <tr>
                             <td style="text-align: center; font-weight: bold;">{{ $index + 1 }}</td>
-                            <td style="font-weight: 600;">{{ $row['kecamatan'] }}</td>
+                            <td style="font-weight: 600;">{{ $row['nama'] }}</td>
                             <td style="text-align: center;">{{ $row['skor_ir'] }}</td>
                             <td style="text-align: center;">{{ $row['skor_idl'] }}</td>
                             <td style="text-align: center;">{{ $row['skor_asi'] }}</td>
