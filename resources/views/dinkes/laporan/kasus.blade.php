@@ -22,6 +22,35 @@
     .info.leaflet-control { padding: 10px 14px; background: white; background: rgba(255,255,255,0.95); box-shadow: 0 0 15px rgba(0,0,0,0.1); border-radius: 8px; color: #333; }
     .info h4 { margin: 0 0 5px; color: #1e293b; font-size: 1rem; font-weight: 700; }
     .layer-kasus-option { user-select: none; }
+    
+    @media print {
+        body.print-grafik-only * {
+            visibility: hidden;
+        }
+        body.print-grafik-only .chart-page-inner,
+        body.print-grafik-only .chart-page-inner * {
+            visibility: visible;
+        }
+        body.print-grafik-only .chart-page-inner {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            margin: 0;
+            padding: 0;
+            box-shadow: none !important;
+            border: none !important;
+        }
+        body.print-grafik-only .admin-actions button,
+        body.print-grafik-only .filter-form {
+            display: none !important;
+        }
+        /* Agar canvas tidak terpotong */
+        body.print-grafik-only canvas {
+            max-width: 100% !important;
+            height: auto !important;
+        }
+    }
 </style>
 @endpush
 
@@ -246,10 +275,19 @@
 <div class="chart-page-inner" style="margin-bottom: 2rem;">
         <div class="container">
             <div style="background: white; border-radius: 12px; padding: 1.5rem; box-shadow: 0 4px 12px rgba(0,0,0,0.08); border: 1px solid var(--gray-200);">
-                <h2 style="font-size: 1.15rem; font-weight: 700; color: #1e293b; margin-bottom: 0.25rem;">
-                    <i class="fas fa-chart-line" style="color: #5B6ABF; margin-right: 8px;"></i>Grafik Kasus dan Cakupan Penemuan Pneumonia pada Balita
-                </h2>
-                <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 1.5rem;">Visualisasi tren data kasus pneumonia per bulan di Kabupaten Jember</p>
+                <div class="admin-actions" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+                    <div>
+                        <h2 style="font-size: 1.15rem; font-weight: 700; color: #1e293b; margin-bottom: 0.25rem;">
+                            <i class="fas fa-chart-line" style="color: #5B6ABF; margin-right: 8px;"></i>Grafik Kasus dan Cakupan Penemuan Pneumonia pada Balita
+                        </h2>
+                        <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 0;">Visualisasi tren data kasus pneumonia per bulan di Kabupaten Jember</p>
+                    </div>
+                    <div style="display: flex; gap: 0.75rem; align-items: center;">
+                        <button type="button" class="btn-primary" style="background-color: #ef4444; padding: 0.5rem 1.2rem; font-weight: 600; border: none; border-radius: 6px; cursor: pointer; color: white;" onclick="cetakGrafik()">
+                            <i class="fas fa-print"></i> Cetak PDF
+                        </button>
+                    </div>
+                </div>
 
                 
                 {{-- Filter Form Grafik --}}
@@ -1644,7 +1682,6 @@
         });
     });
 
-    // Fitur Export Excel
     function exportTableToExcel(tableID, filename = ''){
         var tableSelect = document.getElementById(tableID);
         
@@ -1667,6 +1704,52 @@
             downloadLink.click();
         }
         document.body.removeChild(downloadLink);
+    }
+</script>
+<script>
+    // Fitur Cetak Grafik menggunakan Native Browser Print
+    function cetakGrafik() {
+        let activeWrapperId = 'wrapperTren';
+        if (document.getElementById('wrapperCakupan').style.display !== 'none') activeWrapperId = 'wrapperCakupan';
+        else if (document.getElementById('wrapperGender').style.display !== 'none') activeWrapperId = 'wrapperGender';
+        else if (document.getElementById('wrapperGenderBulanan').style.display !== 'none') activeWrapperId = 'wrapperGenderBulanan';
+        else if (document.getElementById('wrapperUmur').style.display !== 'none') activeWrapperId = 'wrapperUmur';
+        else if (document.getElementById('wrapperKematian').style.display !== 'none') activeWrapperId = 'wrapperKematian';
+
+        const chartContainer = document.getElementById(activeWrapperId);
+        const canvas = chartContainer.querySelector('canvas');
+        
+        if (canvas) {
+            // Ambil gambar dari canvas
+            const imgData = canvas.toDataURL('image/png', 1.0);
+            
+            // Buka tab baru untuk print
+            const printWindow = window.open('', '_blank');
+            if (printWindow) {
+                printWindow.document.write(`
+                    <html>
+                        <head>
+                            <title>Cetak Grafik Pneumonia</title>
+                            <style>
+                                @page { size: landscape; margin: 10mm; }
+                                body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; text-align: center; padding: 20px; }
+                                img { max-width: 100%; max-height: 80vh; margin-top: 20px; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; }
+                                h2 { color: #1e293b; margin-bottom: 5px; font-size: 24px; }
+                                p { color: #64748b; font-size: 14px; margin-top: 0; }
+                            </style>
+                        </head>
+                        <body>
+                            <h2>Grafik Kasus dan Cakupan Penemuan Pneumonia</h2>
+                            <p>Kabupaten Jember</p>
+                            <img src="${imgData}" onload="setTimeout(() => { window.print(); window.close(); }, 500);" />
+                        </body>
+                    </html>
+                `);
+                printWindow.document.close();
+            } else {
+                alert('Pop-up terblokir oleh browser. Izinkan pop-up untuk mencetak grafik.');
+            }
+        }
     }
 </script>
 @endpush
