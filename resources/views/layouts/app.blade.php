@@ -58,7 +58,7 @@
                     <li>
                         <form action="{{ route('logout') }}" method="POST" style="display: inline;">
                             @csrf
-                            <button type="submit" class="btn-login" style="background-color: var(--danger-500); border: none; cursor: pointer;">
+                            <button type="submit" class="btn-login" style="background-color: var(--danger); color: white; border: none; cursor: pointer;">
                                 <i class="fas fa-sign-out-alt"></i> Logout
                             </button>
                         </form>
