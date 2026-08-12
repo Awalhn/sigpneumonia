@@ -22,10 +22,37 @@
         border-bottom: 2px solid #dde1ff !important;
     }
     
-    .map-legend { background: white; padding: 10px 14px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); font-size: 0.8rem; line-height: 1.5; color: #475569; }
-    .map-legend-title { font-weight: 700; color: #1e293b; margin-bottom: 6px; font-size: 0.85rem; }
-    .map-legend-item { display: flex; align-items: center; margin-bottom: 4px; }
-    .map-legend-color { width: 14px; height: 14px; border-radius: 3px; margin-right: 8px; display: inline-block; }
+    .map-legend {
+        background: rgba(255, 255, 255, 0.95) !important;
+        backdrop-filter: blur(8px) !important;
+        padding: 1rem !important;
+        border-radius: 0.75rem !important;
+        box-shadow: 0 4px 12px rgba(91, 106, 191, 0.12) !important;
+        min-width: 160px !important;
+    }
+    .map-legend-title {
+        font-size: 0.75rem !important;
+        font-weight: 700 !important;
+        color: #334155 !important;
+        margin-bottom: 0.5rem !important;
+        text-transform: uppercase !important;
+        letter-spacing: 0.5px !important;
+    }
+    .map-legend-item {
+        display: flex !important;
+        align-items: center !important;
+        gap: 0.5rem !important;
+        margin-bottom: 0.25rem !important;
+        font-size: 0.75rem !important;
+        color: #475569 !important;
+    }
+    .map-legend-color {
+        width: 20px !important;
+        height: 14px !important;
+        border-radius: 2px !important;
+        border: 1px solid rgba(0, 0, 0, 0.1) !important;
+        display: inline-block !important;
+    }
     .info.leaflet-control { padding: 10px 14px; background: white; background: rgba(255,255,255,0.95); box-shadow: 0 0 15px rgba(0,0,0,0.1); border-radius: 8px; color: #333; }
     .info h4 { margin: 0 0 5px; color: #1e293b; font-size: 1rem; font-weight: 700; }
     
@@ -700,8 +727,8 @@ document.getElementById('selectAgregasi2').addEventListener('change', function()
 
     
     
-    const kecamatanDataMap = @json($kecamatanData);
-    const puskesmasListMap = @json($puskesmasList ?? []);
+    let kecamatanDataMap = @json($kecamatanData);
+    let puskesmasListMap = @json($puskesmasList ?? []);
     // ===== PETA 3: Indikator Faktor Risiko =====
     const mapFaktorRisiko = L.map('mapFaktorRisiko', {
         center: [-8.1845, 113.6681],
@@ -802,7 +829,7 @@ document.getElementById('selectAgregasi2').addEventListener('change', function()
                 <span>Belum ada data / 0</span>
             </div>
             <div class="map-legend-item" style="margin-top: 6px; border-top: 1px dashed #cbd5e1; padding-top: 6px;">
-                <span style="display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: #0284c7; color: white; font-size: 9px; margin-right: 6px;"><i class="fas fa-hospital"></i></span>
+                <span style="display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: #0284c7; color: white; font-size: 9px;"><i class="fas fa-hospital"></i></span>
                 <span>Lokasi Puskesmas</span>
             </div>
         `;
@@ -1028,6 +1055,40 @@ document.getElementById('selectAgregasi2').addEventListener('change', function()
             }
         });
     });
+
+    // Handle AJAX Filter Peta Faktor Risiko
+    document.getElementById('btnFilterPetaRisiko').addEventListener('click', function() {
+        const tahun = document.getElementById('filterTahunPetaRisiko').value;
+        const btn = this;
+        const icon = btn.querySelector('i');
+        
+        btn.disabled = true;
+        icon.className = 'fas fa-spinner fa-spin';
+
+        fetch(`{{ route('pemetaan.api_filter') }}?tahun=${tahun}`)
+            .then(response => response.json())
+            .then(res => {
+                if(res.status === 'success') {
+                    kecamatanDataMap = res.kecamatan; 
+                    puskesmasListMap = res.puskesmasList;
+                    renderFaktorRisikoMap();
+                }
+            })
+            .catch(err => {
+                console.error("Gagal memuat data peta:", err);
+                alert("Terjadi kesalahan saat memuat data peta.");
+            })
+            .finally(() => {
+                btn.disabled = false;
+                icon.className = 'fas fa-filter';
+            });
+    });
+
+    // Handle Reset Button Peta Faktor Risiko
+    document.getElementById('btnResetPetaRisiko').addEventListener('click', function() {
+        document.getElementById('filterTahunPetaRisiko').value = tahunAktifDefault;
+        document.getElementById('btnFilterPetaRisiko').click();
+    });
     
 </script>
 
@@ -1160,6 +1221,22 @@ document.getElementById('selectAgregasi2').addEventListener('change', function()
         <div>
             <h2 style="font-size: 1.35rem; font-weight: 700; color: #1e293b; margin: 0;">Peta Sebaran Faktor Risiko Pneumonia</h2>
             <p style="font-size: 0.875rem; color: #64748b; margin: 0.25rem 0 0 0;">Visualisasi wilayah berdasarkan indikator pendukung lainnya per kecamatan</p>
+        </div>
+    </div>
+
+    {{-- Filter Form Peta --}}
+    <div class="filter-form" style="display: flex; gap: 1rem; margin-bottom: 1.5rem; background: #f8fafc; padding: 1.25rem; border-radius: 8px; border: 1px solid #e2e8f0; align-items: flex-end; flex-wrap: wrap;">
+        <div style="flex: 1; max-width: 250px;">
+            <label for="filterTahunPetaRisiko" style="display: block; font-size: 0.875rem; font-weight: 600; color: #475569; margin-bottom: 0.5rem;">Tahun</label>
+            <select name="tahun_peta_risiko" id="filterTahunPetaRisiko" class="form-input" style="width: 100%; border: 1px solid #cbd5e1; padding: 0.6rem; border-radius: 6px;">
+                @foreach($availableYears as $t)
+                    <option value="{{ $t }}" {{ $tahun == $t ? 'selected' : '' }}>{{ $t }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div style="display: flex; gap: 0.5rem;">
+            <button type="button" id="btnFilterPetaRisiko" class="btn-primary" style="padding: 0.6rem 2rem;"><i class="fas fa-filter" style="margin-right: 4px;"></i> Filter</button>
+            <button type="button" id="btnResetPetaRisiko" class="btn-secondary" style="padding: 0.6rem 2rem; background-color: #e2e8f0; color: #475569; border: none; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center;"><i class="fas fa-undo" style="margin-right: 4px;"></i> Reset</button>
         </div>
     </div>
 
