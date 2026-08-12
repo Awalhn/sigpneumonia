@@ -9,7 +9,7 @@
 @endsection
 
 @section('content')
-<div class="admin-card">
+<div class="admin-card" style="max-width: 100%;">
     <div class="admin-actions" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
         <div>
             <h2 style="font-size: 1.35rem; font-weight: 700; color: #1e293b; margin: 0;">Laporan Peringkat Daerah Prioritas Intervensi</h2>
@@ -696,11 +696,15 @@
             document.body.classList.remove('print-map-safe-mode');
             if (printTitle.parentNode) printTitle.parentNode.removeChild(printTitle);
 
-            mapContainer.style.width = originalWidth;
-            mapContainer.style.height = originalHeight;
-
+            mapContainer.style.width = '300px';
             mapInstance.invalidateSize();
-            mapInstance.setView([-8.1845, 113.6681], 11, {animate: false});
+
+            setTimeout(() => {
+                mapContainer.style.width = originalWidth;
+                mapContainer.style.height = originalHeight;
+                mapInstance.invalidateSize();
+                mapInstance.setView([-8.1845, 113.6681], 11, {animate: false});
+            }, 50);
         }, 800);
     }
 

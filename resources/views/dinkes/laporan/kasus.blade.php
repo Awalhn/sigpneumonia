@@ -115,7 +115,7 @@
 @endpush
 
 @section('content')
-<div class="admin-card">
+<div class="admin-card" style="max-width: 100%;">
     <div class="admin-actions" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
         <div>
             <h2 style="font-size: 1.35rem; font-weight: 700; color: #1e293b; margin: 0;">Laporan Kasus & Temuan Pneumonia</h2>
@@ -171,7 +171,7 @@
     </form>
 
     {{-- Data Table --}}
-    <div class="table-scroll-container">
+    <div class="table-scroll-container" style="overflow-x: auto; max-width: 100%;">
         <table class="admin-table admin-table-rekapan" id="kasusTable" style="min-width: 2100px;">
             <thead>
                 <tr>
@@ -465,7 +465,7 @@
 </div>
 
 
-<div class="admin-card" style="margin-top: 2rem;">
+<div class="admin-card" style="margin-top: 2rem; max-width: 100%;">
     <div class="admin-actions" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
         <div>
             <h2 style="font-size: 1.35rem; font-weight: 700; color: #1e293b; margin: 0;">Peta Spasial Kasus Pneumonia</h2>
@@ -536,7 +536,7 @@
     </div>
 </div>
 
-<div class="admin-card" style="margin-top: 2rem;">
+<div class="admin-card" style="margin-top: 2rem; max-width: 100%;">
     <div class="admin-actions" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
         <div>
             <h2 style="font-size: 1.35rem; font-weight: 700; color: #1e293b; margin: 0;">Peta Cakupan Penemuan Pneumonia pada Balita</h2>
@@ -1873,11 +1873,19 @@
             document.body.classList.remove('print-map-safe-mode');
             if (printTitle.parentNode) printTitle.parentNode.removeChild(printTitle);
 
-            mapContainer.style.width = originalWidth;
-            mapContainer.style.height = originalHeight;
-
+            // Trik untuk memaksa flexbox recalculation agar map tidak stuck di 1600px
+            mapContainer.style.width = '300px';
             mapInstance.invalidateSize();
-            mapInstance.setView([-8.1845, 113.6681], 11, {animate: false});
+
+            setTimeout(() => {
+                mapContainer.style.width = originalWidth;
+                mapContainer.style.height = originalHeight;
+                mapInstance.invalidateSize();
+                if (isKasus) {
+                    mapInstance.setView([-8.1845, 113.6681], 11, {animate: false});
+                }
+            }, 50);
+
         }, 800);
     }
 </script>

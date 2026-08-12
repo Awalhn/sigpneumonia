@@ -167,7 +167,7 @@
     </aside>
 
     {{-- Main Area --}}
-    <main class="admin-main">
+    <main class="admin-main" style="min-width: 0; display: flex; flex-direction: column;">
         
         {{-- Topbar --}}
         <header class="admin-topbar">
@@ -193,7 +193,7 @@
         </header>
 
         {{-- Content --}}
-        <div class="admin-content">
+        <div class="admin-content" style="min-width: 0; overflow-x: hidden;">
             @yield('content')
         </div>
         
