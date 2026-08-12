@@ -170,7 +170,14 @@ class LaporanController extends Controller
             }
         }
 
-        return view('dinkes.laporan.risiko', compact('tahun', 'tingkatLaporan', 'jenisFaktor', 'availableYears', 'dataLaporan'));
+        // Fetch data for the Risk Factor Chart (same as public Grafik page)
+        $pageController = app(\App\Http\Controllers\PageController::class);
+        $req = new \Illuminate\Http\Request();
+        $req->merge(['tahun' => $tahun]);
+        $grafikResponse = $pageController->apiGrafikFilter($req);
+        $dataRisiko = json_decode($grafikResponse->getContent(), true)['data'] ?? [];
+
+        return view('dinkes.laporan.risiko', compact('tahun', 'tingkatLaporan', 'jenisFaktor', 'availableYears', 'dataLaporan', 'dataRisiko'));
     }
 
     public function prioritas(Request $request)
