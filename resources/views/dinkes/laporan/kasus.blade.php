@@ -34,10 +34,7 @@
         </div>
 
         <div style="display: flex; gap: 0.75rem; align-items: center;">
-            <button type="button" class="btn-primary" style="background-color: #0284c7; padding: 0.6rem 1.5rem; font-weight: 600;" onclick="window.print()" disabled title="Fitur Cetak PDF sedang dalam pengembangan">
-                <i class="fas fa-print"></i> Cetak PDF
-            </button>
-            <button type="button" class="btn-secondary" style="padding: 0.6rem 1.5rem; font-weight: 600; background-color: #e2e8f0; color: #475569; border: none; border-radius: 6px;" disabled title="Fitur Unduh Excel sedang dalam pengembangan">
+            <button type="button" class="btn-secondary" style="padding: 0.6rem 1.5rem; font-weight: 600; background-color: #10b981; color: white; border: none; border-radius: 6px; cursor: pointer;" onclick="exportTableToExcel('kasusTable', 'Laporan_Kasus_Pneumonia')">
                 <i class="fas fa-file-excel"></i> Unduh Excel
             </button>
         </div>
@@ -1639,11 +1636,37 @@
             btn.innerHTML = originalText;
             btn.disabled = false;
         }).catch(err => {
+        }).catch(err => {
             console.error('Error exporting map:', err);
             alert('Terjadi kesalahan saat mengunduh peta. Pastikan koneksi internet Anda stabil.');
             btn.innerHTML = originalText;
             btn.disabled = false;
         });
     });
+
+    // Fitur Export Excel
+    function exportTableToExcel(tableID, filename = ''){
+        var tableSelect = document.getElementById(tableID);
+        
+        var template = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><!--[if gte mso 9]><xml><x' + ':ExcelWorkbook><x' + ':ExcelWorksheets><x' + ':ExcelWorksheet><x' + ':Name>Worksheet</x' + ':Name><x' + ':WorksheetOptions><x' + ':DisplayGridlines/></x' + ':WorksheetOptions></x' + ':ExcelWorksheet></x' + ':ExcelWorksheets></x' + ':ExcelWorkbook></xml><![endif]--><meta charset="utf-8"></head><body>' + tableSelect.outerHTML + '</body></html>';
+        
+        var dataType = 'application/vnd.ms-excel';
+        filename = filename ? filename + '.xls' : 'excel_data.xls';
+        
+        var downloadLink = document.createElement("a");
+        document.body.appendChild(downloadLink);
+        
+        if(navigator.msSaveOrOpenBlob){
+            var blob = new Blob(['\ufeff', template], {
+                type: dataType
+            });
+            navigator.msSaveOrOpenBlob(blob, filename);
+        } else {
+            downloadLink.href = 'data:' + dataType + ';base64,' + btoa(unescape(encodeURIComponent(template)));
+            downloadLink.download = filename;
+            downloadLink.click();
+        }
+        document.body.removeChild(downloadLink);
+    }
 </script>
 @endpush

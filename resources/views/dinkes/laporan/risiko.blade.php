@@ -114,9 +114,6 @@
         </div>
 
         <div style="display: flex; gap: 0.75rem; align-items: center;">
-            <button type="button" class="btn-primary" style="background-color: #0284c7; padding: 0.6rem 1.5rem; font-weight: 600;" onclick="window.print()" disabled title="Fitur Cetak PDF sedang dalam pengembangan">
-                <i class="fas fa-print"></i> Cetak PDF
-            </button>
             <button type="button" class="btn-secondary" style="padding: 0.6rem 1.5rem; font-weight: 600; background-color: #e2e8f0; color: #475569; border: none; border-radius: 6px;" disabled title="Fitur Unduh Excel sedang dalam pengembangan">
                 <i class="fas fa-file-excel"></i> Unduh Excel
             </button>
