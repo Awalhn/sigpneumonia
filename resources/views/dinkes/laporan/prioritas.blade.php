@@ -17,7 +17,7 @@
         </div>
 
         <div style="display: flex; gap: 0.75rem; align-items: center;">
-            <button type="button" class="btn-secondary" style="padding: 0.6rem 1.5rem; font-weight: 600; background-color: #e2e8f0; color: #475569; border: none; border-radius: 6px;" disabled title="Fitur Unduh Excel sedang dalam pengembangan">
+            <button type="button" class="btn-secondary" style="padding: 0.6rem 1.5rem; font-weight: 600; background-color: #10b981; color: white; border: none; border-radius: 6px; cursor: pointer;" onclick="exportTableToExcel('prioritasTable', 'Laporan_Prioritas_Intervensi')">
                 <i class="fas fa-file-excel"></i> Unduh Excel
             </button>
         </div>
@@ -40,7 +40,7 @@
 
     {{-- Data Table --}}
     <div class="table-scroll-container">
-        <table class="admin-table admin-table-rekapan" style="min-width: 1000px;">
+        <table class="admin-table admin-table-rekapan" id="prioritasTable" style="min-width: 1000px;">
             <thead>
                 <tr>
                     <th style="width: 50px;">No (Rank)</th>
@@ -90,10 +90,19 @@
 </div>
 
 <div class="admin-card" style="margin-top: 2rem;">
-    <h2 style="font-size: 1.35rem; font-weight: 700; color: #1e293b; margin: 0 0 0.25rem 0;">
-        <i class="fas fa-chart-pie" style="color: #059669; margin-right: 8px;"></i>Grafik Daerah Prioritas Intervensi
-    </h2>
-    <p style="font-size: 0.875rem; color: #64748b; margin: 0 0 1.5rem 0;">Visualisasi ranking kecamatan berdasarkan skoring akumulatif dari ke-6 faktor risiko.</p>
+    <div class="admin-actions" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+        <div>
+            <h2 style="font-size: 1.35rem; font-weight: 700; color: #1e293b; margin: 0 0 0.25rem 0;">
+                <i class="fas fa-chart-pie" style="color: #059669; margin-right: 8px;"></i>Grafik Daerah Prioritas Intervensi
+            </h2>
+            <p style="font-size: 0.875rem; color: #64748b; margin: 0;">Visualisasi ranking kecamatan berdasarkan skoring akumulatif dari ke-6 faktor risiko.</p>
+        </div>
+        <div style="display: flex; gap: 0.75rem; align-items: center;">
+            <button type="button" class="btn-primary" style="background-color: #ef4444; padding: 0.6rem 1.5rem; font-weight: 600; border: none; border-radius: 6px; cursor: pointer; color: white; display: inline-flex; align-items: center;" onclick="cetakGrafik()">
+                <i class="fas fa-file-pdf" style="margin-right: 4px;"></i> Cetak PDF
+            </button>
+        </div>
+    </div>
 
     {{-- Filter Grafik Prioritas --}}
     <div class="filter-form" style="display: flex; gap: 1rem; margin-bottom: 1.5rem; background: #f8fafc; padding: 1.25rem; border-radius: 8px; border: 1px solid #e2e8f0; align-items: flex-end; flex-wrap: wrap;">
@@ -693,6 +702,66 @@
             mapInstance.invalidateSize();
             mapInstance.setView([-8.1845, 113.6681], 11, {animate: false});
         }, 800);
+    }
+
+    // Fitur Unduh Excel
+    function exportTableToExcel(tableID, filename = ''){
+        var tableSelect = document.getElementById(tableID);
+        var template = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><!--[if gte mso 9]><xml><x' + ':ExcelWorkbook><x' + ':ExcelWorksheets><x' + ':ExcelWorksheet><x' + ':Name>Worksheet</x' + ':Name><x' + ':WorksheetOptions><x' + ':DisplayGridlines/></x' + ':WorksheetOptions></x' + ':ExcelWorksheet></x' + ':ExcelWorksheets></x' + ':ExcelWorkbook></xml><![endif]--><meta charset="utf-8"></head><body>' + tableSelect.outerHTML + '</body></html>';
+        
+        var dataType = 'application/vnd.ms-excel';
+        filename = filename ? filename + '.xls' : 'excel_data.xls';
+        
+        var downloadLink = document.createElement("a");
+        document.body.appendChild(downloadLink);
+        
+        if(navigator.msSaveOrOpenBlob){
+            var blob = new Blob(['\ufeff', template], { type: dataType });
+            navigator.msSaveOrOpenBlob(blob, filename);
+        } else {
+            downloadLink.href = 'data:' + dataType + ';base64,' + btoa(unescape(encodeURIComponent(template)));
+            downloadLink.download = filename;
+            downloadLink.click();
+        }
+        document.body.removeChild(downloadLink);
+    }
+
+    // Fitur Cetak Grafik menggunakan Native Browser Print
+    function cetakGrafik() {
+        let activeWrapperId = 'wrapperPrioritasDonut';
+        if (document.getElementById('wrapperPrioritasBar').style.display !== 'none') activeWrapperId = 'wrapperPrioritasBar';
+
+        const chartContainer = document.getElementById(activeWrapperId);
+        const canvas = chartContainer.querySelector('canvas');
+        
+        if (canvas) {
+            const imgData = canvas.toDataURL('image/png', 1.0);
+            const printWindow = window.open('', '_blank');
+            if (printWindow) {
+                printWindow.document.write(`
+                    <html>
+                        <head>
+                            <title>Cetak Grafik Prioritas Intervensi</title>
+                            <style>
+                                @page { size: landscape; margin: 10mm; }
+                                body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; text-align: center; padding: 20px; }
+                                img { max-width: 100%; max-height: 80vh; margin-top: 20px; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; }
+                                h2 { color: #1e293b; margin-bottom: 5px; font-size: 24px; }
+                                p { color: #64748b; font-size: 14px; margin-top: 0; }
+                            </style>
+                        </head>
+                        <body>
+                            <h2>Grafik Prioritas Intervensi Pneumonia</h2>
+                            <p>Kabupaten Jember</p>
+                            <img src="${imgData}" onload="setTimeout(() => { window.print(); window.close(); }, 500);" />
+                        </body>
+                    </html>
+                `);
+                printWindow.document.close();
+            } else {
+                alert('Pop-up terblokir oleh browser. Izinkan pop-up untuk mencetak grafik.');
+            }
+        }
     }
 </script>
 @endpush
