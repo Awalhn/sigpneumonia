@@ -45,10 +45,70 @@
         body.print-grafik-only .filter-form {
             display: none !important;
         }
-        /* Agar canvas tidak terpotong */
         body.print-grafik-only canvas {
             max-width: 100% !important;
             height: auto !important;
+        }
+
+        /* Mode cetak peta paling aman tanpa memindah elemen DOM sama sekali */
+        body.print-map-safe-mode .admin-sidebar,
+        body.print-map-safe-mode .admin-topbar,
+        body.print-map-safe-mode .breadcrumb,
+        body.print-map-safe-mode .admin-actions,
+        body.print-map-safe-mode .filter-form,
+        body.print-map-safe-mode .map-sidebar,
+        body.print-map-safe-mode .admin-card-header,
+        body.print-map-safe-mode form {
+            display: none !important;
+        }
+
+        body.print-map-safe-mode .admin-card:not(.print-active-card) {
+            display: none !important;
+        }
+
+        body.print-map-safe-mode .admin-layout,
+        body.print-map-safe-mode .main-content,
+        body.print-map-safe-mode .admin-main,
+        body.print-map-safe-mode .admin-card,
+        body.print-map-safe-mode .map-wrapper,
+        body.print-map-safe-mode .map-container {
+            display: block !important;
+            width: 100% !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            border: none !important;
+            box-shadow: none !important;
+            position: static !important;
+            background: white !important;
+        }
+
+        body.print-map-safe-mode .map-wrapper {
+            zoom: 0.65; /* Skala seluruh map menjadi 65% agar muat di kertas A4 tanpa sisa putih */
+            width: 1600px !important;
+            margin: 0 auto !important;
+        }
+
+        body.print-map-safe-mode .map-container {
+            width: 1600px !important;
+            height: 900px !important; /* Kurangi tinggi agar Legend di bottom-right tidak jatuh ke halaman 2 */
+            background: white;
+        }
+        
+        body.print-map-safe-mode .map-container > div {
+            width: 100% !important;
+            height: 100% !important;
+            overflow: hidden !important;
+        }
+
+        /* Mencegah tumpahan ke halaman 2 */
+        body.print-map-safe-mode {
+            overflow: hidden !important;
+            height: 100vh !important;
+        }
+
+        @page {
+            size: landscape;
+            margin: 5mm;
         }
     }
 </style>
@@ -412,8 +472,8 @@
             <p style="font-size: 0.875rem; color: #64748b; margin: 0.25rem 0 0 0;">Visualisasi dan pemetaan persebaran penemuan kasus per kecamatan</p>
         </div>
         <div style="display: flex; gap: 0.75rem; align-items: center;">
-            <button type="button" class="btn-secondary" id="btnDownloadMap" style="padding: 0.6rem 1.5rem; font-weight: 600; background-color: #10b981; color: white; border: none; border-radius: 6px; cursor: pointer; transition: 0.2s;">
-                <i class="fas fa-download"></i> Unduh Peta (PNG)
+            <button type="button" class="btn-primary" style="background-color: #ef4444; padding: 0.6rem 1.5rem; font-weight: 600; border: none; border-radius: 6px; cursor: pointer; color: white;" onclick="cetakPeta('mapExportContainer', 'Peta Spasial Kasus Pneumonia')">
+                <i class="fas fa-print"></i> Cetak PDF
             </button>
         </div>
     </div>
@@ -483,8 +543,8 @@
             <p style="font-size: 0.875rem; color: #64748b; margin: 0.25rem 0 0 0;">Visualisasi pencapaian target penemuan kasus berdasarkan standar tahunan</p>
         </div>
         <div style="display: flex; gap: 0.75rem; align-items: center;">
-            <button type="button" class="btn-secondary" id="btnDownloadMapCakupan" style="padding: 0.6rem 1.5rem; font-weight: 600; background-color: #10b981; color: white; border: none; border-radius: 6px; cursor: pointer; transition: 0.2s;">
-                <i class="fas fa-download"></i> Unduh Peta (PNG)
+            <button type="button" class="btn-primary" style="background-color: #ef4444; padding: 0.6rem 1.5rem; font-weight: 600; border: none; border-radius: 6px; cursor: pointer; color: white;" onclick="cetakPeta('mapCakupanExportContainer', 'Peta Cakupan Penemuan Pneumonia pada Balita')">
+                <i class="fas fa-print"></i> Cetak PDF
             </button>
         </div>
     </div>
@@ -1271,6 +1331,7 @@
     
 // ===== PETA KASUS =====
     const mapKasus = L.map('mapKasus', { center: [-8.1845, 113.6681], zoom: 11, zoomControl: true, scrollWheelZoom: true });
+    window.mapKasus = mapKasus; // Ekspos ke window agar bisa diakses oleh fungsi cetak
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: 'OSM' }).addTo(mapKasus);
 
     const kecamatanData = @json($kecamatanData ?? []);
@@ -1460,8 +1521,9 @@
         });
     }
 
-    // ===== PETA CAKUPAN PENEMUAN =====
+    // ===== PETA CAKUPAN PENEMUAN PNEUMONIA =====
     const mapCakupan = L.map('mapCakupan', { center: [-8.1845, 113.6681], zoom: 11, zoomControl: true, scrollWheelZoom: true });
+    window.mapCakupan = mapCakupan; // Ekspos ke window agar bisa diakses oleh fungsi cetak
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: 'OSM' }).addTo(mapCakupan);
 
     const cakupanData = @json($cakupan ?? []);
@@ -1750,6 +1812,73 @@
                 alert('Pop-up terblokir oleh browser. Izinkan pop-up untuk mencetak grafik.');
             }
         }
+    }
+
+    // Fitur Cetak Peta ke PDF (Resolusi Tinggi & Skala Otomatis)
+    function cetakPeta(containerId, judul) {
+        const isKasus = containerId === 'mapExportContainer';
+        const mapName = isKasus ? 'mapKasus' : 'mapCakupan';
+        const mapContainer = document.getElementById(mapName);
+        const mapInstance = window[mapName];
+        
+        if (!mapContainer || !mapInstance) return;
+
+        // 1. Identifikasi wadah kartu utama
+        const adminCard = mapContainer.closest('.admin-card');
+        const mapWrapper = mapContainer.closest('.map-wrapper');
+        
+        // Dapatkan nama layer yang sedang aktif untuk dijadikan sub-judul
+        let subJudul = 'Kabupaten Jember';
+        if (isKasus) {
+            const activeRadio = document.querySelector('input[name="layerKasus"]:checked');
+            if (activeRadio && activeRadio.nextElementSibling) {
+                subJudul = activeRadio.nextElementSibling.innerText;
+            }
+        } else {
+            const activeCakupanRadio = document.querySelector('input[name="layerCakupan"]:checked');
+            if (activeCakupanRadio && activeCakupanRadio.nextElementSibling) {
+                subJudul = activeCakupanRadio.nextElementSibling.innerText;
+            }
+        }
+        
+        // 2. Buat elemen judul sementara
+        const printTitle = document.createElement('div');
+        printTitle.id = 'temp-print-title';
+        printTitle.innerHTML = `
+            <h2 style="color: #1e293b; margin: 0 0 10px 0; font-size: 32px; font-family: 'Segoe UI', sans-serif; text-align: center;">${judul}</h2>
+            <p style="color: #64748b; font-size: 18px; margin: 0 0 15px 0; font-family: 'Segoe UI', sans-serif; text-align: center; font-weight: 500;">${subJudul}</p>
+        `;
+        mapWrapper.insertBefore(printTitle, mapWrapper.firstChild);
+
+        // 3. Tambahkan class CSS khusus
+        if (adminCard) adminCard.classList.add('print-active-card');
+        document.body.classList.add('print-map-safe-mode');
+
+        // 4. Paksa peta menjadi sangat besar secara fisik agar Leaflet merender area yang luas pada zoom 11
+        const originalWidth = mapContainer.style.width;
+        const originalHeight = mapContainer.style.height;
+        mapContainer.style.width = '1600px';
+        mapContainer.style.height = '900px'; // Disesuaikan agar tidak luber ke halaman 2
+
+        // 5. Perbarui ukuran Leaflet dan pusatkan peta ke Jember
+        mapInstance.invalidateSize();
+        mapInstance.setView([-8.22, 113.6681], 11, {animate: false});
+        
+        // 6. Tunggu sejenak agar tile Leaflet resolusi tinggi termuat penuh
+        setTimeout(() => {
+            window.print();
+
+            // 7. Kembalikan semuanya ke kondisi semula setelah print dialog ditutup
+            if (adminCard) adminCard.classList.remove('print-active-card');
+            document.body.classList.remove('print-map-safe-mode');
+            if (printTitle.parentNode) printTitle.parentNode.removeChild(printTitle);
+
+            mapContainer.style.width = originalWidth;
+            mapContainer.style.height = originalHeight;
+
+            mapInstance.invalidateSize();
+            mapInstance.setView([-8.1845, 113.6681], 11, {animate: false});
+        }, 800);
     }
 </script>
 @endpush

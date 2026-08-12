@@ -149,12 +149,20 @@
 </div>
 
 <div class="admin-card" style="margin-top: 2rem;">
-    <h2 style="font-size: 1.35rem; font-weight: 700; color: #1e293b; margin: 0 0 0.25rem 0;">
-        <i class="fas fa-map-marked-alt" style="color: #e74c3c; margin-right: 8px;"></i>Peta Prioritas Intervensi
-    </h2>
-    <p style="font-size: 0.875rem; color: #64748b; margin: 0 0 1.5rem 0;">Wilayah berdasarkan tingkat prioritas intervensi penanganan pneumonia pada balita.</p>
+    <div class="admin-actions" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+        <div>
+            <h2 style="font-size: 1.35rem; font-weight: 700; color: #1e293b; margin: 0 0 0.25rem 0;">
+                <i class="fas fa-map-marked-alt" style="color: #e74c3c; margin-right: 8px;"></i>Peta Prioritas Intervensi
+            </h2>
+            <p style="font-size: 0.875rem; color: #64748b; margin: 0;">Wilayah berdasarkan tingkat prioritas intervensi penanganan pneumonia pada balita.</p>
+        </div>
+        <div style="display: flex; gap: 0.75rem; align-items: center;">
+            <button type="button" class="btn-primary" style="background-color: #ef4444; padding: 0.6rem 1.5rem; font-weight: 600; border: none; border-radius: 6px; cursor: pointer; color: white; display: inline-flex; align-items: center;" onclick="cetakPeta('mapPrioritasExportContainer', 'Peta Daerah Prioritas Intervensi')">
+                <i class="fas fa-file-pdf" style="margin-right: 4px;"></i> Cetak PDF
+            </button>
+        </div>
+    </div>
 
-    {{-- Filter Peta Prioritas --}}
     <form action="{{ route('dinkes.laporan.prioritas') }}" method="GET" style="display: flex; gap: 1rem; margin-bottom: 1.5rem; align-items: flex-end;">
         <div>
             <label for="filterTahunPetaPrioritas" style="display: block; font-size: 0.875rem; font-weight: 600; color: #475569; margin-bottom: 0.5rem;">Tahun Peta</label>
@@ -170,8 +178,10 @@
         </div>
     </form>
 
-    <div class="map-container" style="border-radius: 10px; overflow: hidden; border: 1px solid #e2e8f0;">
-        <div id="mapPrioritas" style="height: 450px; width: 100%;"></div>
+    <div class="map-wrapper" id="mapPrioritasExportContainer" style="background: white; border-radius: 12px;">
+        <div class="map-container" style="border-radius: 10px; overflow: hidden; border: 1px solid #e2e8f0;">
+            <div id="mapPrioritas" style="height: 450px; width: 100%;"></div>
+        </div>
     </div>
 </div>
 @endsection
@@ -183,6 +193,71 @@
         .map-legend-title { font-weight: bold; margin-bottom: 5px; font-size: 13px; }
         .map-legend-item { display: flex; align-items: center; margin-bottom: 3px; font-size: 12px; }
         .map-legend-color { width: 18px; height: 18px; display: inline-block; margin-right: 8px; border: 1px solid rgba(0,0,0,0.2); }
+        
+        @media print {
+            body.print-grafik-only * {
+                visibility: hidden;
+            }
+            body.print-grafik-only .chart-page-inner,
+            body.print-grafik-only .chart-page-inner * {
+                visibility: visible;
+            }
+            body.print-grafik-only .chart-page-inner {
+                position: absolute; left: 0; top: 0; width: 100%; margin: 0; padding: 0;
+                box-shadow: none !important; border: none !important;
+            }
+            body.print-grafik-only .admin-actions button,
+            body.print-grafik-only .filter-form {
+                display: none !important;
+            }
+            body.print-grafik-only canvas {
+                max-width: 100% !important; height: auto !important;
+            }
+
+            /* Mode cetak peta paling aman */
+            body.print-map-safe-mode .admin-sidebar,
+            body.print-map-safe-mode .admin-topbar,
+            body.print-map-safe-mode .breadcrumb,
+            body.print-map-safe-mode .admin-actions,
+            body.print-map-safe-mode .filter-form,
+            body.print-map-safe-mode .map-sidebar,
+            body.print-map-safe-mode .admin-card-header,
+            body.print-map-safe-mode form {
+                display: none !important;
+            }
+
+            body.print-map-safe-mode .admin-card:not(.print-active-card) {
+                display: none !important;
+            }
+
+            body.print-map-safe-mode .admin-layout,
+            body.print-map-safe-mode .main-content,
+            body.print-map-safe-mode .admin-main,
+            body.print-map-safe-mode .admin-card,
+            body.print-map-safe-mode .map-wrapper,
+            body.print-map-safe-mode .map-container {
+                display: block !important;
+                width: 100% !important; margin: 0 !important; padding: 0 !important;
+                border: none !important; box-shadow: none !important; position: static !important;
+                background: white !important;
+            }
+
+            body.print-map-safe-mode .map-wrapper {
+                zoom: 0.65;
+                width: 1600px !important; margin: 0 auto !important;
+            }
+
+            body.print-map-safe-mode .map-container {
+                width: 1600px !important; height: 900px !important; background: white;
+            }
+            
+            body.print-map-safe-mode .map-container > div {
+                width: 100% !important; height: 100% !important; overflow: hidden !important;
+            }
+
+            body.print-map-safe-mode { overflow: hidden !important; height: 100vh !important; }
+            @page { size: landscape; margin: 5mm; }
+        }
     </style>
 @endpush
 
@@ -375,6 +450,7 @@
         zoomControl: true,
         scrollWheelZoom: true,
     });
+    window.mapPrioritas = mapPrioritas;
 
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
@@ -571,6 +647,52 @@
                 puskesmasLayerGroup.addLayer(marker);
             }
         });
+    }
+
+    // Fitur Cetak Peta ke PDF
+    function cetakPeta(containerId, judul) {
+        const mapContainer = document.getElementById('mapPrioritas');
+        const mapInstance = window.mapPrioritas;
+        
+        if (!mapContainer || !mapInstance) return;
+
+        const adminCard = mapContainer.closest('.admin-card');
+        const mapWrapper = mapContainer.closest('.map-wrapper');
+        
+        let subJudul = 'Prioritas Intervensi per Kecamatan';
+        
+        const printTitle = document.createElement('div');
+        printTitle.id = 'temp-print-title';
+        printTitle.innerHTML = `
+            <h2 style="color: #1e293b; margin: 0 0 10px 0; font-size: 32px; font-family: 'Segoe UI', sans-serif; text-align: center;">${judul}</h2>
+            <p style="color: #64748b; font-size: 18px; margin: 0 0 15px 0; font-family: 'Segoe UI', sans-serif; text-align: center; font-weight: 500;">${subJudul}</p>
+        `;
+        mapWrapper.insertBefore(printTitle, mapWrapper.firstChild);
+
+        if (adminCard) adminCard.classList.add('print-active-card');
+        document.body.classList.add('print-map-safe-mode');
+
+        const originalWidth = mapContainer.style.width;
+        const originalHeight = mapContainer.style.height;
+        mapContainer.style.width = '1600px';
+        mapContainer.style.height = '900px'; 
+
+        mapInstance.invalidateSize();
+        mapInstance.setView([-8.22, 113.6681], 11, {animate: false});
+        
+        setTimeout(() => {
+            window.print();
+
+            if (adminCard) adminCard.classList.remove('print-active-card');
+            document.body.classList.remove('print-map-safe-mode');
+            if (printTitle.parentNode) printTitle.parentNode.removeChild(printTitle);
+
+            mapContainer.style.width = originalWidth;
+            mapContainer.style.height = originalHeight;
+
+            mapInstance.invalidateSize();
+            mapInstance.setView([-8.1845, 113.6681], 11, {animate: false});
+        }, 800);
     }
 </script>
 @endpush
