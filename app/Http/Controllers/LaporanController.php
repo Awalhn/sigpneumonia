@@ -205,6 +205,14 @@ class LaporanController extends Controller
             'kategori_stat' => $dataPrioritas['kategori_stat'] ?? []
         ];
 
-        return view('dinkes.laporan.prioritas', compact('tahun', 'availableYears', 'dataLaporan'));
+        // Fetch data for the Priority Map
+        $pageController = new PageController();
+        $req = new \Illuminate\Http\Request();
+        $req->merge(['tahun' => $tahun]);
+        $pemetaanResponse = $pageController->apiFilterData($req);
+        $kecamatanData = json_decode($pemetaanResponse->getContent(), true)['kecamatan'] ?? [];
+        $puskesmasList = json_decode($pemetaanResponse->getContent(), true)['puskesmasList'] ?? [];
+
+        return view('dinkes.laporan.prioritas', compact('tahun', 'availableYears', 'dataLaporan', 'kecamatanData', 'puskesmasList'));
     }
 }

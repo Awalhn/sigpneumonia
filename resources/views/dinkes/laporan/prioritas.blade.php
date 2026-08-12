@@ -91,4 +91,489 @@
         </table>
     </div>
 </div>
+
+<div class="admin-card" style="margin-top: 2rem;">
+    <h2 style="font-size: 1.35rem; font-weight: 700; color: #1e293b; margin: 0 0 0.25rem 0;">
+        <i class="fas fa-chart-pie" style="color: #059669; margin-right: 8px;"></i>Grafik Daerah Prioritas Intervensi
+    </h2>
+    <p style="font-size: 0.875rem; color: #64748b; margin: 0 0 1.5rem 0;">Visualisasi ranking kecamatan berdasarkan skoring akumulatif dari ke-6 faktor risiko.</p>
+
+    {{-- Filter Grafik Prioritas --}}
+    <div class="filter-form" style="display: flex; gap: 1rem; margin-bottom: 1.5rem; background: #f8fafc; padding: 1.25rem; border-radius: 8px; border: 1px solid #e2e8f0; align-items: flex-end; flex-wrap: wrap;">
+        <div style="flex: 1; max-width: 250px;">
+            <label for="filterTahunPrioritasGrafik" style="display: block; font-size: 0.875rem; font-weight: 600; color: #475569; margin-bottom: 0.5rem;">Tahun Grafik</label>
+            <select name="tahun_prioritas_grafik" id="filterTahunPrioritasGrafik" class="form-input" style="width: 100%; border: 1px solid #cbd5e1; padding: 0.6rem; border-radius: 6px;">
+                @foreach($availableYears as $t)
+                    <option value="{{ $t }}" {{ $tahun == $t ? 'selected' : '' }}>{{ $t }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div style="display: flex; gap: 0.5rem;">
+            <button type="button" id="btnFilterPrioritasGrafik" class="btn-primary" style="padding: 0.6rem 2rem;"><i class="fas fa-filter" style="margin-right: 4px;"></i> Filter</button>
+            <button type="button" id="btnResetPrioritasGrafik" class="btn-secondary" style="padding: 0.6rem 2rem; background-color: #e2e8f0; color: #475569; border: none; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center;"><i class="fas fa-undo" style="margin-right: 4px;"></i> Reset</button>
+        </div>
+    </div>
+
+    <div class="map-wrapper" style="display: flex; gap: 1.5rem; flex-wrap: wrap;">
+        {{-- Sidebar Layer --}}
+        <aside class="map-sidebar" style="flex: 1; min-width: 250px; max-width: 300px; background: white; border: 1px solid #e2e8f0; border-radius: 10px; padding: 1.25rem;">
+            <h3 class="map-sidebar-title" style="font-size: 1rem; font-weight: 700; color: #1e293b; margin-bottom: 1rem; padding-bottom: 0.75rem; border-bottom: 2px solid #dbeafe;"><i class="fas fa-layer-group"></i> Jenis Grafik</h3>
+            
+            <div class="layer-prioritas-option active" data-layer="prioritas_donut" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; border-radius: 8px; cursor: pointer; margin-bottom: 0.25rem; transition: background 0.2s; background: #eff6ff; border-left: 3px solid #3b82f6;">
+                <input type="radio" name="layerPrioritas" id="layerPrioritasDonut" value="prioritas_donut" checked style="accent-color: #3b82f6;">
+                <label for="layerPrioritasDonut" style="font-size: 0.875rem; font-weight: 500; color: #334155; cursor: pointer; width: 100%;">Ringkasan Kategori Prioritas</label>
+            </div>
+            
+            <div class="layer-prioritas-option" data-layer="prioritas_bar" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; border-radius: 8px; cursor: pointer; margin-bottom: 0.25rem; transition: background 0.2s;">
+                <input type="radio" name="layerPrioritas" id="layerPrioritasBar" value="prioritas_bar" style="accent-color: #3b82f6;">
+                <label for="layerPrioritasBar" style="font-size: 0.875rem; font-weight: 500; color: #334155; cursor: pointer; width: 100%;">Rincian Skor Wilayah (Ranking)</label>
+            </div>
+        </aside>
+
+        {{-- Chart Container --}}
+        <div class="map-container" style="flex: 3; min-width: 300px; border-radius: 10px; border: 1px solid #e2e8f0; padding: 1.5rem; background: #f8fafc; min-height: 550px; display: flex; flex-direction: column; justify-content: flex-start; align-items: center; position: relative;">
+            
+            {{-- Wrapper Chart 1 (Pie) --}}
+            <div id="wrapperPrioritasDonut" style="position: relative; height: 500px; width: 100%; display: flex; justify-content: center; align-items: center; padding-bottom: 10px;">
+                <div style="width: 100%; max-width: 450px; height: 100%;">
+                    <canvas id="chartPrioritasDonut"></canvas>
+                </div>
+            </div>
+
+            {{-- Wrapper Chart 2 (Stacked Bar) --}}
+            <div id="wrapperPrioritasBar" style="position: relative; height: 600px; width: 100%; display: none; overflow-y: auto; overflow-x: hidden; padding-bottom: 10px;">
+                <div style="min-height: 800px; width: 100%;">
+                    <canvas id="chartPrioritasBar"></canvas>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+</div>
+
+<div class="admin-card" style="margin-top: 2rem;">
+    <h2 style="font-size: 1.35rem; font-weight: 700; color: #1e293b; margin: 0 0 0.25rem 0;">
+        <i class="fas fa-map-marked-alt" style="color: #e74c3c; margin-right: 8px;"></i>Peta Prioritas Intervensi
+    </h2>
+    <p style="font-size: 0.875rem; color: #64748b; margin: 0 0 1.5rem 0;">Wilayah berdasarkan tingkat prioritas intervensi penanganan pneumonia pada balita.</p>
+
+    {{-- Filter Peta Prioritas --}}
+    <form action="{{ route('dinkes.laporan.prioritas') }}" method="GET" style="display: flex; gap: 1rem; margin-bottom: 1.5rem; align-items: flex-end;">
+        <div>
+            <label for="filterTahunPetaPrioritas" style="display: block; font-size: 0.875rem; font-weight: 600; color: #475569; margin-bottom: 0.5rem;">Tahun Peta</label>
+            <select name="tahun" id="filterTahunPetaPrioritas" class="form-input" style="width: 200px; border: 1px solid #cbd5e1; padding: 0.6rem; border-radius: 6px;">
+                @foreach($availableYears as $t)
+                    <option value="{{ $t }}" {{ $tahun == $t ? 'selected' : '' }}>{{ $t }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div style="display: flex; gap: 0.5rem;">
+            <button type="submit" class="btn-primary" style="padding: 0.6rem 2rem; background-color: #3b82f6; color: white; border: none; border-radius: 6px; cursor: pointer;"><i class="fas fa-filter" style="margin-right: 4px;"></i> Filter</button>
+            <a href="{{ route('dinkes.laporan.prioritas') }}" class="btn-secondary" style="padding: 0.6rem 2rem; background-color: #e2e8f0; color: #475569; border: none; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; text-decoration: none;"><i class="fas fa-undo" style="margin-right: 4px;"></i> Reset</a>
+        </div>
+    </form>
+
+    <div class="map-container" style="border-radius: 10px; overflow: hidden; border: 1px solid #e2e8f0;">
+        <div id="mapPrioritas" style="height: 450px; width: 100%;"></div>
+    </div>
+</div>
 @endsection
+
+@push('styles')
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        .map-legend { background: white; padding: 10px; line-height: 1.5; border-radius: 5px; box-shadow: 0 0 15px rgba(0,0,0,0.2); }
+        .map-legend-title { font-weight: bold; margin-bottom: 5px; font-size: 13px; }
+        .map-legend-item { display: flex; align-items: center; margin-bottom: 3px; font-size: 12px; }
+        .map-legend-color { width: 18px; height: 18px; display: inline-block; margin-right: 8px; border: 1px solid rgba(0,0,0,0.2); }
+    </style>
+@endpush
+
+@push('scripts')
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
+<script>
+    Chart.register(ChartDataLabels);
+    Chart.defaults.set('plugins.datalabels', {
+        display: false
+    });
+
+    const rawData = @json($dataLaporan['data'] ?? []);
+    const statData = @json($dataLaporan['kategori_stat'] ?? []);
+
+    const countTinggi = statData['Tinggi'] ? statData['Tinggi'].length : 0;
+    const countSedang = statData['Sedang'] ? statData['Sedang'].length : 0;
+    const countRendah = statData['Rendah'] ? statData['Rendah'].length : 0;
+
+    const prioritas_labels = rawData.map(item => item.nama);
+    const prioritas_skor_ir = rawData.map(item => item.skor_ir);
+    const prioritas_skor_idl = rawData.map(item => item.skor_idl);
+    const prioritas_skor_pcv = rawData.map(item => item.skor_pcv);
+    const prioritas_skor_asi = rawData.map(item => item.skor_asi);
+    const prioritas_skor_gizi = rawData.map(item => item.skor_gizi);
+    const prioritas_skor_kepadatan = rawData.map(item => item.skor_kepadatan);
+
+    // 1. Pie Chart (Ringkasan Prioritas)
+    const ctxPrioritasDonut = document.getElementById('chartPrioritasDonut').getContext('2d');
+    let chartPrioritasDonutInstance = new Chart(ctxPrioritasDonut, {
+        type: 'pie',
+        data: {
+            labels: ['Tinggi', 'Sedang', 'Rendah'],
+            datasets: [{
+                data: [countTinggi, countSedang, countRendah],
+                backgroundColor: ['#ef4444', '#f59e0b', '#10b981'],
+                borderWidth: 0,
+                hoverOffset: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            layout: { padding: { bottom: 20 } },
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: { font: { family: 'Poppins', size: 12 }, padding: 15, boxWidth: 15 }
+                },
+                datalabels: {
+                    display: true,
+                    color: '#fff',
+                    font: { family: 'Poppins', size: 14, weight: 'bold' },
+                    formatter: (value) => { return value > 0 ? value : ''; }
+                }
+            }
+        }
+    });
+
+    // 2. Stacked Bar Chart (Rincian Skor)
+    const ctxPrioritasBar = document.getElementById('chartPrioritasBar').getContext('2d');
+    let chartPrioritasBarInstance = new Chart(ctxPrioritasBar, {
+        type: 'bar',
+        data: {
+            labels: prioritas_labels,
+            datasets: [
+                { label: 'Skor IR', data: prioritas_skor_ir, backgroundColor: '#dc2626' },
+                { label: 'Skor Imunisasi', data: prioritas_skor_idl, backgroundColor: '#f97316' },
+                { label: 'Skor PCV', data: prioritas_skor_pcv, backgroundColor: '#eab308' },
+                { label: 'Skor ASI', data: prioritas_skor_asi, backgroundColor: '#84cc16' },
+                { label: 'Skor Gizi', data: prioritas_skor_gizi, backgroundColor: '#06b6d4' },
+                { label: 'Skor Kepadatan', data: prioritas_skor_kepadatan, backgroundColor: '#6366f1' }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            indexAxis: 'y', // Horizontal Bar
+            scales: {
+                x: { stacked: true, grid: { color: 'rgba(0,0,0,0.04)' }, title: { display: true, text: 'Skor' }, max: 18 },
+                y: { stacked: true, grid: { display: false }, ticks: { font: { family: 'Poppins', size: 11 } } }
+            },
+            plugins: {
+                legend: { position: 'bottom', labels: { font: { family: 'Poppins', size: 12 } } },
+                tooltip: {
+                    callbacks: {
+                        footer: function(tooltipItems) {
+                            let total = 0;
+                            const idx = tooltipItems[0].dataIndex;
+                            total += prioritas_skor_ir[idx];
+                            total += prioritas_skor_idl[idx];
+                            total += prioritas_skor_pcv[idx];
+                            total += prioritas_skor_asi[idx];
+                            total += prioritas_skor_gizi[idx];
+                            total += prioritas_skor_kepadatan[idx];
+                            return 'Total Skor: ' + total;
+                        }
+                    }
+                },
+                datalabels: { display: false }
+            }
+        }
+    });
+
+    // Layer Toggle Prioritas
+    const layerPrioritasOptions = document.querySelectorAll('.layer-prioritas-option');
+    const wrapperPrioritasDonut = document.getElementById('wrapperPrioritasDonut');
+    const wrapperPrioritasBar = document.getElementById('wrapperPrioritasBar');
+
+    layerPrioritasOptions.forEach(option => {
+        option.addEventListener('click', function() {
+            layerPrioritasOptions.forEach(opt => {
+                opt.classList.remove('active');
+                opt.style.background = 'transparent';
+                opt.style.borderLeft = 'none';
+            });
+            this.classList.add('active');
+            this.style.background = '#eff6ff';
+            this.style.borderLeft = '3px solid #3b82f6';
+            
+            const radio = this.querySelector('input[type="radio"]');
+            radio.checked = true;
+
+            wrapperPrioritasDonut.style.display = 'none';
+            wrapperPrioritasBar.style.display = 'none';
+
+            if (radio.value === 'prioritas_donut') {
+                wrapperPrioritasDonut.style.display = 'flex';
+                chartPrioritasDonutInstance.reset();
+                chartPrioritasDonutInstance.resize();
+                chartPrioritasDonutInstance.update();
+            } else if (radio.value === 'prioritas_bar') {
+                wrapperPrioritasBar.style.display = 'block';
+                chartPrioritasBarInstance.reset();
+                chartPrioritasBarInstance.resize();
+                chartPrioritasBarInstance.update();
+            }
+        });
+    });
+
+    // Handle AJAX Filter Grafik Prioritas
+    const tahunAktifDefault = '{{ $tahun }}';
+    document.getElementById('btnFilterPrioritasGrafik').addEventListener('click', function() {
+        const tahun = document.getElementById('filterTahunPrioritasGrafik').value;
+        const btn = this;
+        const icon = btn.querySelector('i');
+        
+        btn.disabled = true;
+        icon.className = 'fas fa-spinner fa-spin';
+
+        fetch(`{{ route('grafik.api_filter') }}?tahun=${tahun}`)
+            .then(response => response.json())
+            .then(res => {
+                if(res.status === 'success') {
+                    const masterDataGrafik = res.data; 
+
+                    // Update Doughnut Chart
+                    chartPrioritasDonutInstance.data.datasets[0].data = masterDataGrafik.prioritas_kategori_count;
+                    chartPrioritasDonutInstance.update();
+
+                    // Update Stacked Bar Chart
+                    chartPrioritasBarInstance.data.labels = masterDataGrafik.prioritas_labels;
+                    chartPrioritasBarInstance.data.datasets[0].data = masterDataGrafik.prioritas_skor_ir;
+                    chartPrioritasBarInstance.data.datasets[1].data = masterDataGrafik.prioritas_skor_idl;
+                    chartPrioritasBarInstance.data.datasets[2].data = masterDataGrafik.prioritas_skor_pcv;
+                    chartPrioritasBarInstance.data.datasets[3].data = masterDataGrafik.prioritas_skor_asi;
+                    chartPrioritasBarInstance.data.datasets[4].data = masterDataGrafik.prioritas_skor_gizi;
+                    chartPrioritasBarInstance.data.datasets[5].data = masterDataGrafik.prioritas_skor_kepadatan;
+                    chartPrioritasBarInstance.update();
+                }
+            })
+            .catch(err => {
+                console.error("Gagal memuat data grafik prioritas:", err);
+                alert("Terjadi kesalahan saat memuat data grafik prioritas.");
+            })
+           // Simulasikan delay karena ini hanya visual form statik
+        setTimeout(() => {
+            window.location.href = '?tahun=' + tahun;
+        }, 500);
+    });
+
+    // LEAFLET MAP LOGIC
+    let kecamatanData = @json($kecamatanData ?? []);
+    let puskesmasList = @json($puskesmasList ?? []);
+
+    const mapPrioritas = L.map('mapPrioritas', {
+        center: [-8.1845, 113.6681],
+        zoom: 11,
+        zoomControl: true,
+        scrollWheelZoom: true,
+    });
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+        maxZoom: 18,
+    }).addTo(mapPrioritas);
+
+    function getPrioritasColor(kecData) {
+        if (!kecData || !kecData.prioritas) return '#cbd5e1'; 
+        const kat = kecData.prioritas.kategori;
+        if (kat === 'Tinggi') return '#e74c3c';
+        if (kat === 'Sedang') return '#f1c40f';
+        if (kat === 'Rendah') return '#2ecc71';
+        return '#cbd5e1';
+    }
+
+    function normalizeKecName(name) {
+        return (name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    }
+
+    let geojsonPrioritasLayer = null;
+
+    function renderPrioritasMap() {
+        if (geojsonPrioritasLayer) {
+            mapPrioritas.removeLayer(geojsonPrioritasLayer);
+        }
+
+        fetch('{{ asset("misc/kecamatan-jember.geojson") }}')
+            .then(response => {
+                if (!response.ok) throw new Error('GeoJSON not found');
+                return response.json();
+            })
+            .then(data => {
+                geojsonPrioritasLayer = L.geoJSON(data, {
+                    style: function(feature) {
+                        const kecName = feature.properties.NAME_3 || feature.properties.name || feature.properties.NAMOBJ || '';
+                        let kecData = null;
+                        if (typeof kecamatanData !== 'undefined') {
+                            kecData = kecamatanData.find(k => normalizeKecName(k.nama) === normalizeKecName(kecName));
+                        }
+                        return {
+                            fillColor: getPrioritasColor(kecData),
+                            weight: 2,
+                            opacity: 1,
+                            color: '#000000',
+                            fillOpacity: 0.6,
+                        };
+                    },
+                    onEachFeature: function(feature, layer) {
+                        const kecName = feature.properties.NAME_3 || feature.properties.name || feature.properties.NAMOBJ || 'Unknown';
+                        let kecData = null;
+                        if (typeof kecamatanData !== 'undefined') {
+                            kecData = kecamatanData.find(k => normalizeKecName(k.nama) === normalizeKecName(kecName));
+                        }
+                        
+                        let popupContent = `<h4>${kecName}</h4>`;
+                        if (kecData && kecData.prioritas) {
+                            const p = kecData.prioritas;
+                            let badgeColor = '#cbd5e1';
+                            if (p.kategori === 'Tinggi') badgeColor = '#e74c3c';
+                            if (p.kategori === 'Sedang') badgeColor = '#f1c40f';
+                            if (p.kategori === 'Rendah') badgeColor = '#2ecc71';
+    
+                            popupContent += `
+                            <div style="margin-bottom: 8px;">
+                                <span style="background:${badgeColor}; color:white; padding:3px 10px; border-radius:12px; font-size:0.8rem; font-weight:bold;">Prioritas ${p.kategori}</span>
+                            </div>
+                            <div style="font-size: 0.8rem; line-height: 1.4;">
+                                <div style="display:flex; justify-content:space-between;"><span>Skor Incidence:</span> <strong>${p.skor_ir}</strong></div>
+                                <div style="display:flex; justify-content:space-between;"><span>Skor Imunisasi:</span> <strong>${p.skor_idl}</strong></div>
+                                <div style="display:flex; justify-content:space-between;"><span>Skor Vaksin PCV:</span> <strong>${p.skor_pcv}</strong></div>
+                                <div style="display:flex; justify-content:space-between;"><span>Skor ASI Eksklusif:</span> <strong>${p.skor_asi}</strong></div>
+                                <div style="display:flex; justify-content:space-between;"><span>Skor Gizi Buruk:</span> <strong>${p.skor_gizi}</strong></div>
+                                <div style="display:flex; justify-content:space-between; border-bottom:1px solid #ddd; padding-bottom:4px; margin-bottom:4px;"><span>Skor Kepadatan:</span> <strong>${p.skor_kepadatan}</strong></div>
+                                <div style="display:flex; justify-content:space-between; font-weight:bold;"><span>Total Skor:</span> <span>${p.total_skor} / 18</span></div>
+                            </div>`;
+                        } else {
+                            popupContent += `
+                            <div class="popup-stat" style="font-size: 0.8rem; color: #64748b; margin-top: 5px;">
+                                <span>Status Prioritas:</span>
+                                <strong>Belum ada data</strong>
+                            </div>`;
+                        }
+    
+                        layer.bindPopup(popupContent);
+    
+                        layer.on('mouseover', function() {
+                            this.setStyle({ fillOpacity: 0.8, weight: 3, color: '#000000' });
+                        });
+                        layer.on('mouseout', function() {
+                            this.setStyle({ fillOpacity: 0.6, weight: 2, color: '#000000' });
+                        });
+                    }
+                }).addTo(mapPrioritas);
+                
+                // Add Puskesmas layer on top
+                if (typeof addPuskesmasMarkersToMap === 'function') {
+                    addPuskesmasMarkersToMap();
+                }
+            })
+            .catch(err => console.log('GeoJSON Prioritas error:', err.message));
+    }
+
+    renderPrioritasMap();
+
+    const legendPrioritas = L.control({ position: 'bottomright' });
+    legendPrioritas.onAdd = function() {
+        const div = L.DomUtil.create('div', 'map-legend');
+        div.innerHTML = `
+            <div class="map-legend-title">Keterangan</div>
+            <div class="map-legend-item">
+                <span class="map-legend-color" style="background:#e74c3c"></span>
+                <span>Prioritas Intervensi Tinggi</span>
+            </div>
+            <div class="map-legend-item">
+                <span class="map-legend-color" style="background:#f1c40f"></span>
+                <span>Prioritas Intervensi Sedang</span>
+            </div>
+            <div class="map-legend-item">
+                <span class="map-legend-color" style="background:#2ecc71"></span>
+                <span>Prioritas Intervensi Rendah</span>
+            </div>
+            <div class="map-legend-item" style="margin-top: 6px; border-top: 1px dashed #cbd5e1; padding-top: 6px;">
+                <span style="display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: #0284c7; color: white; font-size: 9px; margin-right: 6px;"><i class="fas fa-hospital"></i></span>
+                <span>Lokasi Puskesmas</span>
+            </div>
+        `;
+        return div;
+    };
+    legendPrioritas.addTo(mapPrioritas);
+
+    const createPuskesmasIcon = () => {
+        return L.divIcon({
+            className: 'custom-puskesmas-marker',
+            html: `<div style="
+                background: #0284c7;
+                color: white;
+                width: 28px;
+                height: 28px;
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+                border: 2px solid white;
+                font-size: 12px;
+            "><i class="fas fa-hospital"></i></div>`,
+            iconSize: [28, 28],
+            iconAnchor: [14, 14],
+            popupAnchor: [0, -14]
+        });
+    };
+
+    let puskesmasLayerGroup = L.layerGroup().addTo(mapPrioritas);
+
+    function addPuskesmasMarkersToMap() {
+        puskesmasLayerGroup.clearLayers();
+        if (!puskesmasList || !puskesmasList.length) return;
+        
+        puskesmasList.forEach(pusk => {
+            if (pusk.latitude && pusk.longitude) {
+                const marker = L.marker([parseFloat(pusk.latitude), parseFloat(pusk.longitude)], {
+                    icon: createPuskesmasIcon()
+                });
+
+                let extraContent = '';
+                if (pusk.has_kasus_data) {
+                    extraContent = `
+                        <div style="font-size: 11px; color: #334155; margin-top: 6px; padding-top: 6px; border-top: 1px solid #e2e8f0;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 2px;">
+                                <span>Total Kasus Pneumonia:</span> <strong>\${(pusk.kasus || 0).toLocaleString('id-ID')}</strong>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    extraContent = `
+                        <div style="font-size: 11px; color: #94a3b8; margin-top: 6px; padding-top: 6px; border-top: 1px solid #e2e8f0;">
+                            Belum ada data kasus
+                        </div>
+                    `;
+                }
+
+                marker.bindPopup(`
+                    <div style="font-family: inherit; padding: 4px; min-width: 175px;">
+                        <h4 style="margin: 0 0 6px 0; font-size: 13px; font-weight: 700; color: #0f172a; display: flex; align-items: center; gap: 6px;">
+                            <i class="fas fa-hospital" style="color: #0284c7;"></i> Puskesmas \${pusk.nama_puskesmas}
+                        </h4>
+                        <div style="font-size: 11px; color: #475569; margin-bottom: 4px;">
+                            <strong>Kecamatan:</strong> \${pusk.kecamatan}
+                        </div>
+                        \${extraContent}
+                    </div>
+                `);
+
+                puskesmasLayerGroup.addLayer(marker);
+            }
+        });
+    }
+</script>
+@endpush
