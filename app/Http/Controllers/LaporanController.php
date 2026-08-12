@@ -180,8 +180,9 @@ class LaporanController extends Controller
         // Fetch data for the Risk Factor Map (same as public Pemetaan page)
         $pemetaanResponse = $pageController->apiFilterData($req);
         $kecamatanData = json_decode($pemetaanResponse->getContent(), true)['kecamatan'] ?? [];
+        $puskesmasList = json_decode($pemetaanResponse->getContent(), true)['puskesmasList'] ?? [];
 
-        return view('dinkes.laporan.risiko', compact('tahun', 'tingkatLaporan', 'jenisFaktor', 'availableYears', 'dataLaporan', 'dataRisiko', 'kecamatanData'));
+        return view('dinkes.laporan.risiko', compact('tahun', 'tingkatLaporan', 'jenisFaktor', 'availableYears', 'dataLaporan', 'dataRisiko', 'kecamatanData', 'puskesmasList'));
     }
 
     public function prioritas(Request $request)

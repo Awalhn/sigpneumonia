@@ -701,7 +701,7 @@ document.getElementById('selectAgregasi2').addEventListener('change', function()
     
     
     const kecamatanDataMap = @json($kecamatanData);
-
+    const puskesmasListMap = @json($puskesmasList ?? []);
     // ===== PETA 3: Indikator Faktor Risiko =====
     const mapFaktorRisiko = L.map('mapFaktorRisiko', {
         center: [-8.1845, 113.6681],
@@ -898,15 +898,20 @@ document.getElementById('selectAgregasi2').addEventListener('change', function()
                 } else if (currentLayerType === 'kepadatan') {
                     labelText = 'Kepadatan Penduduk';
                     valText = (kecData && kecData.has_data && kecData.kepadatan !== undefined && kecData.kepadatan > 0)
-                        ? Math.round(kecData.kepadatan).toLocaleString('id-ID') + ' jiwa/km²'
+                        ? Number(kecData.kepadatan).toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' jiwa/km²' 
                         : 'Belum ada data';
                 }
 
                 layer.bindPopup(`
-                    <h4>${kecName}</h4>
-                    <div class="popup-stat">
-                        <span>${labelText}</span>
-                        <strong>${valText}</strong>
+                    <div style="font-family: inherit; padding: 4px; min-width: 175px;">
+                        <h4 style="margin: 0 0 6px 0; font-size: 13px; font-weight: 700; color: #0f172a; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px;">
+                            Kecamatan ${kecName}
+                        </h4>
+                        <div style="font-size: 11px; color: #475569;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 2px;">
+                                <span>${labelText}:</span> <strong>${valText}</strong>
+                            </div>
+                        </div>
                     </div>
                 `);
 
@@ -920,7 +925,82 @@ document.getElementById('selectAgregasi2').addEventListener('change', function()
         }).addTo(mapFaktorRisiko);
 
         updateFaktorRisikoLegend(currentLayerType);
+        
+        // Add puskesmas markers after rendering the choropleth layer
+        if (typeof addPuskesmasMarkersToFaktorRisikoMap === 'function') {
+            addPuskesmasMarkersToFaktorRisikoMap();
+        }
     }
+    
+    // ===== PUSKESMAS MARKERS LOGIC =====
+    const puskesmasFaktorRisikoLayerGroup = L.layerGroup().addTo(mapFaktorRisiko);
+    
+    const createPuskesmasFaktorRisikoIcon = () => {
+        return L.divIcon({
+            className: 'custom-puskesmas-marker',
+            html: `<div style="
+                background: #0284c7;
+                color: white;
+                width: 28px;
+                height: 28px;
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+                border: 2px solid white;
+                font-size: 12px;
+            "><i class="fas fa-hospital"></i></div>`,
+            iconSize: [28, 28],
+            iconAnchor: [14, 14],
+            popupAnchor: [0, -14]
+        });
+    };
+
+    function addPuskesmasMarkersToFaktorRisikoMap() {
+        puskesmasFaktorRisikoLayerGroup.clearLayers();
+        if (!puskesmasListMap || !puskesmasListMap.length) return;
+        
+        puskesmasListMap.forEach(pusk => {
+            if (pusk.latitude && pusk.longitude) {
+                const marker = L.marker([parseFloat(pusk.latitude), parseFloat(pusk.longitude)], {
+                    icon: createPuskesmasFaktorRisikoIcon()
+                });
+
+                let extraContent = '';
+                if (pusk.has_kasus_data) {
+                    extraContent = `
+                        <div style="font-size: 11px; color: #334155; margin-top: 6px; padding-top: 6px; border-top: 1px solid #e2e8f0;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 2px;">
+                                <span>Total Kasus Pneumonia:</span> <strong>${(pusk.kasus || 0).toLocaleString('id-ID')}</strong>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    extraContent = `
+                        <div style="font-size: 11px; color: #94a3b8; margin-top: 6px; padding-top: 6px; border-top: 1px solid #e2e8f0;">
+                            Belum ada data kasus
+                        </div>
+                    `;
+                }
+
+                marker.bindPopup(`
+                    <div style="font-family: inherit; padding: 4px; min-width: 175px;">
+                        <h4 style="margin: 0 0 6px 0; font-size: 13px; font-weight: 700; color: #0f172a; display: flex; align-items: center; gap: 6px;">
+                            <i class="fas fa-hospital" style="color: #0284c7;"></i> Puskesmas ${pusk.nama_puskesmas}
+                        </h4>
+                        <div style="font-size: 11px; color: #475569; margin-bottom: 4px;">
+                            <strong>Kecamatan:</strong> ${pusk.kecamatan}
+                        </div>
+                        ${extraContent}
+                    </div>
+                `);
+
+                puskesmasFaktorRisikoLayerGroup.addLayer(marker);
+            }
+        });
+    }
+
 
     fetch('{{ asset("misc/kecamatan-jember.geojson") }}')
         .then(response => {
