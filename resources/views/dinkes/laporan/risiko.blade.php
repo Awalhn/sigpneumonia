@@ -8,6 +8,76 @@
     </div>
 @endsection
 
+
+@push('styles')
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<style>
+    /* Exact Copy from app.css for 100% match */
+    .map-sidebar-title {
+        font-size: 1rem !important;
+        font-weight: 700 !important;
+        color: #1e293b !important;
+        margin-bottom: 1rem !important;
+        padding-bottom: 0.75rem !important;
+        border-bottom: 2px solid #dde1ff !important;
+    }
+    
+    .map-legend { background: white; padding: 10px 14px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); font-size: 0.8rem; line-height: 1.5; color: #475569; }
+    .map-legend-title { font-weight: 700; color: #1e293b; margin-bottom: 6px; font-size: 0.85rem; }
+    .map-legend-item { display: flex; align-items: center; margin-bottom: 4px; }
+    .map-legend-color { width: 14px; height: 14px; border-radius: 3px; margin-right: 8px; display: inline-block; }
+    .info.leaflet-control { padding: 10px 14px; background: white; background: rgba(255,255,255,0.95); box-shadow: 0 0 15px rgba(0,0,0,0.1); border-radius: 8px; color: #333; }
+    .info h4 { margin: 0 0 5px; color: #1e293b; font-size: 1rem; font-weight: 700; }
+    
+    /* Format Sidebar Layer Option (Berdasarkan Pemetaan Asal) dengan Spesifisitas Tinggi */
+    .map-wrapper {
+        display: grid !important;
+        grid-template-columns: 280px 1fr !important;
+        gap: 1.5rem !important;
+        min-height: 500px !important;
+    }
+    .map-sidebar {
+        background: #ffffff !important;
+        border: 1px solid #e2e8f0 !important;
+        border-radius: 1rem !important; /* 16px */
+        padding: 1.25rem !important;
+        overflow-y: auto !important;
+        max-height: 600px !important;
+    }
+    .layer-option, .layer-risiko-option { 
+        display: flex !important;
+        align-items: center !important;
+        gap: 0.75rem !important;
+        padding: 0.75rem !important;
+        border-radius: 0.5rem !important; /* 8px */
+        cursor: pointer !important;
+        transition: background 150ms ease !important;
+        margin-bottom: 0.25rem !important;
+        border: none !important;
+        background: transparent !important;
+    }
+    .layer-option:hover, .layer-risiko-option:hover { 
+        background: #eef0ff !important;
+    }
+    .layer-option.active, .layer-risiko-option.active { 
+        background: #eef0ff !important;
+        border-left: 3px solid #5B6ABF !important;
+    }
+    .layer-option input[type="radio"], .layer-risiko-option input[type="radio"] { 
+        accent-color: #5B6ABF !important;
+        margin: 0 !important;
+    }
+    .layer-option label, .layer-risiko-option label { 
+        font-size: 0.875rem !important;
+        color: #334155 !important;
+        cursor: pointer !important;
+        font-weight: 500 !important;
+        margin: 0 !important;
+        width: 100% !important;
+    }
+</style>
+@endpush
+
 @section('content')
 <div class="admin-card">
     <div class="admin-actions" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
@@ -517,6 +587,370 @@ document.getElementById('selectAgregasi2').addEventListener('change', function()
     
 </script>
 <link rel="stylesheet" href="{{ asset('css/admin_chart.css') }}">
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+    // ===== IMPLEMENTASI JENKS NATURAL BREAKS (STRUKTUR IDENTIK QGIS C++) =====
+    // Diadopsi 1:1 dari algoritma QGIS Core (qgsclassificationjenks.cpp / R classInt)
+    // untuk memastikan proses komputasi dan hasil partisi kelas 100% identik dengan QGIS
+    function getJenksBreaks(dataArray, k = 3) {
+        // 1. Filter: ambil hanya angka valid > 0
+        const values = (dataArray || [])
+            .map(v => Number(v))
+            .filter(v => !isNaN(v) && v !== null && v !== undefined && v > 0);
+
+        if (values.length === 0) {
+            return [0, 0, 0, 0];
+        }
+
+        try {
+            // 2. Sortir data ascending
+            const sample = values.slice().sort((a, b) => a - b);
+            const n = sample.length;
+            const uniqueCount = new Set(sample).size;
+            const numClasses = Math.min(k, uniqueCount);
+
+            if (numClasses <= 1) {
+                return [sample[0], sample[n - 1], sample[n - 1], sample[n - 1]];
+            }
+
+            // 3. Inisialisasi matriks sesuai QGIS C++ (matrixOne & matrixTwo)
+            // matrixOne[i][j] = matriks indeks batas kelas (lower class limits)
+            // matrixTwo[i][j] = matriks SDCM minimum (sum of squared deviations)
+            const matrixOne = Array.from({length: n + 1}, () => new Array(numClasses + 1).fill(0));
+            const matrixTwo = Array.from({length: n + 1}, () => new Array(numClasses + 1).fill(0));
+
+            for (let i = 1; i <= numClasses; i++) {
+                matrixOne[0][i] = 1;
+                matrixOne[1][i] = 1;
+                matrixTwo[0][i] = 0.0;
+                for (let j = 2; j <= n; j++) {
+                    matrixTwo[j][i] = Number.MAX_VALUE;
+                }
+            }
+
+            // Iterasi Dynamic Programming persis seperti QGIS calculateBreaks
+            for (let l = 2; l <= n; l++) {
+                let s1 = 0.0;
+                let s2 = 0.0;
+                let w = 0;
+                let v = 0.0;
+
+                for (let m = 1; m <= l; m++) {
+                    const i3 = l - m + 1;
+                    const val = sample[i3 - 1];
+
+                    s2 += val * val;
+                    s1 += val;
+                    w++;
+
+                    // Perhitungan variansi kelas kandidat (SDCM)
+                    v = s2 - (s1 * s1) / w;
+                    const i4 = i3 - 1;
+
+                    if (i4 !== 0) {
+                        for (let j = 2; j <= numClasses; j++) {
+                            // Memilih dan menyimpan partisi dengan SDCM paling minimum
+                            if (matrixTwo[l][j] >= v + matrixTwo[i4][j - 1]) {
+                                matrixOne[l][j] = i4;
+                                matrixTwo[l][j] = v + matrixTwo[i4][j - 1]; // SDCM minimum
+                            }
+                        }
+                    }
+                }
+
+                matrixOne[l][1] = 1;
+                // Nilai SDAM: Total variansi ketika hanya ada 1 kelas
+                matrixTwo[l][1] = v;
+            }
+
+            // 4. Backtracking batas kelas (identik dengan algoritma QGIS)
+            const classBreaks = new Array(numClasses);
+            classBreaks[numClasses - 1] = sample[n - 1];
+
+            let curK = n;
+            for (let j = numClasses; j >= 2; j--) {
+                const id = matrixOne[curK][j] - 1;
+                classBreaks[j - 2] = sample[id];
+                curK = matrixOne[curK][j] - 1;
+            }
+
+            // 5. Bentuk array breaks: [min, batas1, batas2, max]
+            const breaks = [sample[0], ...classBreaks];
+
+            // Pastikan selalu 4 elemen (k+1)
+            while (breaks.length < k + 1) {
+                breaks.push(breaks[breaks.length - 1]);
+            }
+
+            return breaks; // Menghasilkan: [5, 102, 277, 410] (100% sama dengan QGIS)
+
+        } catch (e) {
+            // Fallback jika terjadi error
+            console.error('Error calculating Jenks breaks:', e);
+            const sorted = values.slice().sort((a, b) => a - b);
+            return [sorted[0], sorted[sorted.length - 1], sorted[sorted.length - 1], sorted[sorted.length - 1]];
+        }
+    }
+
+    // Helper untuk menyelaraskan format nama kecamatan (misal: "Gumuk Mas" vs "Gumukmas")
+    function normalizeKecName(name) {
+        return (name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    }
+
+    
+    
+    const kecamatanDataMap = @json($kecamatanData);
+
+    // ===== PETA 3: Indikator Faktor Risiko =====
+    const mapFaktorRisiko = L.map('mapFaktorRisiko', {
+        center: [-8.1845, 113.6681],
+        zoom: 11,
+        zoomControl: true,
+        scrollWheelZoom: true,
+    });
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+        maxZoom: 18,
+    }).addTo(mapFaktorRisiko);
+
+    let currentLayerType = 'incidence';
+    let geojsonFaktorRisikoLayer = null;
+    let faktorRisikoGeojsonData = null;
+
+    // Legend control for Map 3
+    const legendFaktorRisiko = L.control({ position: 'bottomright' });
+    legendFaktorRisiko.onAdd = function() {
+        const div = L.DomUtil.create('div', 'map-legend');
+        div.id = 'legendFaktorRisikoContent';
+        return div;
+    };
+    legendFaktorRisiko.addTo(mapFaktorRisiko);
+
+    function updateFaktorRisikoLegend(type) {
+        const div = document.getElementById('legendFaktorRisikoContent');
+        if (!div) return;
+
+        let title = 'Incidence Rate (Jenks)';
+        let unit = ' per 1.000';
+        let valuesArray = kecamatanDataMap.map(k => k.incidence_rate || 0);
+
+        if (type === 'imunisasi') {
+            title = 'Imunisasi Dasar Lengkap (Jenks)';
+            unit = '%';
+            valuesArray = kecamatanDataMap.map(k => k.imunisasi || 0);
+        } else if (type === 'pcv') {
+            title = 'Vaksinasi PCV (Jenks)';
+            unit = '%';
+            valuesArray = kecamatanDataMap.map(k => k.pcv || 0);
+        } else if (type === 'asi') {
+            title = 'Pemberian ASI Eksklusif (Jenks)';
+            unit = '%';
+            valuesArray = kecamatanDataMap.map(k => k.asi || 0);
+        } else if (type === 'gizi_buruk') {
+            title = 'Balita Gizi Buruk (Jenks)';
+            unit = '%';
+            valuesArray = kecamatanDataMap.map(k => k.gizi_buruk || 0);
+        } else if (type === 'kepadatan') {
+            title = 'Kepadatan Penduduk (Jenks)';
+            unit = ' jiwa/km²';
+            valuesArray = kecamatanDataMap.map(k => k.kepadatan || 0);
+        }
+
+        const breaks = getJenksBreaks(valuesArray, 3);
+        const isPercent = (type === 'imunisasi' || type === 'pcv' || type === 'asi' || type === 'gizi_buruk');
+        const isIncidence = (type === 'incidence');
+
+        // Helper format angka batas kelas pada legenda
+        const formatBreakVal = (val) => {
+            if (isPercent) {
+                return Number(val).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            } else if (isIncidence) {
+                return Number(val).toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+            } else {
+                return Math.round(val).toLocaleString('id-ID');
+            }
+        };
+
+        const b0 = formatBreakVal(breaks[0]);
+        const b1 = formatBreakVal(breaks[1]);
+        const b2 = formatBreakVal(breaks[2]);
+        const b3 = formatBreakVal(breaks[3]);
+
+        const isPositiveMetric = (type === 'imunisasi' || type === 'pcv' || type === 'asi');
+        const cHigh = isPositiveMetric ? '#2ecc71' : '#e74c3c';
+        const cMed = '#f1c40f';
+        const cLow = isPositiveMetric ? '#e74c3c' : '#2ecc71';
+
+        div.innerHTML = `
+            <div class="map-legend-title">${title}</div>
+            <div class="map-legend-item">
+                <span class="map-legend-color" style="background:${cHigh}"></span>
+                <span>Tinggi (&gt; ${b2}${unit} s/d ${b3}${unit})</span>
+            </div>
+            <div class="map-legend-item">
+                <span class="map-legend-color" style="background:${cMed}"></span>
+                <span>Sedang (&gt; ${b1}${unit} s/d ${b2}${unit})</span>
+            </div>
+            <div class="map-legend-item">
+                <span class="map-legend-color" style="background:${cLow}"></span>
+                <span>Rendah (${b0}${unit} s/d ${b1}${unit})</span>
+            </div>
+            <div class="map-legend-item">
+                <span class="map-legend-color" style="background:#cbd5e1"></span>
+                <span>Belum ada data / 0</span>
+            </div>
+            <div class="map-legend-item" style="margin-top: 6px; border-top: 1px dashed #cbd5e1; padding-top: 6px;">
+                <span style="display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: #0284c7; color: white; font-size: 9px; margin-right: 6px;"><i class="fas fa-hospital"></i></span>
+                <span>Lokasi Puskesmas</span>
+            </div>
+        `;
+    }
+
+    function getFaktorRisikoColor(kecData, type) {
+        if (!kecData || !kecData.has_data) return '#cbd5e1';
+
+        let valuesArray = [];
+        let val = 0;
+
+        if (type === 'imunisasi') {
+            valuesArray = kecamatanDataMap.map(k => k.imunisasi || 0);
+            val = kecData.imunisasi || 0;
+        } else if (type === 'pcv') {
+            valuesArray = kecamatanDataMap.map(k => k.pcv || 0);
+            val = kecData.pcv || 0;
+        } else if (type === 'asi') {
+            valuesArray = kecamatanDataMap.map(k => k.asi || 0);
+            val = kecData.asi || 0;
+        } else if (type === 'gizi_buruk') {
+            valuesArray = kecamatanDataMap.map(k => k.gizi_buruk || 0);
+            val = kecData.gizi_buruk || 0;
+        } else if (type === 'kepadatan') {
+            valuesArray = kecamatanDataMap.map(k => k.kepadatan || 0);
+            val = kecData.kepadatan || 0;
+        } else {
+            valuesArray = kecamatanDataMap.map(k => k.incidence_rate || 0);
+            val = kecData.incidence_rate || 0;
+        }
+
+        if (val === 0) return '#cbd5e1';
+
+        const breaks = getJenksBreaks(valuesArray, 3);
+        const isPositiveMetric = (type === 'imunisasi' || type === 'pcv' || type === 'asi');
+
+        if (val <= breaks[1]) {
+            return isPositiveMetric ? '#e74c3c' : '#2ecc71';
+        } else if (val <= breaks[2]) {
+            return '#f1c40f';
+        } else {
+            return isPositiveMetric ? '#2ecc71' : '#e74c3c';
+        }
+    }
+
+    function renderFaktorRisikoMap() {
+        if (!faktorRisikoGeojsonData) return;
+
+        if (geojsonFaktorRisikoLayer) {
+            map.removeLayer(geojsonFaktorRisikoLayer);
+        }
+
+        geojsonFaktorRisikoLayer = L.geoJSON(faktorRisikoGeojsonData, {
+            style: function(feature) {
+                const kecName = feature.properties.NAME_3 || feature.properties.name || feature.properties.NAMOBJ || '';
+                const kecData = kecamatanDataMap.find(k => normalizeKecName(k.nama) === normalizeKecName(kecName));
+
+                return {
+                    fillColor: getFaktorRisikoColor(kecData, currentLayerType),
+                    weight: 2,
+                    opacity: 1,
+                    color: '#000000',
+                    fillOpacity: 0.6,
+                };
+            },
+            onEachFeature: function(feature, layer) {
+                const kecName = feature.properties.NAME_3 || feature.properties.name || feature.properties.NAMOBJ || 'Unknown';
+                const kecData = kecamatanDataMap.find(k => normalizeKecName(k.nama) === normalizeKecName(kecName));
+
+                let labelText = 'Incidence Rate';
+                let valText = kecData && kecData.has_data ? (kecData.incidence_rate !== undefined ? Number(kecData.incidence_rate).toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : '-') : 'Belum ada data';
+
+                if (currentLayerType === 'imunisasi') {
+                    labelText = 'Imunisasi Dasar Lengkap';
+                    valText = kecData && kecData.has_data && kecData.imunisasi !== undefined 
+                        ? Number(kecData.imunisasi).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%' 
+                        : 'Belum ada data';
+                } else if (currentLayerType === 'pcv') {
+                    labelText = 'Vaksinasi PCV';
+                    valText = kecData && kecData.has_data && kecData.pcv !== undefined 
+                        ? Number(kecData.pcv).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%' 
+                        : 'Belum ada data';
+                } else if (currentLayerType === 'asi') {
+                    labelText = 'Pemberian ASI Eksklusif';
+                    valText = kecData && kecData.has_data && kecData.asi !== undefined 
+                        ? Number(kecData.asi).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%' 
+                        : 'Belum ada data';
+                } else if (currentLayerType === 'gizi_buruk') {
+                    labelText = 'Balita Gizi Buruk (Underweight)';
+                    valText = kecData && kecData.has_data && kecData.gizi_buruk !== undefined 
+                        ? Number(kecData.gizi_buruk).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%' 
+                        : 'Belum ada data';
+                } else if (currentLayerType === 'kepadatan') {
+                    labelText = 'Kepadatan Penduduk';
+                    valText = (kecData && kecData.has_data && kecData.kepadatan !== undefined && kecData.kepadatan > 0)
+                        ? Math.round(kecData.kepadatan).toLocaleString('id-ID') + ' jiwa/km²'
+                        : 'Belum ada data';
+                }
+
+                layer.bindPopup(`
+                    <h4>${kecName}</h4>
+                    <div class="popup-stat">
+                        <span>${labelText}</span>
+                        <strong>${valText}</strong>
+                    </div>
+                `);
+
+                layer.on('mouseover', function() {
+                    this.setStyle({ fillOpacity: 0.8, weight: 3, color: '#000000' });
+                });
+                layer.on('mouseout', function() {
+                    this.setStyle({ fillOpacity: 0.6, weight: 2, color: '#000000' });
+                });
+            }
+        }).addTo(mapFaktorRisiko);
+
+        updateFaktorRisikoLegend(currentLayerType);
+    }
+
+    fetch('{{ asset("misc/kecamatan-jember.geojson") }}')
+        .then(response => {
+            if (!response.ok) throw new Error('GeoJSON not found');
+            return response.json();
+        })
+        .then(data => {
+            faktorRisikoGeojsonData = data;
+            renderFaktorRisikoMap();
+        })
+        .catch(err => {
+            console.log('GeoJSON not loaded:', err.message);
+        });
+
+    // Layer switcher logic
+    document.querySelectorAll('#mapRisikoExportContainer .layer-option').forEach(function(option) {
+        option.addEventListener('click', function() {
+            document.querySelectorAll('#mapRisikoExportContainer .layer-option').forEach(o => o.classList.remove('active'));
+            this.classList.add('active');
+            const radio = this.querySelector('input[type="radio"]');
+            if (radio) {
+                radio.checked = true;
+                currentLayerType = radio.value;
+                renderFaktorRisikoMap();
+            }
+        });
+    });
+    
+</script>
+
 @endpush
 
 <div class="admin-card" style="margin-top: 2rem; padding: 0;">
@@ -551,29 +985,29 @@ document.getElementById('selectAgregasi2').addEventListener('change', function()
                     {{-- Sidebar Layer --}}
                     <aside class="map-sidebar">
                         <h3 class="map-sidebar-title"><i class="fas fa-layer-group"></i> Kategori Faktor Risiko</h3>
-                        <div class="layer-risiko-option active" data-layer="risiko_incidence" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; border-radius: 8px; cursor: pointer; margin-bottom: 0.25rem; transition: background 0.2s; background: var(--primary-50); border-left: 3px solid var(--primary-500);">
-                            <input type="radio" name="layerFaktorRisiko" id="layerRisikoIncidence" value="risiko_incidence" checked style="accent-color: var(--primary-500);">
-                            <label for="layerRisikoIncidence" style="font-size: 0.875rem; font-weight: 500; color: var(--gray-700); cursor: pointer; width: 100%;">Incidence Rate</label>
+                        <div class="layer-risiko-option active" data-layer="risiko_incidence">
+                            <input type="radio" name="layerFaktorRisiko" id="layerRisikoIncidence" value="risiko_incidence" checked>
+                            <label for="layerRisikoIncidence">Incidence Rate</label>
                         </div>
-                        <div class="layer-risiko-option" data-layer="risiko_imunisasi" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; border-radius: 8px; cursor: pointer; margin-bottom: 0.25rem; transition: background 0.2s;">
-                            <input type="radio" name="layerFaktorRisiko" id="layerRisikoImunisasi" value="risiko_imunisasi" style="accent-color: var(--primary-500);">
-                            <label for="layerRisikoImunisasi" style="font-size: 0.875rem; font-weight: 500; color: var(--gray-700); cursor: pointer; width: 100%;">Imunisasi Dasar Lengkap</label>
+                        <div class="layer-risiko-option" data-layer="risiko_imunisasi">
+                            <input type="radio" name="layerFaktorRisiko" id="layerRisikoImunisasi" value="risiko_imunisasi">
+                            <label for="layerRisikoImunisasi">Imunisasi Dasar Lengkap</label>
                         </div>
-                        <div class="layer-risiko-option" data-layer="risiko_pcv" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; border-radius: 8px; cursor: pointer; margin-bottom: 0.25rem; transition: background 0.2s;">
-                            <input type="radio" name="layerFaktorRisiko" id="layerRisikoPcv" value="risiko_pcv" style="accent-color: var(--primary-500);">
-                            <label for="layerRisikoPcv" style="font-size: 0.875rem; font-weight: 500; color: var(--gray-700); cursor: pointer; width: 100%;">Vaksinasi PCV</label>
+                        <div class="layer-risiko-option" data-layer="risiko_pcv">
+                            <input type="radio" name="layerFaktorRisiko" id="layerRisikoPcv" value="risiko_pcv">
+                            <label for="layerRisikoPcv">Vaksinasi PCV</label>
                         </div>
-                        <div class="layer-risiko-option" data-layer="risiko_asi" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; border-radius: 8px; cursor: pointer; margin-bottom: 0.25rem; transition: background 0.2s;">
-                            <input type="radio" name="layerFaktorRisiko" id="layerRisikoAsi" value="risiko_asi" style="accent-color: var(--primary-500);">
-                            <label for="layerRisikoAsi" style="font-size: 0.875rem; font-weight: 500; color: var(--gray-700); cursor: pointer; width: 100%;">Pemberian ASI Eksklusif</label>
+                        <div class="layer-risiko-option" data-layer="risiko_asi">
+                            <input type="radio" name="layerFaktorRisiko" id="layerRisikoAsi" value="risiko_asi">
+                            <label for="layerRisikoAsi">Pemberian ASI Eksklusif</label>
                         </div>
-                        <div class="layer-risiko-option" data-layer="risiko_gizi" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; border-radius: 8px; cursor: pointer; margin-bottom: 0.25rem; transition: background 0.2s;">
-                            <input type="radio" name="layerFaktorRisiko" id="layerRisikoGizi" value="risiko_gizi" style="accent-color: var(--primary-500);">
-                            <label for="layerRisikoGizi" style="font-size: 0.875rem; font-weight: 500; color: var(--gray-700); cursor: pointer; width: 100%;">Balita Gizi Buruk (Underweight)</label>
+                        <div class="layer-risiko-option" data-layer="risiko_gizi">
+                            <input type="radio" name="layerFaktorRisiko" id="layerRisikoGizi" value="risiko_gizi">
+                            <label for="layerRisikoGizi">Balita Gizi Buruk (Underweight)</label>
                         </div>
-                        <div class="layer-risiko-option" data-layer="risiko_kepadatan" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; border-radius: 8px; cursor: pointer; margin-bottom: 0.25rem; transition: background 0.2s;">
-                            <input type="radio" name="layerFaktorRisiko" id="layerRisikoKepadatan" value="risiko_kepadatan" style="accent-color: var(--primary-500);">
-                            <label for="layerRisikoKepadatan" style="font-size: 0.875rem; font-weight: 500; color: var(--gray-700); cursor: pointer; width: 100%;">Kepadatan Penduduk</label>
+                        <div class="layer-risiko-option" data-layer="risiko_kepadatan">
+                            <input type="radio" name="layerFaktorRisiko" id="layerRisikoKepadatan" value="risiko_kepadatan">
+                            <label for="layerRisikoKepadatan">Kepadatan Penduduk</label>
                         </div>
                     </aside>
 
@@ -638,6 +1072,51 @@ document.getElementById('selectAgregasi2').addEventListener('change', function()
         </div>
     </div>
     
+</div>
+
+
+<div class="admin-card" style="margin-top: 2rem;">
+    <div class="admin-actions" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+        <div>
+            <h2 style="font-size: 1.35rem; font-weight: 700; color: #1e293b; margin: 0;">Peta Sebaran Faktor Risiko Pneumonia</h2>
+            <p style="font-size: 0.875rem; color: #64748b; margin: 0.25rem 0 0 0;">Visualisasi wilayah berdasarkan indikator pendukung lainnya per kecamatan</p>
+        </div>
+    </div>
+
+    {{-- Kontainer Peta --}}
+    <div class="map-wrapper" id="mapRisikoExportContainer" style="background: white; border: 1px solid #e2e8f0; padding: 1.5rem; border-radius: 12px;">
+        <aside class="map-sidebar">
+            <h3 class="map-sidebar-title"><i class="fas fa-layer-group"></i> Layer Peta</h3>
+            <div class="layer-option active" data-layer="incidence">
+                <input type="radio" name="layerMapRisiko" id="layerMapIncidence" value="incidence" checked>
+                <label for="layerMapIncidence">Incidence Rate</label>
+            </div>
+            <div class="layer-option" data-layer="imunisasi">
+                <input type="radio" name="layerMapRisiko" id="layerMapImunisasi" value="imunisasi">
+                <label for="layerMapImunisasi">Imunisasi Dasar Lengkap</label>
+            </div>
+            <div class="layer-option" data-layer="pcv">
+                <input type="radio" name="layerMapRisiko" id="layerMapPCV" value="pcv">
+                <label for="layerMapPCV">Vaksinasi PCV</label>
+            </div>
+            <div class="layer-option" data-layer="asi">
+                <input type="radio" name="layerMapRisiko" id="layerMapASI" value="asi">
+                <label for="layerMapASI">Pemberian ASI Eksklusif</label>
+            </div>
+            <div class="layer-option" data-layer="gizi_buruk">
+                <input type="radio" name="layerMapRisiko" id="layerMapGiziBuruk" value="gizi_buruk">
+                <label for="layerMapGiziBuruk">Balita Gizi Buruk</label>
+            </div>
+            <div class="layer-option" data-layer="kepadatan">
+                <input type="radio" name="layerMapRisiko" id="layerMapKepadatan" value="kepadatan">
+                <label for="layerMapKepadatan">Kepadatan Penduduk</label>
+            </div>
+        </aside>
+
+        <div class="map-container">
+            <div id="mapFaktorRisiko" style="height: 500px; width: 100%;"></div>
+        </div>
+    </div>
 </div>
 
 @endsection

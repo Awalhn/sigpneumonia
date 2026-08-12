@@ -177,7 +177,11 @@ class LaporanController extends Controller
         $grafikResponse = $pageController->apiGrafikFilter($req);
         $dataRisiko = json_decode($grafikResponse->getContent(), true)['data'] ?? [];
 
-        return view('dinkes.laporan.risiko', compact('tahun', 'tingkatLaporan', 'jenisFaktor', 'availableYears', 'dataLaporan', 'dataRisiko'));
+        // Fetch data for the Risk Factor Map (same as public Pemetaan page)
+        $pemetaanResponse = $pageController->apiFilterData($req);
+        $kecamatanData = json_decode($pemetaanResponse->getContent(), true)['kecamatan'] ?? [];
+
+        return view('dinkes.laporan.risiko', compact('tahun', 'tingkatLaporan', 'jenisFaktor', 'availableYears', 'dataLaporan', 'dataRisiko', 'kecamatanData'));
     }
 
     public function prioritas(Request $request)
