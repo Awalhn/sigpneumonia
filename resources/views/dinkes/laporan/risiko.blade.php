@@ -852,7 +852,7 @@ document.getElementById('selectAgregasi2').addEventListener('change', function()
         if (!faktorRisikoGeojsonData) return;
 
         if (geojsonFaktorRisikoLayer) {
-            map.removeLayer(geojsonFaktorRisikoLayer);
+            mapFaktorRisiko.removeLayer(geojsonFaktorRisikoLayer);
         }
 
         geojsonFaktorRisikoLayer = L.geoJSON(faktorRisikoGeojsonData, {
