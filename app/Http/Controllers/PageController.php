@@ -181,6 +181,30 @@ class PageController extends Controller
         $puskesmasList = Puskesmas::whereNotNull('latitude')->whereNotNull('longitude')->get();
         $pkmKasusData = \App\Models\KasusPneumonia::getAgregasiPerPuskesmas($tahunKasus, $bulanKasus)->keyBy('puskesmas_id');
 
+        $idlPkm = \App\Models\ImunisasiDasarLengkap::when($tahunFaktor, fn($q) => $q->where('tahun', $tahunFaktor))->get()
+            ->groupBy('puskesmas_id')->map(function($items) {
+                $capaian = $items->sum('total_capaian'); $sasaran = $items->sum('surviving_infant');
+                return $sasaran > 0 ? round(($capaian / $sasaran) * 100, 2) : round($items->avg('persentase_idl'), 2);
+            });
+            
+        $pcvPkm = \App\Models\VaksinasiPcv::when($tahunFaktor, fn($q) => $q->where('tahun', $tahunFaktor))->get()
+            ->groupBy('puskesmas_id')->map(function($items) {
+                $capaian = $items->sum('total_capaian'); $sasaran = $items->sum('surviving_infant');
+                return $sasaran > 0 ? round(($capaian / $sasaran) * 100, 2) : round($items->avg('persentase_pcv'), 2);
+            });
+            
+        $asiPkm = \App\Models\AsiEksklusif::when($tahunFaktor, fn($q) => $q->where('tahun', $tahunFaktor))->get()
+            ->groupBy('puskesmas_id')->map(function($items) {
+                $capaian = $items->sum('total_capaian'); $sasaran = $items->sum('jumlah_sasaran');
+                return $sasaran > 0 ? round(($capaian / $sasaran) * 100, 2) : round($items->avg('persentase_asi'), 2);
+            });
+            
+        $giziPkm = \App\Models\BalitaGiziBuruk::when($tahunFaktor, fn($q) => $q->where('tahun', $tahunFaktor))->get()
+            ->groupBy('puskesmas_id')->map(function($items) {
+                $capaian = $items->sum('total_underweight'); $sasaran = $items->sum('jumlah_sasaran');
+                return $sasaran > 0 ? round(($capaian / $sasaran) * 100, 2) : round($items->avg('persentase_underweight'), 2);
+            });
+
         foreach ($puskesmasList as $pkm) {
             $kasusObj = $pkmKasusData[$pkm->id] ?? null;
             $kasusVal = $kasusObj ? (int)$kasusObj->kasus : 0;
@@ -202,6 +226,21 @@ class PageController extends Controller
             $pkm->standar_target = $standarCakupan;
             $pkm->memenuhi_standar = ($targetVal > 0 && $hasData && $cakupanVal >= $standarCakupan);
             $pkm->has_kasus_data = $hasData;
+
+            // Tambahkan data faktor risiko untuk pop-up Peta 3
+            $pkm->imunisasi = $idlPkm[$pkm->id] ?? null;
+            $pkm->pcv = $pcvPkm[$pkm->id] ?? null;
+            $pkm->asi = $asiPkm[$pkm->id] ?? null;
+            $pkm->gizi_buruk = $giziPkm[$pkm->id] ?? null;
+            
+            $normKec = strtolower(preg_replace('/[^a-zA-Z0-9]/', '', $pkm->kecamatan));
+            $pkm->kepadatan = isset($kepadatanKecamatan[$pkm->kecamatan]) 
+                ? (float)$kepadatanKecamatan[$pkm->kecamatan] 
+                : (isset($kepadatanKecamatan[$normKec]) ? (float)$kepadatanKecamatan[$normKec] : null);
+                
+            $pkm->incidence_rate = isset($kecamatan[$pkm->kecamatan]) 
+                ? $kecamatan[$pkm->kecamatan]['incidence_rate'] ?? null 
+                : (isset($kecamatan[$normKec]) ? $kecamatan[$normKec]['incidence_rate'] ?? null : null);
         }
 
         // 6. Meneruskan data hasil olahan Model ke View Spasial
@@ -267,6 +306,30 @@ class PageController extends Controller
         $puskesmasList = Puskesmas::whereNotNull('latitude')->whereNotNull('longitude')->get();
         $pkmKasusData = \App\Models\KasusPneumonia::getAgregasiPerPuskesmas($tahun, $bulan)->keyBy('puskesmas_id');
 
+        $idlPkm = \App\Models\ImunisasiDasarLengkap::when($tahun, fn($q) => $q->where('tahun', $tahun))->get()
+            ->groupBy('puskesmas_id')->map(function($items) {
+                $capaian = $items->sum('total_capaian'); $sasaran = $items->sum('surviving_infant');
+                return $sasaran > 0 ? round(($capaian / $sasaran) * 100, 2) : round($items->avg('persentase_idl'), 2);
+            });
+            
+        $pcvPkm = \App\Models\VaksinasiPcv::when($tahun, fn($q) => $q->where('tahun', $tahun))->get()
+            ->groupBy('puskesmas_id')->map(function($items) {
+                $capaian = $items->sum('total_capaian'); $sasaran = $items->sum('surviving_infant');
+                return $sasaran > 0 ? round(($capaian / $sasaran) * 100, 2) : round($items->avg('persentase_pcv'), 2);
+            });
+            
+        $asiPkm = \App\Models\AsiEksklusif::when($tahun, fn($q) => $q->where('tahun', $tahun))->get()
+            ->groupBy('puskesmas_id')->map(function($items) {
+                $capaian = $items->sum('total_capaian'); $sasaran = $items->sum('jumlah_sasaran');
+                return $sasaran > 0 ? round(($capaian / $sasaran) * 100, 2) : round($items->avg('persentase_asi'), 2);
+            });
+            
+        $giziPkm = \App\Models\BalitaGiziBuruk::when($tahun, fn($q) => $q->where('tahun', $tahun))->get()
+            ->groupBy('puskesmas_id')->map(function($items) {
+                $capaian = $items->sum('total_underweight'); $sasaran = $items->sum('jumlah_sasaran');
+                return $sasaran > 0 ? round(($capaian / $sasaran) * 100, 2) : round($items->avg('persentase_underweight'), 2);
+            });
+
         foreach ($puskesmasList as $pkm) {
             $kasusObj = $pkmKasusData[$pkm->id] ?? null;
             $kasusVal = $kasusObj ? (int)$kasusObj->kasus : 0;
@@ -288,6 +351,21 @@ class PageController extends Controller
             $pkm->standar_target = $standarCakupan;
             $pkm->memenuhi_standar = ($targetVal > 0 && $hasData && $cakupanVal >= $standarCakupan);
             $pkm->has_kasus_data = $hasData;
+
+            // Tambahkan data faktor risiko untuk pop-up Peta 3
+            $pkm->imunisasi = $idlPkm[$pkm->id] ?? null;
+            $pkm->pcv = $pcvPkm[$pkm->id] ?? null;
+            $pkm->asi = $asiPkm[$pkm->id] ?? null;
+            $pkm->gizi_buruk = $giziPkm[$pkm->id] ?? null;
+            
+            $normKec = strtolower(preg_replace('/[^a-zA-Z0-9]/', '', $pkm->kecamatan));
+            $pkm->kepadatan = isset($kepadatanKecamatan[$pkm->kecamatan]) 
+                ? (float)$kepadatanKecamatan[$pkm->kecamatan] 
+                : (isset($kepadatanKecamatan[$normKec]) ? (float)$kepadatanKecamatan[$normKec] : null);
+                
+            $pkm->incidence_rate = isset($kecamatan[$pkm->kecamatan]) 
+                ? $kecamatan[$pkm->kecamatan]['incidence_rate'] ?? null 
+                : (isset($kecamatan[$normKec]) ? $kecamatan[$normKec]['incidence_rate'] ?? null : null);
         }
 
         return response()->json([

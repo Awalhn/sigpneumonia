@@ -1221,7 +1221,25 @@
                         extraContent = `
                             <div style="font-size: 11px; color: #334155; margin-top: 6px; padding-top: 6px; border-top: 1px solid #e2e8f0;">
                                 <div style="display: flex; justify-content: space-between; margin-bottom: 2px;">
-                                    <span>Total Kasus Pneumonia:</span> <strong>${(pusk.kasus || 0).toLocaleString('id-ID')}</strong>
+                                    <span>Total Kasus Pneumonia:</span> <strong style="color: #e74c3c;">${(pusk.kasus || 0).toLocaleString('id-ID')}</strong>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 2px;">
+                                    <span>Incidence Rate:</span> <strong>${pusk.incidence_rate != null ? Number(pusk.incidence_rate).toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : '-'}</strong>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 2px;">
+                                    <span>Imunisasi Lengkap:</span> <strong>${pusk.imunisasi != null ? Number(pusk.imunisasi).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%' : '-'}</strong>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 2px;">
+                                    <span>Vaksinasi PCV:</span> <strong>${pusk.pcv != null ? Number(pusk.pcv).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%' : '-'}</strong>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 2px;">
+                                    <span>ASI Eksklusif:</span> <strong>${pusk.asi != null ? Number(pusk.asi).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%' : '-'}</strong>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 2px;">
+                                    <span>Gizi Buruk:</span> <strong>${pusk.gizi_buruk != null ? Number(pusk.gizi_buruk).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%' : '-'}</strong>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 2px;">
+                                    <span>Kepadatan Penduduk:</span> <strong>${pusk.kepadatan != null ? Math.round(pusk.kepadatan).toLocaleString('id-ID') + ' jiwa/km²' : '-'}</strong>
                                 </div>
                             </div>
                         `;
