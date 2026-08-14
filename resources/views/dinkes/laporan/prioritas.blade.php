@@ -24,7 +24,7 @@
     </div>
 
     {{-- Filter Form --}}
-    <form method="GET" action="{{ route('dinkes.laporan.prioritas') }}" class="filter-form" style="display: flex; gap: 1rem; margin-bottom: 1.5rem; background: #f8fafc; padding: 1.25rem; border-radius: 8px; border: 1px solid #e2e8f0; flex-wrap: wrap; align-items: flex-end;">
+    <form id="formPrioritasTable" class="filter-form" style="display: flex; gap: 1rem; margin-bottom: 1.5rem; background: #f8fafc; padding: 1.25rem; border-radius: 8px; border: 1px solid #e2e8f0; flex-wrap: wrap; align-items: flex-end;">
         <div style="flex: 1; min-width: 200px;">
             <label for="tahun" style="display: block; font-size: 0.875rem; font-weight: 600; color: #475569; margin-bottom: 0.5rem;">Tahun Pelaporan</label>
             <select name="tahun" id="tahun" class="form-input" style="width: 100%; border: 1px solid #cbd5e1; padding: 0.6rem; border-radius: 6px;">
@@ -34,58 +34,13 @@
             </select>
         </div>
         <div>
-            <button type="submit" class="btn-primary" style="padding: 0.6rem 2rem;">Tampilkan Data</button>
+            <button type="submit" class="btn-primary" style="padding: 0.6rem 2rem;">Filter Tabel</button>
         </div>
     </form>
 
     {{-- Data Table --}}
-    <div class="table-scroll-container">
-        <table class="admin-table admin-table-rekapan" id="prioritasTable" style="min-width: 1000px;">
-            <thead>
-                <tr>
-                    <th style="width: 50px;">No (Rank)</th>
-                    <th>Kecamatan</th>
-                    <th style="text-align: center;">Skor IR</th>
-                    <th style="text-align: center;">Skor Imunisasi</th>
-                    <th style="text-align: center;">Skor ASI</th>
-                    <th style="text-align: center;">Skor PCV</th>
-                    <th style="text-align: center;">Skor Gizi</th>
-                    <th style="text-align: center;">Skor Kepadatan</th>
-                    <th style="text-align: center; background-color: #e2e8f0;">Total Skor</th>
-                    <th style="text-align: center;">Status Kategori</th>
-                </tr>
-            </thead>
-            <tbody>
-                @if(isset($dataLaporan['data']) && count($dataLaporan['data']) > 0)
-                    @foreach($dataLaporan['data'] as $index => $row)
-                        <tr>
-                            <td style="text-align: center; font-weight: bold;">{{ $index + 1 }}</td>
-                            <td style="font-weight: 600;">{{ $row['nama'] }}</td>
-                            <td style="text-align: center;">{{ $row['skor_ir'] }}</td>
-                            <td style="text-align: center;">{{ $row['skor_idl'] }}</td>
-                            <td style="text-align: center;">{{ $row['skor_asi'] }}</td>
-                            <td style="text-align: center;">{{ $row['skor_pcv'] }}</td>
-                            <td style="text-align: center;">{{ $row['skor_gizi'] }}</td>
-                            <td style="text-align: center;">{{ $row['skor_kepadatan'] }}</td>
-                            <td style="text-align: center; font-weight: bold; background-color: #f8fafc; font-size: 1.1rem;">{{ $row['total_skor'] }}</td>
-                            <td style="text-align: center;">
-                                @if($row['kategori'] === 'Tinggi')
-                                    <span style="background-color: #fee2e2; color: #ef4444; padding: 0.3rem 0.8rem; border-radius: 99px; font-weight: 600; font-size: 0.85rem;">Tinggi (Merah)</span>
-                                @elseif($row['kategori'] === 'Sedang')
-                                    <span style="background-color: #fef3c7; color: #f59e0b; padding: 0.3rem 0.8rem; border-radius: 99px; font-weight: 600; font-size: 0.85rem;">Sedang (Kuning)</span>
-                                @else
-                                    <span style="background-color: #dcfce7; color: #22c55e; padding: 0.3rem 0.8rem; border-radius: 99px; font-weight: 600; font-size: 0.85rem;">Rendah (Hijau)</span>
-                                @endif
-                            </td>
-                        </tr>
-                    @endforeach
-                @else
-                    <tr>
-                        <td colspan="10" style="text-align: center; padding: 2rem;">Belum ada data untuk menghasilkan skor prioritas pada tahun ini. Pastikan data kasus dan faktor risiko telah diisi.</td>
-                    </tr>
-                @endif
-            </tbody>
-        </table>
+    <div id="tablePrioritasContainer" class="table-scroll-container">
+        @include('dinkes.laporan.partials.table_prioritas')
     </div>
 </div>
 
@@ -172,18 +127,18 @@
         </div>
     </div>
 
-    <form action="{{ route('dinkes.laporan.prioritas') }}" method="GET" style="display: flex; gap: 1rem; margin-bottom: 1.5rem; align-items: flex-end;">
+    <form id="formPrioritasMap" style="display: flex; gap: 1rem; margin-bottom: 1.5rem; align-items: flex-end;">
         <div>
             <label for="filterTahunPetaPrioritas" style="display: block; font-size: 0.875rem; font-weight: 600; color: #475569; margin-bottom: 0.5rem;">Tahun Peta</label>
-            <select name="tahun" id="filterTahunPetaPrioritas" class="form-input" style="width: 200px; border: 1px solid #cbd5e1; padding: 0.6rem; border-radius: 6px;">
+            <select name="tahun_peta" id="filterTahunPetaPrioritas" class="form-input" style="width: 200px; border: 1px solid #cbd5e1; padding: 0.6rem; border-radius: 6px;">
                 @foreach($availableYears as $t)
                     <option value="{{ $t }}" {{ $tahun == $t ? 'selected' : '' }}>{{ $t }}</option>
                 @endforeach
             </select>
         </div>
         <div style="display: flex; gap: 0.5rem;">
-            <button type="submit" class="btn-primary" style="padding: 0.6rem 2rem; background-color: #3b82f6; color: white; border: none; border-radius: 6px; cursor: pointer;"><i class="fas fa-filter" style="margin-right: 4px;"></i> Filter</button>
-            <a href="{{ route('dinkes.laporan.prioritas') }}" class="btn-secondary" style="padding: 0.6rem 2rem; background-color: #e2e8f0; color: #475569; border: none; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; text-decoration: none;"><i class="fas fa-undo" style="margin-right: 4px;"></i> Reset</a>
+            <button type="button" id="btnFilterPetaPrioritas" class="btn-primary" style="padding: 0.6rem 2rem; background-color: #3b82f6; color: white; border: none; border-radius: 6px; cursor: pointer;"><i class="fas fa-filter" style="margin-right: 4px;"></i> Filter</button>
+            <button type="button" id="btnResetPetaPrioritas" class="btn-secondary" style="padding: 0.6rem 2rem; background-color: #e2e8f0; color: #475569; border: none; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center;"><i class="fas fa-undo" style="margin-right: 4px;"></i> Reset</button>
         </div>
     </form>
 
@@ -443,11 +398,77 @@
                 console.error("Gagal memuat data grafik prioritas:", err);
                 alert("Terjadi kesalahan saat memuat data grafik prioritas.");
             })
-           // Simulasikan delay karena ini hanya visual form statik
-        setTimeout(() => {
-            window.location.href = '?tahun=' + tahun;
-        }, 500);
+            .finally(() => {
+                btn.disabled = false;
+                icon.className = 'fas fa-filter';
+            });
     });
+
+    // Handle Reset Button Grafik
+    document.getElementById('btnResetPrioritasGrafik').addEventListener('click', function() {
+        document.getElementById('filterTahunPrioritasGrafik').value = tahunAktifDefault;
+        document.getElementById('btnFilterPrioritasGrafik').click();
+    });
+
+    // Handle AJAX Filter Tabel Prioritas
+    document.getElementById('formPrioritasTable').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const form = e.target;
+        const btn = form.querySelector('button[type="submit"]');
+        const url = "{{ route('dinkes.laporan.prioritas.api_table') }}?" + new URLSearchParams(new FormData(form)).toString();
+        
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Filtering...';
+        btn.disabled = true;
+
+        fetch(url)
+            .then(res => res.text())
+            .then(html => {
+                document.getElementById('tablePrioritasContainer').innerHTML = html;
+            })
+            .catch(err => {
+                console.error("Gagal memuat tabel:", err);
+                alert("Terjadi kesalahan saat memuat data tabel.");
+            })
+            .finally(() => {
+                btn.innerHTML = 'Filter Tabel';
+                btn.disabled = false;
+            });
+    });
+
+    // Handle AJAX Filter Peta Prioritas
+    document.getElementById('btnFilterPetaPrioritas').addEventListener('click', function() {
+        const tahun = document.getElementById('filterTahunPetaPrioritas').value;
+        const btn = this;
+        const icon = btn.querySelector('i');
+        
+        btn.disabled = true;
+        icon.className = 'fas fa-spinner fa-spin';
+
+        fetch(`{{ route('pemetaan.api_filter') }}?tahun=${tahun}`)
+            .then(response => response.json())
+            .then(res => {
+                if(res.status === 'success') {
+                    kecamatanData = res.kecamatan; 
+                    puskesmasList = res.puskesmasList;
+                    renderPrioritasMap();
+                }
+            })
+            .catch(err => {
+                console.error("Gagal memuat data peta:", err);
+                alert("Terjadi kesalahan saat memuat data peta.");
+            })
+            .finally(() => {
+                btn.disabled = false;
+                icon.className = 'fas fa-filter';
+            });
+    });
+
+    // Handle Reset Button Peta Prioritas
+    document.getElementById('btnResetPetaPrioritas').addEventListener('click', function() {
+        document.getElementById('filterTahunPetaPrioritas').value = tahunAktifDefault;
+        document.getElementById('btnFilterPetaPrioritas').click();
+    });
+
 
     // LEAFLET MAP LOGIC
     let kecamatanData = @json($kecamatanData ?? []);

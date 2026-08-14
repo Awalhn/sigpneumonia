@@ -384,4 +384,27 @@ class LaporanController extends Controller
 
         return view('dinkes.laporan.prioritas', compact('tahun', 'availableYears', 'dataLaporan', 'kecamatanData', 'puskesmasList'));
     }
+
+    public function apiPrioritasTable(Request $request)
+    {
+        $availableYears = $this->getAvailableYears();
+        $tahun = $request->input('tahun', count($availableYears) > 0 ? $availableYears[0] : date('Y'));
+
+        $dataPrioritas = PrioritasIntervensi::hitungPrioritas($tahun);
+        
+        $dataList = [];
+        if (isset($dataPrioritas['detail_kecamatan'])) {
+            $dataList = array_values($dataPrioritas['detail_kecamatan']);
+            usort($dataList, function($a, $b) {
+                return $b['total_skor'] <=> $a['total_skor'];
+            });
+        }
+        
+        $dataLaporan = [
+            'data' => $dataList,
+            'kategori_stat' => $dataPrioritas['kategori_stat'] ?? []
+        ];
+
+        return view('dinkes.laporan.partials.table_prioritas', compact('dataLaporan'))->render();
+    }
 }

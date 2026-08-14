@@ -125,6 +125,7 @@ Route::middleware(['auth', 'role:dinkes'])->prefix('dinkes')->name('dinkes.')->g
     Route::get('/laporan/risiko', [\App\Http\Controllers\LaporanController::class, 'risiko'])->name('laporan.risiko');
     Route::get('/laporan/risiko/api-table', [\App\Http\Controllers\LaporanController::class, 'apiRisikoTable'])->name('laporan.risiko.api_table');
     Route::get('/laporan/prioritas', [\App\Http\Controllers\LaporanController::class, 'prioritas'])->name('laporan.prioritas');
+    Route::get('/laporan/prioritas/api-table', [\App\Http\Controllers\LaporanController::class, 'apiPrioritasTable'])->name('laporan.prioritas.api_table');
 });
 
 // Puskesmas Routes
