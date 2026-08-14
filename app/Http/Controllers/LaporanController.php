@@ -273,6 +273,87 @@ class LaporanController extends Controller
         return view('dinkes.laporan.risiko', compact('tahun', 'tingkatLaporan', 'jenisFaktor', 'availableYears', 'dataLaporan', 'dataRisiko', 'kecamatanData', 'puskesmasList'));
     }
 
+    public function apiRisikoTable(Request $request)
+    {
+        $availableYears = $this->getAvailableYears();
+        $tahun = $request->input('tahun', count($availableYears) > 0 ? $availableYears[0] : date('Y'));
+        $tingkatLaporan = $request->input('tingkat_laporan', 'puskesmas');
+        $jenisFaktor = $request->input('jenis_faktor', 'semua');
+
+        $dataLaporan = [];
+
+        if ($tingkatLaporan === 'kecamatan') {
+            $kecamatanList = \App\Models\Puskesmas::select('kecamatan')->distinct()->orderBy('kecamatan', 'asc')->pluck('kecamatan');
+            
+            $idlKecamatan = \App\Models\ImunisasiDasarLengkap::getAgregasiDetailPerKecamatan($tahun);
+            $asiKecamatan = \App\Models\AsiEksklusif::getAgregasiDetailPerKecamatan($tahun);
+            $pcvKecamatan = \App\Models\VaksinasiPcv::getAgregasiDetailPerKecamatan($tahun);
+            $giziKecamatan = \App\Models\BalitaGiziBuruk::getAgregasiDetailPerKecamatan($tahun);
+            $kepadatanKecamatan = \App\Models\KepadatanPenduduk::getAgregasiDetailPerKecamatan($tahun);
+
+            foreach ($kecamatanList as $kec) {
+                $normKec = strtolower(preg_replace('/[^a-zA-Z0-9]/', '', $kec));
+                
+                $dataLaporan[] = [
+                    'kecamatan' => $kec,
+                    'imunisasi' => $idlKecamatan[$kec] ?? $idlKecamatan[$normKec] ?? ['sasaran'=>0, 'capaian'=>0, 'persentase'=>0],
+                    'asi' => $asiKecamatan[$kec] ?? $asiKecamatan[$normKec] ?? ['sasaran'=>0, 'capaian'=>0, 'persentase'=>0],
+                    'pcv' => $pcvKecamatan[$kec] ?? $pcvKecamatan[$normKec] ?? ['sasaran'=>0, 'capaian'=>0, 'persentase'=>0],
+                    'gizi' => $giziKecamatan[$kec] ?? $giziKecamatan[$normKec] ?? ['sasaran'=>0, 'capaian'=>0, 'persentase'=>0],
+                    'kepadatan' => $kepadatanKecamatan[$kec] ?? $kepadatanKecamatan[$normKec] ?? ['sasaran'=>0, 'capaian'=>0, 'persentase'=>0],
+                ];
+            }
+        } else {
+            $puskesmasList = \App\Models\Puskesmas::orderBy('kecamatan', 'asc')->orderBy('nama_puskesmas', 'asc')->get();
+            $idlRecords = \App\Models\ImunisasiDasarLengkap::where('tahun', $tahun)->get()->keyBy('puskesmas_id');
+            $asiRecords = \App\Models\AsiEksklusif::where('tahun', $tahun)->get()->keyBy('puskesmas_id');
+            $pcvRecords = \App\Models\VaksinasiPcv::where('tahun', $tahun)->get()->keyBy('puskesmas_id');
+            $giziRecords = \App\Models\BalitaGiziBuruk::where('tahun', $tahun)->get()->keyBy('puskesmas_id');
+            $kepadatanRecords = \App\Models\KepadatanPenduduk::where('tahun', $tahun)->get()->keyBy('kecamatan');
+            
+            foreach ($puskesmasList as $pkm) {
+                $imunisasi = $idlRecords->get($pkm->id);
+                $asi = $asiRecords->get($pkm->id);
+                $pcv = $pcvRecords->get($pkm->id);
+                $gizi = $giziRecords->get($pkm->id);
+                $kepadatan = $kepadatanRecords->get($pkm->kecamatan);
+
+                $dataLaporan[] = [
+                    'puskesmas' => $pkm,
+                    'kecamatan' => $pkm->kecamatan,
+                    'imunisasi' => [
+                        'sasaran' => $imunisasi ? $imunisasi->surviving_infant : 0,
+                        'capaian' => $imunisasi ? $imunisasi->total_capaian : 0,
+                        'persentase' => $imunisasi ? $imunisasi->persentase_idl : 0,
+                    ],
+                    'asi' => [
+                        'sasaran' => $asi ? $asi->jumlah_sasaran : 0,
+                        'capaian' => $asi ? $asi->total_capaian : 0,
+                        'persentase' => $asi ? $asi->persentase_asi : 0,
+                    ],
+                    'pcv' => [
+                        'sasaran' => $pcv ? $pcv->surviving_infant : 0,
+                        'capaian' => $pcv ? $pcv->total_capaian : 0,
+                        'persentase' => $pcv ? $pcv->persentase_pcv : 0,
+                    ],
+                    'gizi' => [
+                        'sasaran' => $gizi ? $gizi->jumlah_sasaran : 0,
+                        'capaian' => $gizi ? $gizi->total_underweight : 0,
+                        'persentase' => $gizi ? $gizi->persentase_underweight : 0,
+                    ],
+                    'kepadatan' => [
+                        'sasaran' => 0,
+                        'capaian' => 0,
+                        'persentase' => $kepadatan ? (float)$kepadatan->kepadatan_penduduk : 0,
+                    ],
+                ];
+            }
+        }
+
+        return view('dinkes.laporan.partials.table_risiko', compact('tahun', 'tingkatLaporan', 'jenisFaktor', 'dataLaporan'))->render();
+    }
+
+
     public function prioritas(Request $request)
     {
         $availableYears = $this->getAvailableYears();
