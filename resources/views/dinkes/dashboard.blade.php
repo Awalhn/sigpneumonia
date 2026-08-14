@@ -119,30 +119,59 @@
 </div>
 
 <!-- 3. Leaderboards -->
-<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
-    <!-- Top 5 Puskesmas -->
-    <div class="admin-card">
-        <h3 style="margin-top: 0; margin-bottom: 1rem; color: #374151; font-size: 1.1rem; border-bottom: 1px solid #f3f4f6; padding-bottom: 0.5rem;">Top 5 Puskesmas (Kasus Tertinggi)</h3>
-        <table style="width: 100%; border-collapse: collapse; text-align: left;">
-            <thead>
-                <tr style="border-bottom: 2px solid #e5e7eb;">
-                    <th style="padding: 0.75rem 0.5rem; color: #6b7280; font-weight: 600;">Puskesmas</th>
-                    <th style="padding: 0.75rem 0.5rem; color: #6b7280; font-weight: 600; text-align: right;">Total Kasus</th>
-                </tr>
-            </thead>
-            <tbody>
-                @forelse($top5Puskesmas as $pkm)
-                <tr style="border-bottom: 1px solid #f3f4f6;">
-                    <td style="padding: 0.75rem 0.5rem; color: #374151;">{{ $pkm->puskesmas->nama_puskesmas ?? '-' }}</td>
-                    <td style="padding: 0.75rem 0.5rem; color: #e74c3c; font-weight: 700; text-align: right;">{{ number_format($pkm->kasus, 0, ',', '.') }}</td>
-                </tr>
-                @empty
-                <tr>
-                    <td colspan="2" style="padding: 1rem; text-align: center; color: #9ca3af;">Belum ada data</td>
-                </tr>
-                @endforelse
-            </tbody>
-        </table>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem;">
+    <!-- Semua Puskesmas -->
+    <div class="admin-card" style="display: flex; flex-direction: column;">
+        <h3 style="margin-top: 0; margin-bottom: 1rem; color: #374151; font-size: 1.1rem; border-bottom: 1px solid #f3f4f6; padding-bottom: 0.5rem;">Peringkat Puskesmas (Kasus Tertinggi)</h3>
+        <div style="flex-grow: 1; overflow-y: auto; max-height: 350px; padding-right: 0.5rem;">
+            <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                <thead>
+                    <tr style="border-bottom: 2px solid #e5e7eb;">
+                        <th style="padding: 0.75rem 0.5rem; color: #6b7280; font-weight: 600;">Puskesmas</th>
+                        <th style="padding: 0.75rem 0.5rem; color: #6b7280; font-weight: 600; text-align: right;">Total Kasus</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse($peringkatPuskesmas as $pkm)
+                        <tr style="border-bottom: 1px solid #f3f4f6;">
+                            <td style="padding: 0.75rem 0.5rem; color: #4b5563;">{{ $pkm->puskesmas->nama_puskesmas ?? '-' }}</td>
+                            <td style="padding: 0.75rem 0.5rem; color: #dc2626; font-weight: 700; text-align: right;">{{ number_format($pkm->kasus, 0, ',', '.') }}</td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="2" style="padding: 1rem; text-align: center; color: #6b7280;">Belum ada data kasus</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Cakupan Penemuan Puskesmas -->
+    <div class="admin-card" style="display: flex; flex-direction: column;">
+        <h3 style="margin-top: 0; margin-bottom: 1rem; color: #374151; font-size: 1.1rem; border-bottom: 1px solid #f3f4f6; padding-bottom: 0.5rem;">Cakupan Penemuan (%)</h3>
+        <div style="flex-grow: 1; overflow-y: auto; max-height: 350px; padding-right: 0.5rem;">
+            <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                <thead>
+                    <tr style="border-bottom: 2px solid #e5e7eb;">
+                        <th style="padding: 0.75rem 0.5rem; color: #6b7280; font-weight: 600;">Puskesmas</th>
+                        <th style="padding: 0.75rem 0.5rem; color: #6b7280; font-weight: 600; text-align: right;">Cakupan</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse($peringkatCakupan as $pkm)
+                        <tr style="border-bottom: 1px solid #f3f4f6;">
+                            <td style="padding: 0.75rem 0.5rem; color: #4b5563;">{{ $pkm->puskesmas->nama_puskesmas ?? '-' }}</td>
+                            <td style="padding: 0.75rem 0.5rem; color: #059669; font-weight: 700; text-align: right;">{{ number_format($pkm->cakupan_persen, 1, ',', '.') }}%</td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="2" style="padding: 1rem; text-align: center; color: #6b7280;">Belum ada data</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
     </div>
 
     <!-- Priority Status -->

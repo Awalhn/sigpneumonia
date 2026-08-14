@@ -53,7 +53,12 @@ class DinkesController extends Controller
 
         // 3. Leaderboards
         $rekapanPkm = \App\Models\KasusPneumonia::getAgregasiPerPuskesmas($tahun, null);
-        $top5Puskesmas = $rekapanPkm->sortByDesc('kasus')->take(5);
+        $peringkatPuskesmas = $rekapanPkm->sortByDesc('kasus');
+        
+        $peringkatCakupan = $rekapanPkm->map(function($item) {
+            $item->cakupan_persen = $item->target > 0 ? round(($item->kasus / $item->target) * 100, 1) : 0;
+            return $item;
+        })->sortByDesc('cakupan_persen');
 
         $daftarPrioritas = [];
         if (isset($prioritas['detail_kecamatan'])) {
@@ -77,7 +82,8 @@ class DinkesController extends Controller
             'persentasePelaporan',
             'trenBulanan',
             'kasusUmur',
-            'top5Puskesmas',
+            'peringkatPuskesmas',
+            'peringkatCakupan',
             'daftarPrioritas'
         ));
     }
