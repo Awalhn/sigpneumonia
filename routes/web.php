@@ -118,6 +118,10 @@ Route::middleware(['auth', 'role:dinkes'])->prefix('dinkes')->name('dinkes.')->g
 
     // Laporan Dinkes
     Route::get('/laporan/kasus', [\App\Http\Controllers\LaporanController::class, 'kasus'])->name('laporan.kasus');
+    Route::get('/laporan/kasus/api-table', [\App\Http\Controllers\LaporanController::class, 'apiKasusTable'])->name('laporan.kasus.api_table');
+    Route::get('/laporan/kasus/api-grafik', [\App\Http\Controllers\LaporanController::class, 'apiKasusGrafik'])->name('laporan.kasus.api_grafik');
+    Route::get('/laporan/kasus/api-map-sebaran', [\App\Http\Controllers\LaporanController::class, 'apiKasusMapSebaran'])->name('laporan.kasus.api_map_sebaran');
+    Route::get('/laporan/kasus/api-map-cakupan', [\App\Http\Controllers\LaporanController::class, 'apiKasusMapCakupan'])->name('laporan.kasus.api_map_cakupan');
     Route::get('/laporan/risiko', [\App\Http\Controllers\LaporanController::class, 'risiko'])->name('laporan.risiko');
     Route::get('/laporan/prioritas', [\App\Http\Controllers\LaporanController::class, 'prioritas'])->name('laporan.prioritas');
 });

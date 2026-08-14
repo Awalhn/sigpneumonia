@@ -93,6 +93,94 @@ class LaporanController extends Controller
         ));
     }
 
+    public function apiKasusTable(Request $request)
+    {
+        $availableYears = $this->getAvailableYears();
+        $tahun = $request->input('tahun', count($availableYears) > 0 ? $availableYears[0] : date('Y'));
+        $bulan = $request->input('bulan');
+        $tingkatLaporan = $request->input('tingkat_laporan', 'puskesmas');
+        
+        if ($tingkatLaporan === 'kecamatan') {
+            $dataLaporan = KasusPneumonia::getRekapanTahunanPerKecamatan($tahun, $bulan);
+        } else {
+            $dataLaporan = KasusPneumonia::getRekapanTahunanPerPuskesmas($tahun, $bulan);
+        }
+
+        $html = view('dinkes.laporan.partials.table_kasus', compact('dataLaporan', 'tingkatLaporan', 'tahun'))->render();
+        return response()->json(['html' => $html]);
+    }
+
+    public function apiKasusGrafik(Request $request)
+    {
+        $availableYears = $this->getAvailableYears();
+        $tahunGrafik = $request->input('tahun_grafik', count($availableYears) > 0 ? $availableYears[0] : date('Y'));
+        $dataGrafik = \App\Models\KasusPneumonia::getGrafikDataUtama($tahunGrafik);
+        
+        return response()->json($dataGrafik);
+    }
+
+    public function apiKasusMapSebaran(Request $request)
+    {
+        $availableYears = $this->getAvailableYears();
+        $tahunMap = $request->input('tahun_map', count($availableYears) > 0 ? $availableYears[0] : date('Y'));
+        $bulanMap = $request->input('bulan_map');
+
+        $kasusAgregasi = KasusPneumonia::getAgregasiPerKecamatan($tahunMap, $bulanMap);
+        $kecamatanData = array_values($kasusAgregasi['kecamatan'] ?? []);
+
+        $puskesmasList = \App\Models\Puskesmas::whereNotNull('latitude')->whereNotNull('longitude')->get();
+        $pkmKasusData = KasusPneumonia::getAgregasiPerPuskesmas($tahunMap, $bulanMap)->keyBy('puskesmas_id');
+        
+        foreach ($puskesmasList as $pkm) {
+            $kasusObj = $pkmKasusData[$pkm->id] ?? null;
+            $pkm->kasus = $kasusObj ? (int)$kasusObj->kasus : 0;
+            $pkm->kasus_l = $kasusObj ? (int)$kasusObj->kasus_l : 0;
+            $pkm->kasus_p = $kasusObj ? (int)$kasusObj->kasus_p : 0;
+            $pkm->kasus_bayi = $kasusObj ? (int)$kasusObj->kasus_bayi : 0;
+            $pkm->kasus_balita = $kasusObj ? (int)$kasusObj->kasus_balita : 0;
+            $pkm->has_kasus_data = ($pkm->kasus > 0);
+        }
+
+        return response()->json([
+            'kecamatanData' => $kecamatanData,
+            'puskesmasList' => $puskesmasList
+        ]);
+    }
+
+    public function apiKasusMapCakupan(Request $request)
+    {
+        $availableYears = $this->getAvailableYears();
+        $tahunCakupan = $request->input('tahun_cakupan', count($availableYears) > 0 ? $availableYears[0] : date('Y'));
+        
+        $cakupanAgregasi = KasusPneumonia::getAgregasiPerKecamatan($tahunCakupan, null);
+        $cakupan = array_values($cakupanAgregasi['cakupan'] ?? []);
+        $standarCakupan = \App\Models\IndikatorTahunan::getStandarTahun($tahunCakupan);
+
+        $puskesmasList = \App\Models\Puskesmas::whereNotNull('latitude')->whereNotNull('longitude')->get();
+        $pkmCakupanData = KasusPneumonia::getAgregasiPerPuskesmas($tahunCakupan, null)->keyBy('puskesmas_id');
+
+        $puskesmasCakupanList = clone $puskesmasList;
+        foreach ($puskesmasCakupanList as $pkmC) {
+            $cakupanObj = $pkmCakupanData[$pkmC->id] ?? null;
+            $pkmC->kasus = $cakupanObj ? (int)$cakupanObj->kasus : 0;
+            $pkmC->target = $cakupanObj ? (int)$cakupanObj->target : 0;
+            
+            $hasData = ($pkmC->kasus > 0);
+            $cakupanVal = ($pkmC->target > 0 && $hasData) ? round(($pkmC->kasus / $pkmC->target) * 100, 1) : 0;
+            
+            $pkmC->cakupan_penemuan = $cakupanVal;
+            $pkmC->standar_target = $standarCakupan;
+            $pkmC->memenuhi_standar = ($pkmC->target > 0 && $hasData && $cakupanVal >= $standarCakupan);
+            $pkmC->has_kasus_data = $hasData;
+        }
+
+        return response()->json([
+            'cakupan' => $cakupan,
+            'puskesmasCakupanList' => $puskesmasCakupanList,
+            'standarCakupan' => $standarCakupan
+        ]);
+    }
+
     public function risiko(Request $request)
     {
         $availableYears = $this->getAvailableYears();

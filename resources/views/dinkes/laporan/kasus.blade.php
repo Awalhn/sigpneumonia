@@ -130,7 +130,7 @@
     </div>
 
     {{-- Filter Form Tabel --}}
-    <form method="GET" action="{{ route('dinkes.laporan.kasus') }}" class="filter-form" style="display: flex; gap: 1rem; margin-bottom: 1.5rem; background: #f8fafc; padding: 1.25rem; border-radius: 8px; border: 1px solid #e2e8f0; flex-wrap: wrap; align-items: flex-end;">
+    <form id="formFilterTabel" onsubmit="submitAjaxTabel(event)" class="filter-form" style="display: flex; gap: 1rem; margin-bottom: 1.5rem; background: #f8fafc; padding: 1.25rem; border-radius: 8px; border: 1px solid #e2e8f0; flex-wrap: wrap; align-items: flex-end;">
         <input type="hidden" name="tahun_map" value="{{ $tahunMap }}">
         <input type="hidden" name="bulan_map" value="{{ $bulanMap }}">
         <input type="hidden" name="tahun_cakupan" value="{{ $tahunCakupan }}">
@@ -171,162 +171,8 @@
     </form>
 
     {{-- Data Table --}}
-    <div class="table-scroll-container" style="overflow-x: auto; max-width: 100%;">
-        <table class="admin-table admin-table-rekapan" id="kasusTable" style="min-width: 2100px;">
-            <thead>
-                <tr>
-                    <th rowspan="4" style="vertical-align: middle; text-align: center; width: 40px;">No</th>
-                    <th rowspan="4" style="vertical-align: middle; text-align: center; min-width: 140px;">Kecamatan</th>
-                    @if($tingkatLaporan === 'puskesmas')
-                    <th rowspan="4" style="vertical-align: middle; text-align: center; min-width: 150px;">Puskesmas</th>
-                    @endif
-                    <th rowspan="4" style="vertical-align: middle; text-align: center; width: 110px;">Populasi Balita</th>
-                    <th rowspan="4" style="vertical-align: middle; text-align: center; width: 130px;">Target Penemuan Kasus Pneumonia</th>
-                    <th colspan="15" style="text-align: center; background-color: #0284c7; color: white;">Total Penemuan (0-59 bln) akumulasi {{ $tahun }}</th>
-                    <th rowspan="4" style="vertical-align: middle; text-align: center; width: 90px;">Jumlah Kematian</th>
-                    <th rowspan="4" style="vertical-align: middle; text-align: center; width: 100px;">Incidence Rate (per 1.000)</th>
-                    <th rowspan="4" style="vertical-align: middle; text-align: center; width: 110px;">Cakupan Penemuan (%)</th>
-                </tr>
-                <tr>
-                    <th colspan="4" style="text-align: center; background-color: #0284c7; color: white;">Pneumonia</th>
-                    <th colspan="4" style="text-align: center; background-color: #0284c7; color: white;">Pneumonia Berat</th>
-                    <th colspan="6" style="text-align: center; background-color: #0284c7; color: white;">Jumlah</th>
-                    <th rowspan="3" style="vertical-align: middle; text-align: center; background-color: #0284c7; color: white; width: 95px;">Total Pneumonia</th>
-                </tr>
-                <tr>
-                    <th colspan="2" style="text-align: center; background-color: #0284c7; color: white;">&lt; 1 th</th>
-                    <th colspan="2" style="text-align: center; background-color: #0284c7; color: white;">1-&lt;5 th</th>
-                    <th colspan="2" style="text-align: center; background-color: #0284c7; color: white;">&lt; 1 th</th>
-                    <th colspan="2" style="text-align: center; background-color: #0284c7; color: white;">1-&lt;5 th</th>
-                    <th colspan="2" style="text-align: center; background-color: #0284c7; color: white;">&lt; 1 th</th>
-                    <th colspan="2" style="text-align: center; background-color: #0284c7; color: white;">1-&lt;5 th</th>
-                    <th colspan="2" style="text-align: center; background-color: #0284c7; color: white;">Sub Total</th>
-                </tr>
-                <tr>
-                    <th style="text-align: center; background-color: #0284c7; color: white; width: 68px;">L</th>
-                    <th style="text-align: center; background-color: #0284c7; color: white; width: 68px;">P</th>
-                    <th style="text-align: center; background-color: #0284c7; color: white; width: 68px;">L</th>
-                    <th style="text-align: center; background-color: #0284c7; color: white; width: 68px;">P</th>
-                    
-                    <th style="text-align: center; background-color: #0284c7; color: white; width: 68px;">L</th>
-                    <th style="text-align: center; background-color: #0284c7; color: white; width: 68px;">P</th>
-                    <th style="text-align: center; background-color: #0284c7; color: white; width: 68px;">L</th>
-                    <th style="text-align: center; background-color: #0284c7; color: white; width: 68px;">P</th>
-                    
-                    <th style="text-align: center; background-color: #0284c7; color: white; width: 68px;">L</th>
-                    <th style="text-align: center; background-color: #0284c7; color: white; width: 68px;">P</th>
-                    <th style="text-align: center; background-color: #0284c7; color: white; width: 68px;">L</th>
-                    <th style="text-align: center; background-color: #0284c7; color: white; width: 68px;">P</th>
-                    <th style="text-align: center; background-color: #0284c7; color: white; width: 68px;">L</th>
-                    <th style="text-align: center; background-color: #0284c7; color: white; width: 68px;">P</th>
-                </tr>
-            </thead>
-            <tbody>
-                @php
-                    $tPop = 0; $tTgt = 0;
-                    $tP1L = 0; $tP1P = 0; $tP5L = 0; $tP5P = 0;
-                    $tPB1L = 0; $tPB1P = 0; $tPB5L = 0; $tPB5P = 0;
-                    $tSub1L = 0; $tSub1P = 0; $tSub5L = 0; $tSub5P = 0;
-                    $tSubL = 0; $tSubP = 0; $tTotal = 0; $tMati = 0;
-                @endphp
-                @forelse($dataLaporan as $index => $row)
-                    @php
-                        $tPop += $row['populasi'];
-                        $tTgt += $row['target'];
-                        $tP1L += $row['p_kurang_1_l'];
-                        $tP1P += $row['p_kurang_1_p'];
-                        $tP5L += $row['p_1_5_l'];
-                        $tP5P += $row['p_1_5_p'];
-                        $tPB1L += $row['pb_kurang_1_l'];
-                        $tPB1P += $row['pb_kurang_1_p'];
-                        $tPB5L += $row['pb_1_5_l'];
-                        $tPB5P += $row['pb_1_5_p'];
-                        $tSub1L += $row['sub_kurang_1_l'];
-                        $tSub1P += $row['sub_kurang_1_p'];
-                        $tSub5L += $row['sub_1_5_l'];
-                        $tSub5P += $row['sub_1_5_p'];
-                        $tSubL += $row['subtotal_l'];
-                        $tSubP += $row['subtotal_p'];
-                        $tTotal += $row['total_kasus'];
-                        $tMati += $row['kematian'];
-                    @endphp
-                    <tr>
-                        <td style="text-align: center;">{{ $index + 1 }}</td>
-                        <td style="font-weight: 600;">{{ $tingkatLaporan === 'kecamatan' ? $row['kecamatan'] : $row['puskesmas']->kecamatan }}</td>
-                        @if($tingkatLaporan === 'puskesmas')
-                        <td style="font-weight: 600;">{{ $row['puskesmas']->nama_puskesmas }}</td>
-                        @endif
-                        <td style="text-align: right;">{{ number_format($row['populasi'], 0, ',', '.') }}</td>
-                        <td style="text-align: right; font-weight: 600;">{{ number_format($row['target'], 0, ',', '.') }}</td>
-
-                        <td style="text-align: right;">{{ number_format($row['p_kurang_1_l'], 0, ',', '.') }}</td>
-                        <td style="text-align: right;">{{ number_format($row['p_kurang_1_p'], 0, ',', '.') }}</td>
-                        <td style="text-align: right;">{{ number_format($row['p_1_5_l'], 0, ',', '.') }}</td>
-                        <td style="text-align: right;">{{ number_format($row['p_1_5_p'], 0, ',', '.') }}</td>
-
-                        <td style="text-align: right;">{{ number_format($row['pb_kurang_1_l'], 0, ',', '.') }}</td>
-                        <td style="text-align: right;">{{ number_format($row['pb_kurang_1_p'], 0, ',', '.') }}</td>
-                        <td style="text-align: right;">{{ number_format($row['pb_1_5_l'], 0, ',', '.') }}</td>
-                        <td style="text-align: right;">{{ number_format($row['pb_1_5_p'], 0, ',', '.') }}</td>
-
-                        <td style="text-align: right; background-color: #f1f5f9; font-weight: 600;">{{ number_format($row['sub_kurang_1_l'], 0, ',', '.') }}</td>
-                        <td style="text-align: right; background-color: #f1f5f9; font-weight: 600;">{{ number_format($row['sub_kurang_1_p'], 0, ',', '.') }}</td>
-                        <td style="text-align: right; background-color: #f1f5f9; font-weight: 600;">{{ number_format($row['sub_1_5_l'], 0, ',', '.') }}</td>
-                        <td style="text-align: right; background-color: #f1f5f9; font-weight: 600;">{{ number_format($row['sub_1_5_p'], 0, ',', '.') }}</td>
-                        <td style="text-align: right; background-color: #e2e8f0; font-weight: 700;">{{ number_format($row['subtotal_l'], 0, ',', '.') }}</td>
-                        <td style="text-align: right; background-color: #e2e8f0; font-weight: 700;">{{ number_format($row['subtotal_p'], 0, ',', '.') }}</td>
-
-                        <td style="text-align: right; background-color: #e0f2fe; font-weight: 800; color: #0369a1;">{{ number_format($row['total_kasus'], 0, ',', '.') }}</td>
-                        <td style="text-align: right; color: #dc2626; font-weight: 600;">{{ number_format($row['kematian'], 0, ',', '.') }}</td>
-                        <td style="text-align: right; font-weight: 600;">{{ number_format($row['incidence_rate'], 1, ',', '.') }}</td>
-                        <td style="text-align: right; font-weight: 700; color: {{ $row['cakupan'] >= 100 ? '#16a34a' : '#dc2626' }};">
-                            {{ number_format($row['cakupan'], 1, ',', '.') }}%
-                        </td>
-                    </tr>
-                @empty
-                    <tr>
-                        <td colspan="23" style="text-align: center; padding: 2rem;">Belum ada data kasus untuk tahun ini.</td>
-                    </tr>
-                @endforelse
-            </tbody>
-            @if(count($dataLaporan) > 0)
-                @php
-                    $totalIR = $tPop > 0 ? round(($tTotal / $tPop) * 1000, 1) : 0;
-                    $totalCakupan = $tTgt > 0 ? round(($tTotal / $tTgt) * 100, 1) : 0;
-                @endphp
-                <tfoot>
-                    <tr style="background-color: #f8fafc; font-weight: 700; border-top: 2px solid #cbd5e1;">
-                        <td colspan="{{ $tingkatLaporan === 'puskesmas' ? 3 : 2 }}" style="text-align: center;">TOTAL KABUPATEN JEMBER</td>
-                        <td style="text-align: right;">{{ number_format($tPop, 0, ',', '.') }}</td>
-                        <td style="text-align: right;">{{ number_format($tTgt, 0, ',', '.') }}</td>
-
-                        <td style="text-align: right;">{{ number_format($tP1L, 0, ',', '.') }}</td>
-                        <td style="text-align: right;">{{ number_format($tP1P, 0, ',', '.') }}</td>
-                        <td style="text-align: right;">{{ number_format($tP5L, 0, ',', '.') }}</td>
-                        <td style="text-align: right;">{{ number_format($tP5P, 0, ',', '.') }}</td>
-
-                        <td style="text-align: right;">{{ number_format($tPB1L, 0, ',', '.') }}</td>
-                        <td style="text-align: right;">{{ number_format($tPB1P, 0, ',', '.') }}</td>
-                        <td style="text-align: right;">{{ number_format($tPB5L, 0, ',', '.') }}</td>
-                        <td style="text-align: right;">{{ number_format($tPB5P, 0, ',', '.') }}</td>
-
-                        <td style="text-align: right;">{{ number_format($tSub1L, 0, ',', '.') }}</td>
-                        <td style="text-align: right;">{{ number_format($tSub1P, 0, ',', '.') }}</td>
-                        <td style="text-align: right;">{{ number_format($tSub5L, 0, ',', '.') }}</td>
-                        <td style="text-align: right;">{{ number_format($tSub5P, 0, ',', '.') }}</td>
-                        <td style="text-align: right;">{{ number_format($tSubL, 0, ',', '.') }}</td>
-                        <td style="text-align: right;">{{ number_format($tSubP, 0, ',', '.') }}</td>
-
-                        <td style="text-align: right; background-color: #0284c7; color: white;">{{ number_format($tTotal, 0, ',', '.') }}</td>
-                        <td style="text-align: right; color: #dc2626;">{{ number_format($tMati, 0, ',', '.') }}</td>
-                        <td style="text-align: right;">{{ number_format($totalIR, 1, ',', '.') }}</td>
-                        <td style="text-align: right; color: {{ $totalCakupan >= 100 ? '#16a34a' : '#dc2626' }};">
-                            {{ number_format($totalCakupan, 1, ',', '.') }}%
-                        </td>
-                    </tr>
-                </tfoot>
-            @endif
-        </table>
+    <div id="tableKasusContainer" class="table-scroll-container" style="overflow-x: auto; max-width: 100%; position: relative; min-height: 200px;">
+        @include('dinkes.laporan.partials.table_kasus')
     </div>
 </div>
 
@@ -351,7 +197,7 @@
 
                 
                 {{-- Filter Form Grafik --}}
-                <form method="GET" action="{{ route('dinkes.laporan.kasus') }}" class="filter-form" style="display: flex; gap: 1rem; margin-bottom: 1.5rem; background: #f8fafc; padding: 1.25rem; border-radius: 8px; border: 1px solid #e2e8f0; align-items: flex-end; flex-wrap: wrap;">
+                <form id="formFilterGrafik" onsubmit="submitAjaxGrafik(event)" class="filter-form" style="display: flex; gap: 1rem; margin-bottom: 1.5rem; background: #f8fafc; padding: 1.25rem; border-radius: 8px; border: 1px solid #e2e8f0; align-items: flex-end; flex-wrap: wrap;">
                     <input type="hidden" name="tahun" value="{{ $tahun }}">
                     <input type="hidden" name="bulan" value="{{ $bulan }}">
                     <input type="hidden" name="tingkat_laporan" value="{{ $tingkatLaporan }}">
@@ -479,7 +325,7 @@
     </div>
 
     {{-- Filter Form Peta Kasus --}}
-    <form method="GET" action="{{ route('dinkes.laporan.kasus') }}#mapExportContainer" class="filter-form" style="display: flex; gap: 1rem; margin-bottom: 1.5rem; background: #f8fafc; padding: 1.25rem; border-radius: 8px; border: 1px solid #e2e8f0; flex-wrap: wrap; align-items: flex-end;">
+    <form id="formFilterMapSebaran" onsubmit="submitAjaxMapSebaran(event)" class="filter-form" style="display: flex; gap: 1rem; margin-bottom: 1.5rem; background: #f8fafc; padding: 1.25rem; border-radius: 8px; border: 1px solid #e2e8f0; flex-wrap: wrap; align-items: flex-end;">
         <input type="hidden" name="tahun" value="{{ $tahun }}">
         <input type="hidden" name="bulan" value="{{ $bulan }}">
         <input type="hidden" name="tingkat_laporan" value="{{ $tingkatLaporan }}">
@@ -550,7 +396,7 @@
     </div>
 
     {{-- Filter Form Peta Cakupan --}}
-    <form method="GET" action="{{ route('dinkes.laporan.kasus') }}#mapCakupanExportContainer" class="filter-form" style="display: flex; gap: 1rem; margin-bottom: 1.5rem; background: #f8fafc; padding: 1.25rem; border-radius: 8px; border: 1px solid #e2e8f0; flex-wrap: wrap; align-items: flex-end;">
+    <form id="formFilterMapCakupan" onsubmit="submitAjaxMapCakupan(event)" class="filter-form" style="display: flex; gap: 1rem; margin-bottom: 1.5rem; background: #f8fafc; padding: 1.25rem; border-radius: 8px; border: 1px solid #e2e8f0; flex-wrap: wrap; align-items: flex-end;">
         <input type="hidden" name="tahun" value="{{ $tahun }}">
         <input type="hidden" name="bulan" value="{{ $bulan }}">
         <input type="hidden" name="tingkat_laporan" value="{{ $tingkatLaporan }}">
@@ -1334,7 +1180,7 @@
     window.mapKasus = mapKasus; // Ekspos ke window agar bisa diakses oleh fungsi cetak
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: 'OSM' }).addTo(mapKasus);
 
-    const kecamatanData = @json($kecamatanData ?? []);
+    let kecamatanData = @json($kecamatanData ?? []);
     let currentKasusLayerType = 'total_kasus';
     let geojsonKasusLayer = null;
     let kasusGeojsonData = null;
@@ -1455,7 +1301,7 @@
     }
 
     // ===== MARKER PUSKESMAS =====
-    const puskesmasList = @json($puskesmasList ?? []);
+    let puskesmasList = @json($puskesmasList ?? []);
     let puskesmasLayerGroup = L.layerGroup().addTo(mapKasus);
 
     const createPuskesmasIcon = () => {
@@ -1526,8 +1372,8 @@
     window.mapCakupan = mapCakupan; // Ekspos ke window agar bisa diakses oleh fungsi cetak
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: 'OSM' }).addTo(mapCakupan);
 
-    const cakupanData = @json($cakupan ?? []);
-    const puskesmasCakupanList = @json($puskesmasCakupanList ?? []);
+    let cakupanData = @json($cakupan ?? []);
+    let puskesmasCakupanList = @json($puskesmasCakupanList ?? []);
     let currentStandarCakupan = {{ $standarCakupan ?? 100 }};
     let geojsonCakupanLayer = null;
 
@@ -1887,6 +1733,127 @@
             }, 50);
 
         }, 800);
+    }
+    function submitAjaxTabel(event) {
+        event.preventDefault();
+        const form = event.target;
+        const btn = form.querySelector('button[type="submit"]');
+        const container = document.getElementById('tableKasusContainer');
+        const url = "{{ route('dinkes.laporan.kasus.api_table') }}?" + new URLSearchParams(new FormData(form)).toString();
+        
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Filtering...';
+        btn.disabled = true;
+        container.style.opacity = '0.5';
+
+        fetch(url)
+            .then(res => res.json())
+            .then(data => {
+                container.innerHTML = data.html;
+            })
+            .finally(() => {
+                btn.innerHTML = 'Filter';
+                btn.disabled = false;
+                container.style.opacity = '1';
+            });
+    }
+
+    function submitAjaxGrafik(event) {
+        event.preventDefault();
+        const form = event.target;
+        const btn = form.querySelector('button[type="submit"]');
+        const url = "{{ route('dinkes.laporan.kasus.api_grafik') }}?" + new URLSearchParams(new FormData(form)).toString();
+        
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Filtering...';
+        btn.disabled = true;
+
+        fetch(url)
+            .then(res => res.json())
+            .then(data => {
+                masterDataGrafik = data; // Update global variable
+
+                // Update Chart 1: Tren Kasus
+                chartTrenInstance.data.labels = data.tren_kasus.labels;
+                chartTrenInstance.data.datasets[0].data = data.tren_kasus.values;
+                chartTrenInstance.update();
+
+                // Update Chart 2: Cakupan Puskesmas
+                chartCakupanInstance.data.labels = data.cakupan_puskesmas.labels;
+                chartCakupanInstance.data.datasets[0].data = data.cakupan_puskesmas.values;
+                chartCakupanInstance.data.datasets[1].data = Array(data.cakupan_puskesmas.labels.length).fill(data.cakupan_puskesmas.standar);
+                chartCakupanInstance.update();
+
+                // Update Chart 3: Gender Puskesmas
+                chartGenderInstance.data.labels = data.kasus_gender.labels;
+                chartGenderInstance.data.datasets[0].data = data.kasus_gender.values_l;
+                chartGenderInstance.data.datasets[1].data = data.kasus_gender.values_p;
+                chartGenderInstance.update();
+
+                // Update Chart 4: Gender Bulanan
+                chartGenderBulananInstance.data.labels = data.kasus_gender_bulanan.labels;
+                chartGenderBulananInstance.data.datasets[0].data = data.kasus_gender_bulanan.values_l;
+                chartGenderBulananInstance.data.datasets[1].data = data.kasus_gender_bulanan.values_p;
+                chartGenderBulananInstance.update();
+
+                // Update Chart 5: Umur
+                chartUmurInstance.data.datasets[0].data = data.kasus_umur;
+                chartUmurInstance.update();
+
+                // Update Chart 6: Kematian
+                chartKematianInstance.data.labels = data.kematian_bulanan.labels;
+                chartKematianInstance.data.datasets[0].data = data.kematian_bulanan.values;
+                chartKematianInstance.update();
+            })
+            .finally(() => {
+                btn.innerHTML = 'Filter';
+                btn.disabled = false;
+            });
+    }
+
+    function submitAjaxMapSebaran(event) {
+        event.preventDefault();
+        const form = event.target;
+        const btn = form.querySelector('button[type="submit"]');
+        const url = "{{ route('dinkes.laporan.kasus.api_map_sebaran') }}?" + new URLSearchParams(new FormData(form)).toString();
+        
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Filtering...';
+        btn.disabled = true;
+
+        fetch(url)
+            .then(res => res.json())
+            .then(data => {
+                kecamatanData = data.kecamatanData;
+                puskesmasList = data.puskesmasList;
+                renderKasusMap();
+                renderPuskesmasMarkers();
+            })
+            .finally(() => {
+                btn.innerHTML = 'Filter';
+                btn.disabled = false;
+            });
+    }
+
+    function submitAjaxMapCakupan(event) {
+        event.preventDefault();
+        const form = event.target;
+        const btn = form.querySelector('button[type="submit"]');
+        const url = "{{ route('dinkes.laporan.kasus.api_map_cakupan') }}?" + new URLSearchParams(new FormData(form)).toString();
+        
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Filtering...';
+        btn.disabled = true;
+
+        fetch(url)
+            .then(res => res.json())
+            .then(data => {
+                cakupanData = data.cakupan;
+                puskesmasCakupanList = data.puskesmasCakupanList;
+                currentStandarCakupan = data.standarCakupan;
+                renderCakupanMap();
+                renderPuskesmasMarkersCakupan();
+            })
+            .finally(() => {
+                btn.innerHTML = 'Filter';
+                btn.disabled = false;
+            });
     }
 </script>
 @endpush
