@@ -21,9 +21,65 @@ use Illuminate\Validation\Rule;
 
 class DinkesController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        return view('dinkes.dashboard');
+        $tahunTersedia = \App\Models\KasusPneumonia::getDaftarTahun();
+        $tahun = $request->input('tahun', count($tahunTersedia) > 0 ? $tahunTersedia[0] : date('Y'));
+
+        // 1. Top KPI Metrics
+        $totalKasus = \App\Models\KasusPneumonia::getTotalKasusKeseluruhan($tahun);
+        
+        $agregasiKec = \App\Models\KasusPneumonia::getAgregasiPerKecamatan($tahun, null);
+        $totalTarget = 0;
+        if (isset($agregasiKec['cakupan'])) {
+            foreach ($agregasiKec['cakupan'] as $item) {
+                $totalTarget += $item['total_target'];
+            }
+        }
+        $cakupanPersen = $totalTarget > 0 ? round(($totalKasus / $totalTarget) * 100, 1) : 0;
+
+        $prioritas = \App\Models\PrioritasIntervensi::hitungPrioritas($tahun);
+        $jmlPrioritasTinggi = count($prioritas['kategori_stat']['Tinggi'] ?? []);
+        
+        $totalPuskesmas = \App\Models\Puskesmas::count();
+        $bulanIni = date('n');
+        $pkmReported = \App\Models\KasusPneumonia::where('tahun', $tahun)->where('bulan', $bulanIni)->distinct('puskesmas_id')->count('puskesmas_id');
+        $persentasePelaporan = $totalPuskesmas > 0 ? round(($pkmReported / $totalPuskesmas) * 100, 1) : 0;
+
+        // 2. Visual Charts (Line & Donut)
+        $grafikData = \App\Models\KasusPneumonia::getGrafikDataUtama($tahun);
+        $trenBulanan = $grafikData['tren_cakupan']['values'] ?? array_fill(0, 12, 0);
+        $kasusUmur = $grafikData['kasus_umur']['values'] ?? [0, 0];
+
+        // 3. Leaderboards
+        $rekapanPkm = \App\Models\KasusPneumonia::getAgregasiPerPuskesmas($tahun, null);
+        $top5Puskesmas = $rekapanPkm->sortByDesc('kasus')->take(5);
+
+        $daftarPrioritas = [];
+        if (isset($prioritas['detail_kecamatan'])) {
+            foreach ($prioritas['detail_kecamatan'] as $kec => $data) {
+                $data['kecamatan'] = $kec;
+                $daftarPrioritas[] = $data;
+            }
+            usort($daftarPrioritas, function($a, $b) {
+                return $b['total_skor'] <=> $a['total_skor']; // Descending by score
+            });
+        }
+
+        return view('dinkes.dashboard', compact(
+            'tahunTersedia',
+            'tahun',
+            'totalKasus',
+            'cakupanPersen',
+            'jmlPrioritasTinggi',
+            'totalPuskesmas',
+            'pkmReported',
+            'persentasePelaporan',
+            'trenBulanan',
+            'kasusUmur',
+            'top5Puskesmas',
+            'daftarPrioritas'
+        ));
     }
 
     public function indikator()

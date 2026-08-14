@@ -9,30 +9,210 @@
 @endsection
 
 @section('content')
-<div class="admin-card" style="margin-bottom: 1.5rem;">
-    <h2 style="color: var(--admin-primary); margin-top: 0;">Selamat Datang, {{ auth()->user()->name }}!</h2>
-    <p style="color: #6b7280; margin-bottom: 0;">Anda berada di panel Administrator Dinas Kesehatan. Silakan gunakan menu di samping untuk mengelola data master, kasus, faktor risiko, dan melihat laporan.</p>
+<div class="admin-card" style="margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+        <h2 style="color: var(--admin-primary); margin-top: 0;">Selamat Datang, {{ auth()->user()->name }}!</h2>
+        <p style="color: #6b7280; margin-bottom: 0;">Anda berada di panel Administrator Dinas Kesehatan. Berikut adalah ringkasan data kesehatan Kabupaten Jember untuk tahun <strong>{{ $tahun }}</strong>.</p>
+    </div>
+    <form method="GET" action="{{ route('dinkes.dashboard') }}" style="display: flex; gap: 0.5rem; align-items: center;">
+        <label for="tahun" style="font-weight: 500; color: #374151;">Pilih Tahun:</label>
+        <select name="tahun" id="tahun" class="form-control" onchange="this.form.submit()" style="padding: 0.5rem; border-radius: 6px; border: 1px solid #d1d5db; min-width: 100px;">
+            @foreach($tahunTersedia as $t)
+                <option value="{{ $t }}" {{ $t == $tahun ? 'selected' : '' }}>{{ $t }}</option>
+            @endforeach
+        </select>
+    </form>
 </div>
 
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem;">
+<!-- 1. KPI Cards -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; margin-bottom: 1.5rem;">
     <div class="admin-card" style="display: flex; align-items: center; gap: 1rem;">
-        <div style="width: 50px; height: 50px; border-radius: 12px; background-color: #dbeafe; color: var(--admin-primary); display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">
-            <i class="fas fa-hospital"></i>
+        <div style="width: 50px; height: 50px; border-radius: 12px; background-color: #fee2e2; color: #dc2626; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">
+            <i class="fas fa-viruses"></i>
         </div>
         <div>
-            <div style="font-size: 0.875rem; color: #6b7280; font-weight: 500;">Total Puskesmas</div>
-            <div style="font-size: 1.5rem; font-weight: 700; color: #111827;">50</div>
+            <div style="font-size: 0.875rem; color: #6b7280; font-weight: 500;">Total Kasus ({{ $tahun }})</div>
+            <div style="font-size: 1.5rem; font-weight: 700; color: #111827;">{{ number_format($totalKasus, 0, ',', '.') }}</div>
         </div>
     </div>
     
     <div class="admin-card" style="display: flex; align-items: center; gap: 1rem;">
-        <div style="width: 50px; height: 50px; border-radius: 12px; background-color: #fef3c7; color: #d97706; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">
-            <i class="fas fa-users"></i>
+        <div style="width: 50px; height: 50px; border-radius: 12px; background-color: #e0e7ff; color: #4f46e5; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">
+            <i class="fas fa-bullseye"></i>
         </div>
         <div>
-            <div style="font-size: 0.875rem; color: #6b7280; font-weight: 500;">Kasus Bulan Ini</div>
-            <div style="font-size: 1.5rem; font-weight: 700; color: #111827;">124</div>
+            <div style="font-size: 0.875rem; color: #6b7280; font-weight: 500;">Cakupan Penemuan</div>
+            <div style="font-size: 1.5rem; font-weight: 700; color: #111827;">{{ $cakupanPersen }}%</div>
+        </div>
+    </div>
+
+    <div class="admin-card" style="display: flex; align-items: center; gap: 1rem;">
+        <div style="width: 50px; height: 50px; border-radius: 12px; background-color: #fef3c7; color: #d97706; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">
+            <i class="fas fa-exclamation-triangle"></i>
+        </div>
+        <div>
+            <div style="font-size: 0.875rem; color: #6b7280; font-weight: 500;">Prioritas Tinggi (Kec)</div>
+            <div style="font-size: 1.5rem; font-weight: 700; color: #111827;">{{ $jmlPrioritasTinggi }}</div>
+        </div>
+    </div>
+
+    <div class="admin-card" style="display: flex; align-items: center; gap: 1rem;">
+        <div style="width: 50px; height: 50px; border-radius: 12px; background-color: #d1fae5; color: #059669; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">
+            <i class="fas fa-clipboard-check"></i>
+        </div>
+        <div>
+            <div style="font-size: 0.875rem; color: #6b7280; font-weight: 500;">Status Lapor Bulan Ini</div>
+            <div style="font-size: 1.5rem; font-weight: 700; color: #111827;">{{ $pkmReported }}/{{ $totalPuskesmas }} <span style="font-size: 0.9rem; font-weight: normal; color: #6b7280;">({{ $persentasePelaporan }}%)</span></div>
         </div>
     </div>
 </div>
+
+<!-- 2. Charts -->
+<div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem;">
+    <!-- Line Chart -->
+    <div class="admin-card">
+        <h3 style="margin-top: 0; margin-bottom: 1rem; color: #374151; font-size: 1.1rem; border-bottom: 1px solid #f3f4f6; padding-bottom: 0.5rem;">Tren Kasus Pneumonia ({{ $tahun }})</h3>
+        <div style="height: 300px; width: 100%;">
+            <canvas id="trenChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Donut Chart -->
+    <div class="admin-card">
+        <h3 style="margin-top: 0; margin-bottom: 1rem; color: #374151; font-size: 1.1rem; border-bottom: 1px solid #f3f4f6; padding-bottom: 0.5rem;">Demografi Pasien</h3>
+        <div style="height: 300px; width: 100%; display: flex; justify-content: center;">
+            <canvas id="umurChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- 3. Leaderboards -->
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+    <!-- Top 5 Puskesmas -->
+    <div class="admin-card">
+        <h3 style="margin-top: 0; margin-bottom: 1rem; color: #374151; font-size: 1.1rem; border-bottom: 1px solid #f3f4f6; padding-bottom: 0.5rem;">Top 5 Puskesmas (Kasus Tertinggi)</h3>
+        <table style="width: 100%; border-collapse: collapse; text-align: left;">
+            <thead>
+                <tr style="border-bottom: 2px solid #e5e7eb;">
+                    <th style="padding: 0.75rem 0.5rem; color: #6b7280; font-weight: 600;">Puskesmas</th>
+                    <th style="padding: 0.75rem 0.5rem; color: #6b7280; font-weight: 600; text-align: right;">Total Kasus</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse($top5Puskesmas as $pkm)
+                <tr style="border-bottom: 1px solid #f3f4f6;">
+                    <td style="padding: 0.75rem 0.5rem; color: #374151;">{{ $pkm->puskesmas->nama_puskesmas ?? '-' }}</td>
+                    <td style="padding: 0.75rem 0.5rem; color: #e74c3c; font-weight: 700; text-align: right;">{{ number_format($pkm->kasus, 0, ',', '.') }}</td>
+                </tr>
+                @empty
+                <tr>
+                    <td colspan="2" style="padding: 1rem; text-align: center; color: #9ca3af;">Belum ada data</td>
+                </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Priority Status -->
+    <div class="admin-card" style="max-height: 400px; overflow-y: auto;">
+        <h3 style="margin-top: 0; margin-bottom: 1rem; color: #374151; font-size: 1.1rem; border-bottom: 1px solid #f3f4f6; padding-bottom: 0.5rem;">Status Prioritas Kecamatan</h3>
+        <table style="width: 100%; border-collapse: collapse; text-align: left;">
+            <thead>
+                <tr style="border-bottom: 2px solid #e5e7eb;">
+                    <th style="padding: 0.75rem 0.5rem; color: #6b7280; font-weight: 600;">Kecamatan</th>
+                    <th style="padding: 0.75rem 0.5rem; color: #6b7280; font-weight: 600; text-align: right;">Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse($daftarPrioritas as $kec)
+                <tr style="border-bottom: 1px solid #f3f4f6;">
+                    <td style="padding: 0.75rem 0.5rem; color: #374151;">{{ $kec['kecamatan'] }}</td>
+                    <td style="padding: 0.75rem 0.5rem; text-align: right;">
+                        @if($kec['kategori'] === 'Tinggi')
+                            <span style="background: #fee2e2; color: #dc2626; padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600;">Tinggi</span>
+                        @elseif($kec['kategori'] === 'Sedang')
+                            <span style="background: #fef3c7; color: #d97706; padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600;">Sedang</span>
+                        @else
+                            <span style="background: #d1fae5; color: #059669; padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600;">Rendah</span>
+                        @endif
+                    </td>
+                </tr>
+                @empty
+                <tr>
+                    <td colspan="2" style="padding: 1rem; text-align: center; color: #9ca3af;">Belum ada data</td>
+                </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+</div>
+
 @endsection
+
+@push('scripts')
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Data Tren Bulanan
+    const trenCtx = document.getElementById('trenChart').getContext('2d');
+    const trenData = @json($trenBulanan);
+    
+    new Chart(trenCtx, {
+        type: 'line',
+        data: {
+            labels: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'],
+            datasets: [{
+                label: 'Kasus Pneumonia',
+                data: trenData,
+                borderColor: '#3b82f6',
+                backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                borderWidth: 2,
+                pointBackgroundColor: '#2563eb',
+                fill: true,
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: { precision: 0 }
+                }
+            }
+        }
+    });
+
+    // Data Proporsi Usia
+    const umurCtx = document.getElementById('umurChart').getContext('2d');
+    const umurData = @json($kasusUmur);
+    
+    new Chart(umurCtx, {
+        type: 'pie',
+        data: {
+            labels: ['Bayi < 1 Th', 'Balita 1-5 Th'],
+            datasets: [{
+                data: umurData,
+                backgroundColor: ['#f59e0b', '#10b981'],
+                borderWidth: 0,
+                hoverOffset: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: { padding: 20, usePointStyle: true }
+                }
+            }
+        }
+    });
+});
+</script>
+@endpush
