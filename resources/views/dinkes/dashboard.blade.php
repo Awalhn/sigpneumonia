@@ -8,20 +8,52 @@
     </div>
 @endsection
 
+@push('styles')
+<style>
+    .dashboard-header {
+        background: linear-gradient(135deg, #0ea5e9, #0284c7);
+        color: white;
+        padding: 2rem;
+        border-radius: 12px;
+        margin-bottom: 2rem;
+        box-shadow: 0 10px 15px -3px rgba(14, 165, 233, 0.2);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+    
+    .dashboard-header h1 {
+        font-size: 1.75rem;
+        font-weight: 700;
+        margin: 0 0 0.5rem 0;
+    }
+    
+    .dashboard-header p {
+        margin: 0;
+        font-size: 1.05rem;
+        opacity: 0.9;
+    }
+</style>
+@endpush
+
 @section('content')
-<div class="admin-card" style="margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+<div class="dashboard-header">
     <div>
-        <h2 style="color: var(--admin-primary); margin-top: 0;">Selamat Datang, {{ auth()->user()->name }}!</h2>
-        <p style="color: #6b7280; margin-bottom: 0;">Anda berada di panel Administrator Dinas Kesehatan. Berikut adalah ringkasan data kesehatan Kabupaten Jember untuk tahun <strong>{{ $tahun }}</strong>.</p>
+        <h1>Selamat Datang, {{ auth()->user()->name }}!</h1>
+        <p>Anda berada di panel Administrator Dinas Kesehatan. Berikut adalah ringkasan data kesehatan Kabupaten Jember untuk tahun <strong>{{ $tahun }}</strong>.</p>
     </div>
-    <form method="GET" action="{{ route('dinkes.dashboard') }}" style="display: flex; gap: 0.5rem; align-items: center;">
-        <label for="tahun" style="font-weight: 500; color: #374151;">Pilih Tahun:</label>
-        <select name="tahun" id="tahun" class="form-control" onchange="this.form.submit()" style="padding: 0.5rem; border-radius: 6px; border: 1px solid #d1d5db; min-width: 100px;">
-            @foreach($tahunTersedia as $t)
-                <option value="{{ $t }}" {{ $t == $tahun ? 'selected' : '' }}>{{ $t }}</option>
-            @endforeach
-        </select>
-    </form>
+    <div>
+        <form method="GET" action="{{ route('dinkes.dashboard') }}" style="display: flex; gap: 0.75rem; align-items: center; background: rgba(255, 255, 255, 0.15); padding: 0.5rem 1rem; border-radius: 99px; border: 1px solid rgba(255,255,255,0.3); backdrop-filter: blur(4px);">
+            <label for="tahun" style="font-weight: 600; color: white; white-space: nowrap; margin: 0;">Tahun:</label>
+            <select name="tahun" id="tahun" onchange="this.form.submit()" style="padding: 0.25rem 0.5rem; border-radius: 6px; border: none; background: transparent; color: white; font-weight: 700; min-width: 90px; cursor: pointer; outline: none; font-size: 1rem;">
+                @foreach($tahunTersedia as $t)
+                    <option value="{{ $t }}" {{ $t == $tahun ? 'selected' : '' }} style="background: white; color: #0f172a;">{{ $t }}</option>
+                @endforeach
+            </select>
+        </form>
+    </div>
 </div>
 
 <!-- 1. KPI Cards -->

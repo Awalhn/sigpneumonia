@@ -51,12 +51,62 @@ class PuskesmasController extends Controller
         }
     }
 
-    public function index()
+    public function index(Request $request)
     {
         $user = auth()->user();
         $puskesmas = $user->puskesmas;
 
-        return view('puskesmas.dashboard', compact('user', 'puskesmas'));
+        // Dapatkan daftar tahun unik yang ada di database untuk dropdown filter
+        $availableYears = KasusPneumonia::select('tahun')->distinct()->orderBy('tahun', 'desc')->pluck('tahun')->toArray();
+        if (empty($availableYears)) {
+            $availableYears = [date('Y')];
+        }
+
+        $tahun = $request->input('tahun', $availableYears[0]);
+
+        // 1. Status Pengisian Kasus Bulanan
+        $recordsTahunIni = KasusPneumonia::where('puskesmas_id', $puskesmas->id)
+            ->where('tahun', $tahun)
+            ->get()
+            ->keyBy('bulan');
+            
+        $statusBulan = [];
+        $bulanTerisi = 0;
+        $namaBulan = [
+            1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
+            5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
+            9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember'
+        ];
+
+        for ($i = 1; $i <= 12; $i++) {
+            $isFilled = isset($recordsTahunIni[$i]);
+            $statusBulan[$i] = [
+                'nama' => $namaBulan[$i],
+                'terisi' => $isFilled
+            ];
+            if ($isFilled) $bulanTerisi++;
+        }
+
+        // 2. Status Pengisian Faktor Risiko
+        $statusRisiko = [
+            'imunisasi' => ImunisasiDasarLengkap::where('puskesmas_id', $puskesmas->id)->where('tahun', $tahun)->exists(),
+            'pcv' => VaksinasiPcv::where('puskesmas_id', $puskesmas->id)->where('tahun', $tahun)->exists(),
+            'asi' => AsiEksklusif::where('puskesmas_id', $puskesmas->id)->where('tahun', $tahun)->exists(),
+            'gizi' => BalitaGiziBuruk::where('puskesmas_id', $puskesmas->id)->where('tahun', $tahun)->exists(),
+        ];
+        $risikoTerisi = count(array_filter($statusRisiko));
+
+        if ($request->ajax()) {
+            return view('puskesmas.partials.dashboard_content', compact(
+                'user', 'puskesmas', 'tahun', 'availableYears', 'statusBulan', 'bulanTerisi',
+                'statusRisiko', 'risikoTerisi'
+            ))->render();
+        }
+
+        return view('puskesmas.dashboard', compact(
+            'user', 'puskesmas', 'tahun', 'availableYears', 'statusBulan', 'bulanTerisi',
+            'statusRisiko', 'risikoTerisi'
+        ));
     }
 
     // Data Kasus - Kasus Pneumonia pada Balita (Tingkat 1: Daftar Tahun)
