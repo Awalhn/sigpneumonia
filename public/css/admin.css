@@ -187,7 +187,7 @@ body {
 }
 
 .btn-logout {
-    background-color: var(--admin-primary);
+    background-color: #ef4444; /* Merah */
     color: white;
     border: none;
     padding: 0.5rem 1.25rem;
@@ -200,7 +200,7 @@ body {
 }
 
 .btn-logout:hover {
-    background-color: var(--admin-primary-dark);
+    background-color: #dc2626; /* Merah gelap saat hover */
 }
 
 /* --- Content Area --- */

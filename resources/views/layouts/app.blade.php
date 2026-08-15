@@ -64,7 +64,11 @@
                         </form>
                     </li>
                 @else
-                    <li><a href="{{ route('login') }}" class="btn-login"><i class="fas fa-sign-in-alt"></i> Login</a></li>
+                    <li>
+                        <a href="{{ route('login') }}" style="background-color: #3b82f6; color: white; border: none; padding: 0.5rem 1.25rem; border-radius: 6px; font-weight: 600; text-decoration: none; display: inline-block; font-size: 0.9rem; transition: background-color 0.2s; box-shadow: none;">
+                            Login
+                        </a>
+                    </li>
                 @endauth
             </ul>
         </div>
