@@ -1772,8 +1772,8 @@
                 masterDataGrafik = data; // Update global variable
 
                 // Update Chart 1: Tren Kasus
-                chartTrenInstance.data.labels = data.tren_kasus.labels;
-                chartTrenInstance.data.datasets[0].data = data.tren_kasus.values;
+                chartTrenInstance.data.labels = data.tren_cakupan.labels;
+                chartTrenInstance.data.datasets[0].data = data.tren_cakupan.values;
                 chartTrenInstance.update();
 
                 // Update Chart 2: Cakupan Puskesmas
@@ -1789,18 +1789,18 @@
                 chartGenderInstance.update();
 
                 // Update Chart 4: Gender Bulanan
-                chartGenderBulananInstance.data.labels = data.kasus_gender_bulanan.labels;
-                chartGenderBulananInstance.data.datasets[0].data = data.kasus_gender_bulanan.values_l;
-                chartGenderBulananInstance.data.datasets[1].data = data.kasus_gender_bulanan.values_p;
+                chartGenderBulananInstance.data.labels = data.tren_gender_bulanan.labels;
+                chartGenderBulananInstance.data.datasets[0].data = data.tren_gender_bulanan.values_l;
+                chartGenderBulananInstance.data.datasets[1].data = data.tren_gender_bulanan.values_p;
                 chartGenderBulananInstance.update();
 
                 // Update Chart 5: Umur
-                chartUmurInstance.data.datasets[0].data = data.kasus_umur;
+                chartUmurInstance.data.datasets[0].data = data.kasus_umur.values;
                 chartUmurInstance.update();
 
                 // Update Chart 6: Kematian
-                chartKematianInstance.data.labels = data.kematian_bulanan.labels;
-                chartKematianInstance.data.datasets[0].data = data.kematian_bulanan.values;
+                chartKematianInstance.data.labels = data.tren_kematian.labels;
+                chartKematianInstance.data.datasets[0].data = data.tren_kematian.values;
                 chartKematianInstance.update();
             })
             .finally(() => {
