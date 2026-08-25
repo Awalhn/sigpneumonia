@@ -631,29 +631,7 @@ class DinkesController extends Controller
 
         $periodeList = [];
         foreach ($allYears as $y) {
-            $completeMonthsCount = 0;
-            if ($totalPuskesmas > 0) {
-                for ($b = 1; $b <= 12; $b++) {
-                    $filledInMonth = KasusPneumonia::where('tahun', $y)
-                        ->where('bulan', $b)
-                        ->where(function($q) {
-                            $q->whereNotNull('pneumonia_kurang_1_l')
-                              ->orWhereNotNull('pneumonia_kurang_1_p')
-                              ->orWhereNotNull('pneumonia_1_5_l')
-                              ->orWhereNotNull('pneumonia_1_5_p')
-                              ->orWhereNotNull('pneumonia_berat_kurang_1_l')
-                              ->orWhereNotNull('pneumonia_berat_kurang_1_p')
-                              ->orWhereNotNull('pneumonia_berat_1_5_l')
-                              ->orWhereNotNull('pneumonia_berat_1_5_p')
-                              ->orWhereNotNull('target_penemuan_kasus_pneumonia');
-                        })
-                        ->count();
-
-                    if ($filledInMonth >= $totalPuskesmas) {
-                        $completeMonthsCount++;
-                    }
-                }
-            }
+            $completeMonthsCount = KasusPneumonia::getCompleteMonthsCountDinkes($y, $totalPuskesmas);
 
             // Hitung status kelengkapan data per tahun
             $status = ($completeMonthsCount >= 12) ? 'Lengkap' : 'Belum Lengkap';

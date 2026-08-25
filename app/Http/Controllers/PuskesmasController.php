@@ -119,30 +119,7 @@ class PuskesmasController extends Controller
 
         $periodeList = [];
         foreach ($allYears as $y) {
-            $completeMonthsCount = 0;
-            if ($puskesmasId) {
-                for ($b = 1; $b <= 12; $b++) {
-                    $filledInMonth = KasusPneumonia::where('tahun', $y)
-                        ->where('bulan', $b)
-                        ->where('puskesmas_id', $puskesmasId)
-                        ->where(function($q) {
-                            $q->whereNotNull('pneumonia_kurang_1_l')
-                              ->orWhereNotNull('pneumonia_kurang_1_p')
-                              ->orWhereNotNull('pneumonia_1_5_l')
-                              ->orWhereNotNull('pneumonia_1_5_p')
-                              ->orWhereNotNull('pneumonia_berat_kurang_1_l')
-                              ->orWhereNotNull('pneumonia_berat_kurang_1_p')
-                              ->orWhereNotNull('pneumonia_berat_1_5_l')
-                              ->orWhereNotNull('pneumonia_berat_1_5_p')
-                              ->orWhereNotNull('target_penemuan_kasus_pneumonia');
-                        })
-                        ->exists();
-
-                    if ($filledInMonth) {
-                        $completeMonthsCount++;
-                    }
-                }
-            }
+            $completeMonthsCount = KasusPneumonia::getCompleteMonthsCountPuskesmas($y, $puskesmasId);
 
             $status = ($completeMonthsCount >= 12) ? 'Lengkap' : 'Belum Lengkap';
             $isVerified = KasusPneumonia::where('tahun', $y)->where('is_verified', true)->exists();

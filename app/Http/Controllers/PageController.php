@@ -133,52 +133,9 @@ class PageController extends Controller
         // Ambil standar indikator untuk tahun cakupan aktif
         $standarCakupan = IndikatorTahunan::getStandarTahun($tahunCakupan);
 
-        // 5. Memanggil Data Lokasi Puskesmas & Menambahkan Data Rincian Kasus Per Puskesmas
-        $puskesmasList = Puskesmas::whereNotNull('latitude')->whereNotNull('longitude')->get();
-        $pkmKasusData = \App\Models\KasusPneumonia::getAgregasiPerPuskesmas($tahunKasus, $bulanKasus)->keyBy('puskesmas_id');
-
-        $idlPkm = \App\Models\ImunisasiDasarLengkap::getAgregasiPerPuskesmas($tahunFaktor);
-        $pcvPkm = \App\Models\VaksinasiPcv::getAgregasiPerPuskesmas($tahunFaktor);
-        $asiPkm = \App\Models\AsiEksklusif::getAgregasiPerPuskesmas($tahunFaktor);
-        $giziPkm = \App\Models\BalitaGiziBuruk::getAgregasiPerPuskesmas($tahunFaktor);
-
-        foreach ($puskesmasList as $pkm) {
-            $kasusObj = $pkmKasusData[$pkm->id] ?? null;
-            $kasusVal = $kasusObj ? (int)$kasusObj->kasus : 0;
-            $targetVal = $kasusObj ? (int)$kasusObj->target : 0;
-            $kasusL = $kasusObj ? (int)$kasusObj->kasus_l : 0;
-            $kasusP = $kasusObj ? (int)$kasusObj->kasus_p : 0;
-            $kasusBayi = $kasusObj ? (int)$kasusObj->kasus_bayi : 0;
-            $kasusBalita = $kasusObj ? (int)$kasusObj->kasus_balita : 0;
-            $hasData = ($kasusVal > 0);
-            $cakupanVal = ($targetVal > 0 && $hasData) ? round(($kasusVal / $targetVal) * 100, 1) : 0;
-
-            $pkm->kasus = $kasusVal;
-            $pkm->target = $targetVal;
-            $pkm->kasus_l = $kasusL;
-            $pkm->kasus_p = $kasusP;
-            $pkm->kasus_bayi = $kasusBayi;
-            $pkm->kasus_balita = $kasusBalita;
-            $pkm->cakupan_penemuan = $cakupanVal;
-            $pkm->standar_target = $standarCakupan;
-            $pkm->memenuhi_standar = ($targetVal > 0 && $hasData && $cakupanVal >= $standarCakupan);
-            $pkm->has_kasus_data = $hasData;
-
-            // Tambahkan data faktor risiko untuk pop-up Peta 3
-            $pkm->imunisasi = $idlPkm[$pkm->id] ?? null;
-            $pkm->pcv = $pcvPkm[$pkm->id] ?? null;
-            $pkm->asi = $asiPkm[$pkm->id] ?? null;
-            $pkm->gizi_buruk = $giziPkm[$pkm->id] ?? null;
-            
-            $normKec = strtolower(preg_replace('/[^a-zA-Z0-9]/', '', $pkm->kecamatan));
-            $pkm->kepadatan = isset($kepadatanKecamatan[$pkm->kecamatan]) 
-                ? (float)$kepadatanKecamatan[$pkm->kecamatan] 
-                : (isset($kepadatanKecamatan[$normKec]) ? (float)$kepadatanKecamatan[$normKec] : null);
-                
-            $pkm->incidence_rate = isset($kecamatan[$pkm->kecamatan]) 
-                ? $kecamatan[$pkm->kecamatan]['incidence_rate'] ?? null 
-                : (isset($kecamatan[$normKec]) ? $kecamatan[$normKec]['incidence_rate'] ?? null : null);
-        }
+        // 2. Data Marker Peta Kasus dan Cakupan
+        $puskesmasList = \App\Models\Puskesmas::getWithKasusMarkers($tahunKasus, $bulanKasus);
+        $puskesmasCakupanList = \App\Models\Puskesmas::getWithCakupanMarkers($tahunCakupan);
 
         // 6. Meneruskan data hasil olahan Model ke View Spasial
         return view('pages.pemetaan', [
@@ -186,6 +143,7 @@ class PageController extends Controller
             'cakupan' => $cakupan,
             'standarCakupan' => $standarCakupan,
             'puskesmasList' => $puskesmasList,
+            'puskesmasCakupanList' => $puskesmasCakupanList,
             'tahunList' => $tahunList,
             'tahunCakupan' => $tahunCakupan,
             'tahunKasus' => $tahunKasus,
@@ -239,38 +197,16 @@ class PageController extends Controller
         }
         unset($item);
 
-        // 4. Data Puskesmas & Rincian Kasus
-        $puskesmasList = Puskesmas::whereNotNull('latitude')->whereNotNull('longitude')->get();
-        $pkmKasusData = \App\Models\KasusPneumonia::getAgregasiPerPuskesmas($tahun, $bulan)->keyBy('puskesmas_id');
+        // 4. Data Marker Peta Kasus
+        $puskesmasList = \App\Models\Puskesmas::getWithKasusMarkers($tahun, $bulan);
 
         $idlPkm = \App\Models\ImunisasiDasarLengkap::getAgregasiPerPuskesmas($tahun);
         $pcvPkm = \App\Models\VaksinasiPcv::getAgregasiPerPuskesmas($tahun);
         $asiPkm = \App\Models\AsiEksklusif::getAgregasiPerPuskesmas($tahun);
         $giziPkm = \App\Models\BalitaGiziBuruk::getAgregasiPerPuskesmas($tahun);
 
+        // Inject additional risk factor data into marker popups
         foreach ($puskesmasList as $pkm) {
-            $kasusObj = $pkmKasusData[$pkm->id] ?? null;
-            $kasusVal = $kasusObj ? (int)$kasusObj->kasus : 0;
-            $targetVal = $kasusObj ? (int)$kasusObj->target : 0;
-            $kasusL = $kasusObj ? (int)$kasusObj->kasus_l : 0;
-            $kasusP = $kasusObj ? (int)$kasusObj->kasus_p : 0;
-            $kasusBayi = $kasusObj ? (int)$kasusObj->kasus_bayi : 0;
-            $kasusBalita = $kasusObj ? (int)$kasusObj->kasus_balita : 0;
-            $hasData = ($kasusVal > 0);
-            $cakupanVal = ($targetVal > 0 && $hasData) ? round(($kasusVal / $targetVal) * 100, 1) : 0;
-
-            $pkm->kasus = $kasusVal;
-            $pkm->target = $targetVal;
-            $pkm->kasus_l = $kasusL;
-            $pkm->kasus_p = $kasusP;
-            $pkm->kasus_bayi = $kasusBayi;
-            $pkm->kasus_balita = $kasusBalita;
-            $pkm->cakupan_penemuan = $cakupanVal;
-            $pkm->standar_target = $standarCakupan;
-            $pkm->memenuhi_standar = ($targetVal > 0 && $hasData && $cakupanVal >= $standarCakupan);
-            $pkm->has_kasus_data = $hasData;
-
-            // Tambahkan data faktor risiko untuk pop-up Peta 3
             $pkm->imunisasi = $idlPkm[$pkm->id] ?? null;
             $pkm->pcv = $pcvPkm[$pkm->id] ?? null;
             $pkm->asi = $asiPkm[$pkm->id] ?? null;

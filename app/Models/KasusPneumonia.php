@@ -694,4 +694,60 @@ class KasusPneumonia extends Model
             'cakupan_persen_val' => ($totalTarget > 0) ? round(($totalKasusCount / $totalTarget) * 100, 1) : 0,
         ];
     }
+
+    /**
+     * Logika Model: Menghitung jumlah bulan yang lengkap (semua puskesmas terisi) dalam 1 tahun.
+     */
+    public static function getCompleteMonthsCountDinkes($tahun, $totalPuskesmas)
+    {
+        if ($totalPuskesmas == 0) return 0;
+
+        $filledMonths = self::selectRaw('bulan, COUNT(DISTINCT puskesmas_id) as pkm_count')
+            ->where('tahun', $tahun)
+            ->where(function($q) {
+                $q->whereNotNull('pneumonia_kurang_1_l')
+                  ->orWhereNotNull('pneumonia_kurang_1_p')
+                  ->orWhereNotNull('pneumonia_1_5_l')
+                  ->orWhereNotNull('pneumonia_1_5_p')
+                  ->orWhereNotNull('pneumonia_berat_kurang_1_l')
+                  ->orWhereNotNull('pneumonia_berat_kurang_1_p')
+                  ->orWhereNotNull('pneumonia_berat_1_5_l')
+                  ->orWhereNotNull('pneumonia_berat_1_5_p')
+                  ->orWhereNotNull('target_penemuan_kasus_pneumonia');
+            })
+            ->groupBy('bulan')
+            ->get();
+
+        $completeMonthsCount = 0;
+        foreach ($filledMonths as $fm) {
+            if ($fm->pkm_count >= $totalPuskesmas) {
+                $completeMonthsCount++;
+            }
+        }
+        return $completeMonthsCount;
+    }
+
+    /**
+     * Logika Model: Menghitung jumlah bulan yang lengkap untuk 1 puskesmas dalam 1 tahun.
+     */
+    public static function getCompleteMonthsCountPuskesmas($tahun, $puskesmasId)
+    {
+        if (!$puskesmasId) return 0;
+
+        return self::where('tahun', $tahun)
+            ->where('puskesmas_id', $puskesmasId)
+            ->where(function($q) {
+                $q->whereNotNull('pneumonia_kurang_1_l')
+                  ->orWhereNotNull('pneumonia_kurang_1_p')
+                  ->orWhereNotNull('pneumonia_1_5_l')
+                  ->orWhereNotNull('pneumonia_1_5_p')
+                  ->orWhereNotNull('pneumonia_berat_kurang_1_l')
+                  ->orWhereNotNull('pneumonia_berat_kurang_1_p')
+                  ->orWhereNotNull('pneumonia_berat_1_5_l')
+                  ->orWhereNotNull('pneumonia_berat_1_5_p')
+                  ->orWhereNotNull('target_penemuan_kasus_pneumonia');
+            })
+            ->distinct('bulan')
+            ->count('bulan');
+    }
 }
