@@ -1,10 +1,10 @@
 @extends('layouts.admin')
 
-@section('title', 'Backup Database - SIG Pneumonia')
+@section('title', 'Pencadangan Data - SIG Pneumonia')
 
 @section('breadcrumb')
     <div class="breadcrumb">
-        Master Control <span>></span> Backup Database
+        Master Control <span>></span> Pencadangan Data
     </div>
 @endsection
 
@@ -12,14 +12,13 @@
 <div class="admin-card">
     <div class="admin-actions" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
         <div class="action-left" style="flex: 1;">
-            <h3 style="margin: 0; color: #1e293b; font-size: 1.25rem; font-weight: 600;">Log Riwayat Backup</h3>
-            <p style="margin: 0.25rem 0 0; color: #64748b; font-size: 0.875rem;">Halaman ini mengelola salinan (backup) database untuk menjaga keamanan data.</p>
+            <h3 style="margin: 0; color: #1e293b; font-size: 1.25rem; font-weight: 600;">Log Riwayat Pencadangan Data</h3>
         </div>
         <div class="action-right">
             <form action="{{ route('superadmin.backup.run') }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin mengekstrak data sekarang? Proses ini akan membuat file .sql baru.');" style="margin: 0;">
                 @csrf
                 <button type="submit" class="btn-primary" style="background-color: var(--admin-primary, #0d9488);">
-                    <i class="fas fa-download"></i> Tarik Backup Baru
+                    <i class="fas fa-download"></i> Tarik Cadangan Data
                 </button>
             </form>
         </div>
@@ -78,7 +77,7 @@
                         <td colspan="5" class="empty-state">
                             <i class="fas fa-folder-open"></i>
                             <p>Belum ada riwayat file backup database yang dibuat.</p>
-                            <small>Klik tombol "Tarik Backup Baru" untuk memulai.</small>
+                            <small>Klik tombol "Tarik Cadangan Data" untuk memulai.</small>
                         </td>
                     </tr>
                 @endforelse

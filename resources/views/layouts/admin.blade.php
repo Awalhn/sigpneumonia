@@ -90,7 +90,7 @@
                 {{-- Fitur Tambahan (SUPERADMIN) --}}
                 <div class="menu-group {{ request()->routeIs('superadmin.backup*') ? 'active' : '' }}">
                     <a href="{{ route('superadmin.backup') }}" class="menu-title" style="text-decoration: none; color: inherit; display: flex; justify-content: space-between; align-items: center;">
-                        <span>Backup Database</span>
+                        <span>Pencadangan Data</span>
                         <i class="fas fa-database"></i>
                     </a>
                 </div>
