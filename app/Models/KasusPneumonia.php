@@ -672,4 +672,26 @@ class KasusPneumonia extends Model
             'incidence_rate_kecamatan' => $valuesIrKecamatan,
         ];
     }
+
+    /**
+     * Logika Model: Menghitung statistik beranda (total kasus, target, populasi, cakupan, IR)
+     */
+    public static function getStatistikBeranda($tahun)
+    {
+        $totalKasusCount = self::getTotalKasusKeseluruhan($tahun);
+        $totalTarget = \App\Models\TargetPenemuanKasus::where('tahun', $tahun)->sum('target_penemuan') ?? 0;
+        $totalPopulasi = \App\Models\PopulasiBalita::where('tahun', $tahun)->sum('populasi_balita') ?? 0;
+
+        $cakupanVal = ($totalTarget > 0) ? round(($totalKasusCount / $totalTarget) * 100, 1) . '%' : '0%';
+        $irVal = ($totalPopulasi > 0) ? (string)round(($totalKasusCount / $totalPopulasi) * 1000, 1) : '0';
+
+        return [
+            'total_kasus' => $totalKasusCount,
+            'total_target' => $totalTarget,
+            'total_populasi' => $totalPopulasi,
+            'cakupan_persen_str' => $cakupanVal,
+            'incidence_rate_str' => $irVal,
+            'cakupan_persen_val' => ($totalTarget > 0) ? round(($totalKasusCount / $totalTarget) * 100, 1) : 0,
+        ];
+    }
 }

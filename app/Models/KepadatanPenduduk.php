@@ -66,4 +66,16 @@ class KepadatanPenduduk extends Model
         }
         return $result;
     }
+
+    /**
+     * Logika Model: Menghitung nilai rata-rata persentase tahunan untuk ditampilkan di Beranda
+     */
+    public static function getRataRataTahunan($tahun)
+    {
+        $avg = self::where('tahun', $tahun)->avg('kepadatan_penduduk');
+        if ($avg !== null && $avg > 0) {
+            return number_format(round($avg), 0, ',', '.') . ' jiwa/km²';
+        }
+        return '0 jiwa/km²';
+    }
 }

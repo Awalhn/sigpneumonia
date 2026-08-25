@@ -129,4 +129,33 @@ class AsiEksklusif extends Model
 
         return $result;
     }
+
+    /**
+     * Logika Model: Menghitung nilai rata-rata persentase tahunan untuk ditampilkan di Beranda
+     */
+    public static function getRataRataTahunan($tahun)
+    {
+        $avg = self::where('tahun', $tahun)->avg('persentase_asi');
+        if ($avg !== null && $avg > 0) {
+            return round($avg, 1) . '%';
+        }
+        return '0%';
+    }
+
+    /**
+     * Logika Model: Agregasi Persentase ASI Eksklusif per Puskesmas
+     */
+    public static function getAgregasiPerPuskesmas($tahun = null)
+    {
+        $query = self::query();
+        if ($tahun) {
+            $query->where('tahun', $tahun);
+        }
+
+        return $query->get()->groupBy('puskesmas_id')->map(function($items) {
+            $capaian = $items->sum('total_capaian');
+            $sasaran = $items->sum('jumlah_sasaran');
+            return $sasaran > 0 ? round(($capaian / $sasaran) * 100, 2) : round($items->avg('persentase_asi'), 2);
+        });
+    }
 }

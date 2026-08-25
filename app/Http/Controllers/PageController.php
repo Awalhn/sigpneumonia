@@ -23,69 +23,25 @@ class PageController extends Controller
         $tahun = !empty($tahunTersedia) ? max($tahunTersedia) : date('Y');
 
         // 1. Kasus Pneumonia Data
-        $totalKasusCount = 0;
-        $totalPenemuan = 0;
-        $totalTarget = 0;
-        $totalPopulasi = 0;
-
-        try {
-            // Memanggil Logika Model: Perhitungan total kasus keseluruhan dari Model KasusPneumonia untuk tahun terbaru
-            $totalKasusCount = \App\Models\KasusPneumonia::getTotalKasusKeseluruhan($tahun);
-            $totalPenemuan = $totalKasusCount;
-            // Ambil total target dan populasi dari master data sesuai tahun terbaru
-            $totalTarget = \App\Models\TargetPenemuanKasus::where('tahun', $tahun)->sum('target_penemuan') ?? 0;
-            $totalPopulasi = \App\Models\PopulasiBalita::where('tahun', $tahun)->sum('populasi_balita') ?? 0;
-        } catch (\Exception $e) {
-            $totalKasusCount = 0;
-        }
-
-        $cakupanVal = ($totalTarget > 0) ? round(($totalPenemuan / $totalTarget) * 100, 1) . '%' : '0%';
-        $irVal = ($totalPopulasi > 0) ? (string)round(($totalPenemuan / $totalPopulasi) * 1000, 1) : '0';
+        $statKasus = \App\Models\KasusPneumonia::getStatistikBeranda($tahun);
+        $totalKasusCount = $statKasus['total_kasus'];
+        $cakupanVal = $statKasus['cakupan_persen_str'];
+        $irVal = $statKasus['incidence_rate_str'];
 
         // 2. Imunisasi Dasar Lengkap
-        $idlVal = '0%';
-        try {
-            $idlAvg = \App\Models\ImunisasiDasarLengkap::where('tahun', $tahun)->avg('persentase_idl');
-            if ($idlAvg !== null && $idlAvg > 0) {
-                $idlVal = round($idlAvg, 1) . '%';
-            }
-        } catch (\Exception $e) {}
+        $idlVal = \App\Models\ImunisasiDasarLengkap::getRataRataTahunan($tahun);
 
         // 3. Vaksinasi PCV
-        $pcvVal = '0%';
-        try {
-            $pcvAvg = \App\Models\VaksinasiPcv::where('tahun', $tahun)->avg('persentase_pcv');
-            if ($pcvAvg !== null && $pcvAvg > 0) {
-                $pcvVal = round($pcvAvg, 1) . '%';
-            }
-        } catch (\Exception $e) {}
+        $pcvVal = \App\Models\VaksinasiPcv::getRataRataTahunan($tahun);
 
         // 4. ASI Eksklusif
-        $asiVal = '0%';
-        try {
-            $asiAvg = \App\Models\AsiEksklusif::where('tahun', $tahun)->avg('persentase_asi');
-            if ($asiAvg !== null && $asiAvg > 0) {
-                $asiVal = round($asiAvg, 1) . '%';
-            }
-        } catch (\Exception $e) {}
+        $asiVal = \App\Models\AsiEksklusif::getRataRataTahunan($tahun);
 
         // 5. Kepadatan Penduduk
-        $kepadatanVal = '0 jiwa/km²';
-        try {
-            $kepadatanAvg = \App\Models\KepadatanPenduduk::where('tahun', $tahun)->avg('kepadatan_penduduk');
-            if ($kepadatanAvg !== null && $kepadatanAvg > 0) {
-                $kepadatanVal = number_format(round($kepadatanAvg), 0, ',', '.') . ' jiwa/km²';
-            }
-        } catch (\Exception $e) {}
+        $kepadatanVal = \App\Models\KepadatanPenduduk::getRataRataTahunan($tahun);
 
         // 6. Prevalensi Balita Underweight
-        $giziBurukVal = '0%';
-        try {
-            $giziBurukAvg = \App\Models\BalitaGiziBuruk::where('tahun', $tahun)->avg('persentase_underweight');
-            if ($giziBurukAvg !== null && $giziBurukAvg > 0) {
-                $giziBurukVal = round($giziBurukAvg, 1) . '%';
-            }
-        } catch (\Exception $e) {}
+        $giziBurukVal = \App\Models\BalitaGiziBuruk::getRataRataTahunan($tahun);
 
         // 7. Daerah Prioritas Intervensi Categories
         $prioritasKategori = $this->kalkulasiDaerahPrioritas($tahun);
@@ -181,29 +137,10 @@ class PageController extends Controller
         $puskesmasList = Puskesmas::whereNotNull('latitude')->whereNotNull('longitude')->get();
         $pkmKasusData = \App\Models\KasusPneumonia::getAgregasiPerPuskesmas($tahunKasus, $bulanKasus)->keyBy('puskesmas_id');
 
-        $idlPkm = \App\Models\ImunisasiDasarLengkap::when($tahunFaktor, fn($q) => $q->where('tahun', $tahunFaktor))->get()
-            ->groupBy('puskesmas_id')->map(function($items) {
-                $capaian = $items->sum('total_capaian'); $sasaran = $items->sum('surviving_infant');
-                return $sasaran > 0 ? round(($capaian / $sasaran) * 100, 2) : round($items->avg('persentase_idl'), 2);
-            });
-            
-        $pcvPkm = \App\Models\VaksinasiPcv::when($tahunFaktor, fn($q) => $q->where('tahun', $tahunFaktor))->get()
-            ->groupBy('puskesmas_id')->map(function($items) {
-                $capaian = $items->sum('total_capaian'); $sasaran = $items->sum('surviving_infant');
-                return $sasaran > 0 ? round(($capaian / $sasaran) * 100, 2) : round($items->avg('persentase_pcv'), 2);
-            });
-            
-        $asiPkm = \App\Models\AsiEksklusif::when($tahunFaktor, fn($q) => $q->where('tahun', $tahunFaktor))->get()
-            ->groupBy('puskesmas_id')->map(function($items) {
-                $capaian = $items->sum('total_capaian'); $sasaran = $items->sum('jumlah_sasaran');
-                return $sasaran > 0 ? round(($capaian / $sasaran) * 100, 2) : round($items->avg('persentase_asi'), 2);
-            });
-            
-        $giziPkm = \App\Models\BalitaGiziBuruk::when($tahunFaktor, fn($q) => $q->where('tahun', $tahunFaktor))->get()
-            ->groupBy('puskesmas_id')->map(function($items) {
-                $capaian = $items->sum('total_underweight'); $sasaran = $items->sum('jumlah_sasaran');
-                return $sasaran > 0 ? round(($capaian / $sasaran) * 100, 2) : round($items->avg('persentase_underweight'), 2);
-            });
+        $idlPkm = \App\Models\ImunisasiDasarLengkap::getAgregasiPerPuskesmas($tahunFaktor);
+        $pcvPkm = \App\Models\VaksinasiPcv::getAgregasiPerPuskesmas($tahunFaktor);
+        $asiPkm = \App\Models\AsiEksklusif::getAgregasiPerPuskesmas($tahunFaktor);
+        $giziPkm = \App\Models\BalitaGiziBuruk::getAgregasiPerPuskesmas($tahunFaktor);
 
         foreach ($puskesmasList as $pkm) {
             $kasusObj = $pkmKasusData[$pkm->id] ?? null;
@@ -306,29 +243,10 @@ class PageController extends Controller
         $puskesmasList = Puskesmas::whereNotNull('latitude')->whereNotNull('longitude')->get();
         $pkmKasusData = \App\Models\KasusPneumonia::getAgregasiPerPuskesmas($tahun, $bulan)->keyBy('puskesmas_id');
 
-        $idlPkm = \App\Models\ImunisasiDasarLengkap::when($tahun, fn($q) => $q->where('tahun', $tahun))->get()
-            ->groupBy('puskesmas_id')->map(function($items) {
-                $capaian = $items->sum('total_capaian'); $sasaran = $items->sum('surviving_infant');
-                return $sasaran > 0 ? round(($capaian / $sasaran) * 100, 2) : round($items->avg('persentase_idl'), 2);
-            });
-            
-        $pcvPkm = \App\Models\VaksinasiPcv::when($tahun, fn($q) => $q->where('tahun', $tahun))->get()
-            ->groupBy('puskesmas_id')->map(function($items) {
-                $capaian = $items->sum('total_capaian'); $sasaran = $items->sum('surviving_infant');
-                return $sasaran > 0 ? round(($capaian / $sasaran) * 100, 2) : round($items->avg('persentase_pcv'), 2);
-            });
-            
-        $asiPkm = \App\Models\AsiEksklusif::when($tahun, fn($q) => $q->where('tahun', $tahun))->get()
-            ->groupBy('puskesmas_id')->map(function($items) {
-                $capaian = $items->sum('total_capaian'); $sasaran = $items->sum('jumlah_sasaran');
-                return $sasaran > 0 ? round(($capaian / $sasaran) * 100, 2) : round($items->avg('persentase_asi'), 2);
-            });
-            
-        $giziPkm = \App\Models\BalitaGiziBuruk::when($tahun, fn($q) => $q->where('tahun', $tahun))->get()
-            ->groupBy('puskesmas_id')->map(function($items) {
-                $capaian = $items->sum('total_underweight'); $sasaran = $items->sum('jumlah_sasaran');
-                return $sasaran > 0 ? round(($capaian / $sasaran) * 100, 2) : round($items->avg('persentase_underweight'), 2);
-            });
+        $idlPkm = \App\Models\ImunisasiDasarLengkap::getAgregasiPerPuskesmas($tahun);
+        $pcvPkm = \App\Models\VaksinasiPcv::getAgregasiPerPuskesmas($tahun);
+        $asiPkm = \App\Models\AsiEksklusif::getAgregasiPerPuskesmas($tahun);
+        $giziPkm = \App\Models\BalitaGiziBuruk::getAgregasiPerPuskesmas($tahun);
 
         foreach ($puskesmasList as $pkm) {
             $kasusObj = $pkmKasusData[$pkm->id] ?? null;
@@ -385,67 +303,25 @@ class PageController extends Controller
         $tahun = $request->input('tahun');
 
         // 1. Kasus Pneumonia Data
-        $totalKasusCount = 0;
-        $totalPenemuan = 0;
-        $totalTarget = 0;
-        $totalPopulasi = 0;
-        
-        try {
-            $totalKasusCount = \App\Models\KasusPneumonia::getTotalKasusKeseluruhan($tahun);
-            $totalPenemuan = $totalKasusCount;
-            $totalTarget = \App\Models\TargetPenemuanKasus::where('tahun', $tahun)->sum('target_penemuan') ?? 0;
-            $totalPopulasi = \App\Models\PopulasiBalita::where('tahun', $tahun)->sum('populasi_balita') ?? 0;
-        } catch (\Exception $e) {
-            $totalKasusCount = 0;
-        }
-
-        $cakupanVal = ($totalTarget > 0) ? round(($totalPenemuan / $totalTarget) * 100, 1) . '%' : '0%';
-        $irVal = ($totalPopulasi > 0) ? (string)round(($totalPenemuan / $totalPopulasi) * 1000, 1) : '0';
+        $statKasus = \App\Models\KasusPneumonia::getStatistikBeranda($tahun);
+        $totalKasusCount = $statKasus['total_kasus'];
+        $cakupanVal = $statKasus['cakupan_persen_str'];
+        $irVal = $statKasus['incidence_rate_str'];
 
         // 2. Imunisasi Dasar Lengkap
-        $idlVal = '0%';
-        try {
-            $idlAvg = \App\Models\ImunisasiDasarLengkap::where('tahun', $tahun)->avg('persentase_idl');
-            if ($idlAvg !== null && $idlAvg > 0) {
-                $idlVal = round($idlAvg, 1) . '%';
-            }
-        } catch (\Exception $e) {}
+        $idlVal = \App\Models\ImunisasiDasarLengkap::getRataRataTahunan($tahun);
 
         // 3. Vaksinasi PCV
-        $pcvVal = '0%';
-        try {
-            $pcvAvg = \App\Models\VaksinasiPcv::where('tahun', $tahun)->avg('persentase_pcv');
-            if ($pcvAvg !== null && $pcvAvg > 0) {
-                $pcvVal = round($pcvAvg, 1) . '%';
-            }
-        } catch (\Exception $e) {}
+        $pcvVal = \App\Models\VaksinasiPcv::getRataRataTahunan($tahun);
 
         // 4. ASI Eksklusif
-        $asiVal = '0%';
-        try {
-            $asiAvg = \App\Models\AsiEksklusif::where('tahun', $tahun)->avg('persentase_asi');
-            if ($asiAvg !== null && $asiAvg > 0) {
-                $asiVal = round($asiAvg, 1) . '%';
-            }
-        } catch (\Exception $e) {}
+        $asiVal = \App\Models\AsiEksklusif::getRataRataTahunan($tahun);
 
         // 5. Kepadatan Penduduk
-        $kepadatanVal = '0 jiwa/km²';
-        try {
-            $kepadatanAvg = \App\Models\KepadatanPenduduk::where('tahun', $tahun)->avg('kepadatan_penduduk');
-            if ($kepadatanAvg !== null && $kepadatanAvg > 0) {
-                $kepadatanVal = number_format(round($kepadatanAvg), 0, ',', '.') . ' jiwa/km²';
-            }
-        } catch (\Exception $e) {}
+        $kepadatanVal = \App\Models\KepadatanPenduduk::getRataRataTahunan($tahun);
 
         // 6. Prevalensi Balita Underweight
-        $giziBurukVal = '0%';
-        try {
-            $giziBurukAvg = \App\Models\BalitaGiziBuruk::where('tahun', $tahun)->avg('persentase_underweight');
-            if ($giziBurukAvg !== null && $giziBurukAvg > 0) {
-                $giziBurukVal = round($giziBurukAvg, 1) . '%';
-            }
-        } catch (\Exception $e) {}
+        $giziBurukVal = \App\Models\BalitaGiziBuruk::getRataRataTahunan($tahun);
 
         // 7. Daerah Prioritas Intervensi Categories
         // You can update this logic if prioritas calculation depends on $tahun

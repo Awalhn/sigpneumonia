@@ -27,16 +27,9 @@ class DinkesController extends Controller
         $tahun = $request->input('tahun', count($tahunTersedia) > 0 ? $tahunTersedia[0] : date('Y'));
 
         // 1. Top KPI Metrics
-        $totalKasus = \App\Models\KasusPneumonia::getTotalKasusKeseluruhan($tahun);
-        
-        $agregasiKec = \App\Models\KasusPneumonia::getAgregasiPerKecamatan($tahun, null);
-        $totalTarget = 0;
-        if (isset($agregasiKec['cakupan'])) {
-            foreach ($agregasiKec['cakupan'] as $item) {
-                $totalTarget += $item['total_target'];
-            }
-        }
-        $cakupanPersen = $totalTarget > 0 ? round(($totalKasus / $totalTarget) * 100, 1) : 0;
+        $statKasus = \App\Models\KasusPneumonia::getStatistikBeranda($tahun);
+        $totalKasus = $statKasus['total_kasus'];
+        $cakupanPersen = $statKasus['cakupan_persen_val'];
 
         $prioritas = \App\Models\PrioritasIntervensi::hitungPrioritas($tahun);
         $jmlPrioritasTinggi = count($prioritas['kategori_stat']['Tinggi'] ?? []);
