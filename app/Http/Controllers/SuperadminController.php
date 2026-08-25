@@ -7,6 +7,7 @@ use App\Models\Puskesmas;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\File;
 
 class SuperadminController extends Controller
 {
@@ -171,5 +172,94 @@ class SuperadminController extends Controller
         $user->delete();
 
         return redirect()->back()->with('success', 'User berhasil dihapus.');
+    }
+
+    // --- FITUR BACKUP DATABASE ---
+    
+    // Halaman Backup (Log)
+    public function backupIndex()
+    {
+        $backupDir = storage_path('app/backups');
+        if (!File::exists($backupDir)) {
+            File::makeDirectory($backupDir, 0755, true);
+        }
+
+        $files = File::files($backupDir);
+        
+        $backups = [];
+        foreach ($files as $file) {
+            if ($file->getExtension() === 'sql') {
+                $backups[] = [
+                    'filename' => $file->getFilename(),
+                    'size' => round($file->getSize() / 1024, 2) . ' KB',
+                    'date' => date('Y-m-d H:i:s', $file->getMTime()),
+                    'timestamp' => $file->getMTime()
+                ];
+            }
+        }
+        
+        // Urutkan dari yang terbaru
+        usort($backups, function($a, $b) {
+            return $b['timestamp'] <=> $a['timestamp'];
+        });
+
+        return view('superadmin.backup', compact('backups'));
+    }
+
+    // Eksekusi Backup (mysqldump)
+    public function runBackup()
+    {
+        $dbHost = config('database.connections.mysql.host');
+        $dbUser = config('database.connections.mysql.username');
+        $dbPass = config('database.connections.mysql.password');
+        $dbName = config('database.connections.mysql.database');
+
+        $backupDir = storage_path('app/backups');
+        if (!File::exists($backupDir)) {
+            File::makeDirectory($backupDir, 0755, true);
+        }
+
+        $filename = "backup_sigpneumonia_" . date('Y-m-d_H-i-s') . ".sql";
+        $path = $backupDir . '/' . $filename;
+        
+        // Cek jika ada password
+        $passwordPart = $dbPass ? "--password=\"{$dbPass}\"" : "";
+        
+        // Deteksi lokasi mysqldump (khusus XAMPP Windows atau default PATH)
+        $mysqldumpPath = 'mysqldump';
+        if (file_exists('C:\xampp\mysql\bin\mysqldump.exe')) {
+            $mysqldumpPath = 'C:\xampp\mysql\bin\mysqldump.exe';
+        }
+        
+        $command = "\"{$mysqldumpPath}\" --user=\"{$dbUser}\" {$passwordPart} --host=\"{$dbHost}\" \"{$dbName}\" > \"{$path}\"";
+        
+        exec($command, $output, $returnVar);
+
+        if ($returnVar !== 0) {
+            return redirect()->back()->with('error', 'Proses backup gagal. Pastikan mysqldump tersedia di PATH sistem atau server.');
+        }
+
+        return redirect()->back()->with('success', 'Backup database berhasil dibuat.');
+    }
+
+    // Unduh File Backup
+    public function downloadBackup($filename)
+    {
+        $path = storage_path('app/backups/' . $filename);
+        if (File::exists($path)) {
+            return response()->download($path);
+        }
+        return redirect()->back()->with('error', 'File backup tidak ditemukan.');
+    }
+
+    // Hapus File Backup
+    public function deleteBackup($filename)
+    {
+        $path = storage_path('app/backups/' . $filename);
+        if (File::exists($path)) {
+            File::delete($path);
+            return redirect()->back()->with('success', 'File backup berhasil dihapus.');
+        }
+        return redirect()->back()->with('error', 'File backup tidak ditemukan.');
     }
 }

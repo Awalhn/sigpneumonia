@@ -38,6 +38,12 @@ Route::middleware(['auth', 'role:superadmin'])->prefix('superadmin')->name('supe
     Route::post('/puskesmas', [\App\Http\Controllers\DinkesController::class, 'storePuskesmas'])->name('puskesmas.store');
     Route::put('/puskesmas/{id}', [\App\Http\Controllers\DinkesController::class, 'updatePuskesmas'])->name('puskesmas.update');
     Route::delete('/puskesmas/{id}', [\App\Http\Controllers\DinkesController::class, 'destroyPuskesmas'])->name('puskesmas.destroy');
+
+    // Backup Database (Superadmin)
+    Route::get('/backup', [\App\Http\Controllers\SuperadminController::class, 'backupIndex'])->name('backup');
+    Route::post('/backup/run', [\App\Http\Controllers\SuperadminController::class, 'runBackup'])->name('backup.run');
+    Route::get('/backup/download/{filename}', [\App\Http\Controllers\SuperadminController::class, 'downloadBackup'])->name('backup.download');
+    Route::delete('/backup/{filename}', [\App\Http\Controllers\SuperadminController::class, 'deleteBackup'])->name('backup.destroy');
 });
 
 // Dinkes Routes

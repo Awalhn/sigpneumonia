@@ -86,6 +86,14 @@
                         <a href="{{ route('superadmin.puskesmas') }}" class="menu-item {{ request()->routeIs('superadmin.puskesmas') ? 'active' : '' }}">Data Puskesmas & Koordinat</a>
                     </div>
                 </div>
+
+                {{-- Fitur Tambahan (SUPERADMIN) --}}
+                <div class="menu-group {{ request()->routeIs('superadmin.backup*') ? 'active' : '' }}">
+                    <a href="{{ route('superadmin.backup') }}" class="menu-title" style="text-decoration: none; color: inherit; display: flex; justify-content: space-between; align-items: center;">
+                        <span>Backup Database</span>
+                        <i class="fas fa-database"></i>
+                    </a>
+                </div>
             @elseif(auth()->check() && auth()->user()->role === 'dinkes')
                 {{-- Master Data (DINKES) --}}
                 <div class="menu-group {{ request()->is('dinkes/standar-cakupan*') || request()->is('dinkes/target-penemuan-kasus*') || request()->is('dinkes/populasi-balita*') || request()->is('dinkes/kepadatan-penduduk*') || request()->is('dinkes/artikel*') ? 'active' : '' }}">
