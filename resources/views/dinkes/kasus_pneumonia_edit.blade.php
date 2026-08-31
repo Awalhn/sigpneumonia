@@ -112,30 +112,30 @@
                         
                         <!-- Pneumonia -->
                         <td>
-                            <input type="number" min="0" name="pneumonia_kurang_1_l[{{ $pkm->id }}]" value="{{ ($rec && $rec->pneumonia_kurang_1_l) ? $rec->pneumonia_kurang_1_l : '' }}" class="form-control input-calc p-k1-l" data-id="{{ $pkm->id }}" oninput="calculateRow({{ $pkm->id }})">
+                            <input type="number" min="0" name="pneumonia_kurang_1_l[{{ $pkm->id }}]" value="{{ $rec?->pneumonia_kurang_1_l ?? '' }}" class="form-control input-calc p-k1-l" data-id="{{ $pkm->id }}" oninput="calculateRow({{ $pkm->id }})">
                         </td>
                         <td>
-                            <input type="number" min="0" name="pneumonia_kurang_1_p[{{ $pkm->id }}]" value="{{ ($rec && $rec->pneumonia_kurang_1_p) ? $rec->pneumonia_kurang_1_p : '' }}" class="form-control input-calc p-k1-p" data-id="{{ $pkm->id }}" oninput="calculateRow({{ $pkm->id }})">
+                            <input type="number" min="0" name="pneumonia_kurang_1_p[{{ $pkm->id }}]" value="{{ $rec?->pneumonia_kurang_1_p ?? '' }}" class="form-control input-calc p-k1-p" data-id="{{ $pkm->id }}" oninput="calculateRow({{ $pkm->id }})">
                         </td>
                         <td>
-                            <input type="number" min="0" name="pneumonia_1_5_l[{{ $pkm->id }}]" value="{{ ($rec && $rec->pneumonia_1_5_l) ? $rec->pneumonia_1_5_l : '' }}" class="form-control input-calc p-15-l" data-id="{{ $pkm->id }}" oninput="calculateRow({{ $pkm->id }})">
+                            <input type="number" min="0" name="pneumonia_1_5_l[{{ $pkm->id }}]" value="{{ $rec?->pneumonia_1_5_l ?? '' }}" class="form-control input-calc p-15-l" data-id="{{ $pkm->id }}" oninput="calculateRow({{ $pkm->id }})">
                         </td>
                         <td>
-                            <input type="number" min="0" name="pneumonia_1_5_p[{{ $pkm->id }}]" value="{{ ($rec && $rec->pneumonia_1_5_p) ? $rec->pneumonia_1_5_p : '' }}" class="form-control input-calc p-15-p" data-id="{{ $pkm->id }}" oninput="calculateRow({{ $pkm->id }})">
+                            <input type="number" min="0" name="pneumonia_1_5_p[{{ $pkm->id }}]" value="{{ $rec?->pneumonia_1_5_p ?? '' }}" class="form-control input-calc p-15-p" data-id="{{ $pkm->id }}" oninput="calculateRow({{ $pkm->id }})">
                         </td>
 
                         <!-- Pneumonia Berat -->
                         <td>
-                            <input type="number" min="0" name="pneumonia_berat_kurang_1_l[{{ $pkm->id }}]" value="{{ ($rec && $rec->pneumonia_berat_kurang_1_l) ? $rec->pneumonia_berat_kurang_1_l : '' }}" class="form-control input-calc pb-k1-l" data-id="{{ $pkm->id }}" oninput="calculateRow({{ $pkm->id }})">
+                            <input type="number" min="0" name="pneumonia_berat_kurang_1_l[{{ $pkm->id }}]" value="{{ $rec?->pneumonia_berat_kurang_1_l ?? '' }}" class="form-control input-calc pb-k1-l" data-id="{{ $pkm->id }}" oninput="calculateRow({{ $pkm->id }})">
                         </td>
                         <td>
-                            <input type="number" min="0" name="pneumonia_berat_kurang_1_p[{{ $pkm->id }}]" value="{{ ($rec && $rec->pneumonia_berat_kurang_1_p) ? $rec->pneumonia_berat_kurang_1_p : '' }}" class="form-control input-calc pb-k1-p" data-id="{{ $pkm->id }}" oninput="calculateRow({{ $pkm->id }})">
+                            <input type="number" min="0" name="pneumonia_berat_kurang_1_p[{{ $pkm->id }}]" value="{{ $rec?->pneumonia_berat_kurang_1_p ?? '' }}" class="form-control input-calc pb-k1-p" data-id="{{ $pkm->id }}" oninput="calculateRow({{ $pkm->id }})">
                         </td>
                         <td>
-                            <input type="number" min="0" name="pneumonia_berat_1_5_l[{{ $pkm->id }}]" value="{{ ($rec && $rec->pneumonia_berat_1_5_l) ? $rec->pneumonia_berat_1_5_l : '' }}" class="form-control input-calc pb-15-l" data-id="{{ $pkm->id }}" oninput="calculateRow({{ $pkm->id }})">
+                            <input type="number" min="0" name="pneumonia_berat_1_5_l[{{ $pkm->id }}]" value="{{ $rec?->pneumonia_berat_1_5_l ?? '' }}" class="form-control input-calc pb-15-l" data-id="{{ $pkm->id }}" oninput="calculateRow({{ $pkm->id }})">
                         </td>
                         <td>
-                            <input type="number" min="0" name="pneumonia_berat_1_5_p[{{ $pkm->id }}]" value="{{ ($rec && $rec->pneumonia_berat_1_5_p) ? $rec->pneumonia_berat_1_5_p : '' }}" class="form-control input-calc pb-15-p" data-id="{{ $pkm->id }}" oninput="calculateRow({{ $pkm->id }})">
+                            <input type="number" min="0" name="pneumonia_berat_1_5_p[{{ $pkm->id }}]" value="{{ $rec?->pneumonia_berat_1_5_p ?? '' }}" class="form-control input-calc pb-15-p" data-id="{{ $pkm->id }}" oninput="calculateRow({{ $pkm->id }})">
                         </td>
 
                         <!-- Jumlah < 1th (L, P) -->
@@ -155,7 +155,7 @@
 
                         <!-- Jumlah Kematian -->
                         <td>
-                            <input type="number" min="0" name="jumlah_kematian[{{ $pkm->id }}]" value="{{ ($rec && $rec->jumlah_kematian) ? $rec->jumlah_kematian : '' }}" class="form-control kematian-input" oninput="calculateGrandTotal()">
+                            <input type="number" min="0" name="jumlah_kematian[{{ $pkm->id }}]" value="{{ $rec?->jumlah_kematian ?? '' }}" class="form-control kematian-input" oninput="calculateGrandTotal()">
                         </td>
 
                         <!-- IR & Cakupan -->
