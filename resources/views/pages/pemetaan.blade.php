@@ -706,7 +706,7 @@
                 else {
                     popupContent += `
                         <div class="popup-stat">
-                            <span>Total Kasus Pneumonia</span>
+                            <span>Total Kasus Pneumonia&nbsp;</span>
                             <strong>${kecData && kecData.has_data ? kecData.kasus.toLocaleString('id-ID') : 'Belum ada data'}</strong>
                         </div>
                     `;
