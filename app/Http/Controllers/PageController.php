@@ -92,6 +92,14 @@ class PageController extends Controller
             $tahunCakupan = $tahunList->first();
         }
 
+        if (!$tahunKasus) {
+            $tahunKasus = $tahunList->first();
+        }
+
+        if (!$tahunFaktor) {
+            $tahunFaktor = $tahunList->first();
+        }
+
         // 2. Memanggil Logika Model KasusPneumonia:
         // Peta Kasus: Sesuai filter tahun & bulan kasus
         $kasusAgregasi = \App\Models\KasusPneumonia::getAgregasiPerKecamatan($tahunKasus, $bulanKasus);
@@ -102,6 +110,10 @@ class PageController extends Controller
         $cakupan = array_values($cakupanAgregasi['cakupan'] ?? []);
 
         // 3. Memanggil Logika Model Indikator Faktor Risiko & Imunisasi Pendukung Masing-Masing
+        // Buat agregasi khusus untuk Faktor Risiko menggunakan filter $tahunFaktor
+        $faktorAgregasi = \App\Models\KasusPneumonia::getAgregasiPerKecamatan($tahunFaktor, null);
+        $kecamatanFaktor = $faktorAgregasi['kecamatan'] ?? [];
+
         $idlKecamatan = \App\Models\ImunisasiDasarLengkap::getAgregasiPerKecamatan($tahunFaktor);
         $pcvKecamatan = \App\Models\VaksinasiPcv::getAgregasiPerKecamatan($tahunFaktor);
         $asiKecamatan = \App\Models\AsiEksklusif::getAgregasiPerKecamatan($tahunFaktor);
@@ -111,7 +123,7 @@ class PageController extends Controller
         // 4. Menggabungkan nilai indikator pendukung dari masing-masing Model ke data kecamatan
         $prioritasData = \App\Models\PrioritasIntervensi::hitungPrioritas($tahunFaktor)['detail_kecamatan'] ?? [];
 
-        foreach ($kecamatan as $kecName => &$item) {
+        foreach ($kecamatanFaktor as $kecName => &$item) {
             $normKec = strtolower(preg_replace('/[^a-zA-Z0-9]/', '', $kecName));
             $item['imunisasi'] = $idlKecamatan[$kecName] ?? $idlKecamatan[$normKec] ?? 0;
             $item['pcv'] = $pcvKecamatan[$kecName] ?? $pcvKecamatan[$normKec] ?? 0;
@@ -140,6 +152,7 @@ class PageController extends Controller
         // 6. Meneruskan data hasil olahan Model ke View Spasial
         return view('pages.pemetaan', [
             'kecamatan' => array_values($kecamatan),
+            'kecamatanFaktor' => array_values($kecamatanFaktor),
             'cakupan' => $cakupan,
             'standarCakupan' => $standarCakupan,
             'puskesmasList' => $puskesmasList,

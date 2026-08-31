@@ -20,6 +20,9 @@
                 
                 {{-- Filter Peta Kasus --}}
                 <form action="{{ route('pemetaan') }}" method="GET" class="map-filter-form">
+                    @foreach(request()->except(['bulan_kasus', 'tahun_kasus']) as $key => $value)
+                        <input type="hidden" name="{{ $key }}" value="{{ $value }}">
+                    @endforeach
                     <div style="display: flex; gap: 1rem; margin-bottom: 1rem; align-items: flex-end;">
                         <div>
                             <label for="filterBulanKasus" style="font-size: 0.8rem; font-weight: 600; color: var(--gray-600); display: block; margin-bottom: 0.25rem;">Bulan</label>
@@ -93,6 +96,9 @@
                 
                 {{-- Filter Peta Cakupan (Hanya per Tahun) --}}
                 <form action="{{ route('pemetaan') }}" method="GET" class="map-filter-form">
+                    @foreach(request()->except(['tahun_cakupan']) as $key => $value)
+                        <input type="hidden" name="{{ $key }}" value="{{ $value }}">
+                    @endforeach
                     <div style="display: flex; gap: 1rem; margin-bottom: 1rem; align-items: flex-end;">
                         <div>
                             <label for="filterTahunCakupan" style="font-size: 0.8rem; font-weight: 600; color: var(--gray-600); display: block; margin-bottom: 0.25rem;">Tahun</label>
@@ -127,6 +133,9 @@
                 
                 {{-- Filter Peta 3 --}}
                 <form action="{{ route('pemetaan') }}" method="GET" class="map-filter-form">
+                    @foreach(request()->except(['tahun_faktor']) as $key => $value)
+                        <input type="hidden" name="{{ $key }}" value="{{ $value }}">
+                    @endforeach
                     <div style="display: flex; gap: 1rem; margin-bottom: 1rem; align-items: flex-end;">
                         <div>
                             <label for="filterTahunIndikator" style="font-size: 0.8rem; font-weight: 600; color: var(--gray-600); display: block; margin-bottom: 0.25rem;">Tahun</label>
@@ -193,6 +202,9 @@
                 
                 {{-- Filter Peta 4 --}}
                 <form action="{{ route('pemetaan') }}" method="GET" class="map-filter-form">
+                    @foreach(request()->except(['tahun_faktor']) as $key => $value)
+                        <input type="hidden" name="{{ $key }}" value="{{ $value }}">
+                    @endforeach
                     <div style="display: flex; gap: 1rem; margin-bottom: 1rem; align-items: flex-end;">
                         <div>
                             <label for="filterTahunPrioritas" style="font-size: 0.8rem; font-weight: 600; color: var(--gray-600); display: block; margin-bottom: 0.25rem;">Tahun</label>
@@ -474,6 +486,7 @@
     }).addTo(mapKasus);
 
     const kecamatanData = @json($kecamatan);
+    const kecamatanFaktorData = @json($kecamatanFaktor ?? []);
     let currentKasusLayerType = 'total_kasus';
     let geojsonKasusLayer = null;
     let kasusGeojsonData = null;
@@ -777,28 +790,28 @@
 
         let title = 'Incidence Rate (Jenks)';
         let unit = ' per 1.000';
-        let valuesArray = kecamatanData.map(k => k.incidence_rate || 0);
+        let valuesArray = kecamatanFaktorData.map(k => k.incidence_rate || 0);
 
         if (type === 'imunisasi') {
             title = 'Imunisasi Dasar Lengkap (Jenks)';
             unit = '%';
-            valuesArray = kecamatanData.map(k => k.imunisasi || 0);
+            valuesArray = kecamatanFaktorData.map(k => k.imunisasi || 0);
         } else if (type === 'pcv') {
             title = 'Vaksinasi PCV (Jenks)';
             unit = '%';
-            valuesArray = kecamatanData.map(k => k.pcv || 0);
+            valuesArray = kecamatanFaktorData.map(k => k.pcv || 0);
         } else if (type === 'asi') {
             title = 'Pemberian ASI Eksklusif (Jenks)';
             unit = '%';
-            valuesArray = kecamatanData.map(k => k.asi || 0);
+            valuesArray = kecamatanFaktorData.map(k => k.asi || 0);
         } else if (type === 'gizi_buruk') {
             title = 'Balita Gizi Buruk (Jenks)';
             unit = '%';
-            valuesArray = kecamatanData.map(k => k.gizi_buruk || 0);
+            valuesArray = kecamatanFaktorData.map(k => k.gizi_buruk || 0);
         } else if (type === 'kepadatan') {
             title = 'Kepadatan Penduduk (Jenks)';
             unit = ' jiwa/km²';
-            valuesArray = kecamatanData.map(k => k.kepadatan || 0);
+            valuesArray = kecamatanFaktorData.map(k => k.kepadatan || 0);
         }
 
         const breaks = getJenksBreaks(valuesArray, 3);
@@ -858,22 +871,22 @@
         let val = 0;
 
         if (type === 'imunisasi') {
-            valuesArray = kecamatanData.map(k => k.imunisasi || 0);
+            valuesArray = kecamatanFaktorData.map(k => k.imunisasi || 0);
             val = kecData.imunisasi || 0;
         } else if (type === 'pcv') {
-            valuesArray = kecamatanData.map(k => k.pcv || 0);
+            valuesArray = kecamatanFaktorData.map(k => k.pcv || 0);
             val = kecData.pcv || 0;
         } else if (type === 'asi') {
-            valuesArray = kecamatanData.map(k => k.asi || 0);
+            valuesArray = kecamatanFaktorData.map(k => k.asi || 0);
             val = kecData.asi || 0;
         } else if (type === 'gizi_buruk') {
-            valuesArray = kecamatanData.map(k => k.gizi_buruk || 0);
+            valuesArray = kecamatanFaktorData.map(k => k.gizi_buruk || 0);
             val = kecData.gizi_buruk || 0;
         } else if (type === 'kepadatan') {
-            valuesArray = kecamatanData.map(k => k.kepadatan || 0);
+            valuesArray = kecamatanFaktorData.map(k => k.kepadatan || 0);
             val = kecData.kepadatan || 0;
         } else {
-            valuesArray = kecamatanData.map(k => k.incidence_rate || 0);
+            valuesArray = kecamatanFaktorData.map(k => k.incidence_rate || 0);
             val = kecData.incidence_rate || 0;
         }
 
@@ -901,7 +914,7 @@
         geojsonFaktorRisikoLayer = L.geoJSON(faktorRisikoGeojsonData, {
             style: function(feature) {
                 const kecName = feature.properties.NAME_3 || feature.properties.name || feature.properties.NAMOBJ || '';
-                const kecData = kecamatanData.find(k => normalizeKecName(k.nama) === normalizeKecName(kecName));
+                const kecData = kecamatanFaktorData.find(k => normalizeKecName(k.nama) === normalizeKecName(kecName));
 
                 return {
                     fillColor: getFaktorRisikoColor(kecData, currentLayerType),
@@ -913,7 +926,7 @@
             },
             onEachFeature: function(feature, layer) {
                 const kecName = feature.properties.NAME_3 || feature.properties.name || feature.properties.NAMOBJ || 'Unknown';
-                const kecData = kecamatanData.find(k => normalizeKecName(k.nama) === normalizeKecName(kecName));
+                const kecData = kecamatanFaktorData.find(k => normalizeKecName(k.nama) === normalizeKecName(kecName));
 
                 let labelText = 'Incidence Rate';
                 let valText = kecData && kecData.has_data ? (kecData.incidence_rate !== undefined ? Number(kecData.incidence_rate).toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : '-') : 'Belum ada data';
@@ -1031,8 +1044,8 @@
                     style: function(feature) {
                         const kecName = feature.properties.NAME_3 || feature.properties.name || feature.properties.NAMOBJ || '';
                         let kecData = null;
-                        if (typeof kecamatanData !== 'undefined') {
-                            kecData = kecamatanData.find(k => normalizeKecName(k.nama) === normalizeKecName(kecName));
+                        if (typeof kecamatanFaktorData !== 'undefined') {
+                            kecData = kecamatanFaktorData.find(k => normalizeKecName(k.nama) === normalizeKecName(kecName));
                         }
                         return {
                             fillColor: getPrioritasColor(kecData),
@@ -1045,8 +1058,8 @@
                     onEachFeature: function(feature, layer) {
                         const kecName = feature.properties.NAME_3 || feature.properties.name || feature.properties.NAMOBJ || 'Unknown';
                         let kecData = null;
-                        if (typeof kecamatanData !== 'undefined') {
-                            kecData = kecamatanData.find(k => normalizeKecName(k.nama) === normalizeKecName(kecName));
+                        if (typeof kecamatanFaktorData !== 'undefined') {
+                            kecData = kecamatanFaktorData.find(k => normalizeKecName(k.nama) === normalizeKecName(kecName));
                         }
                         
                         let popupContent = `<h4>${kecName}</h4>`;
@@ -1275,12 +1288,17 @@
     addPuskesmasMarkersToMap(puskesmasLayerGroups.default, 'default');
     addPuskesmasMarkersToMap(puskesmasLayerGroups.prioritas, 'default');
 
-    // ===== AJAX REAL-TIME FILTER LOGIC (TANPA REFRESH HALAMAN) =====
+    // ===== AJAX REAL-TIME FILTER LOGIC TERPISAH (TANPA REFRESH HALAMAN) =====
     document.querySelectorAll('.map-filter-form').forEach(form => {
         form.addEventListener('submit', function(e) {
             e.preventDefault();
 
-            const bulanSelect = this.querySelector('select[name="bulan_cakupan"], select[name="bulan_kasus"]');
+            // Identifikasi peta mana yang memicu filter
+            const hasTahunKasus = this.querySelector('select[name="tahun_kasus"]') !== null;
+            const hasTahunCakupan = this.querySelector('select[name="tahun_cakupan"]') !== null;
+            const hasTahunFaktor = this.querySelector('select[name="tahun_faktor"]') !== null;
+
+            const bulanSelect = this.querySelector('select[name="bulan_kasus"]');
             const tahunSelect = this.querySelector('select[name="tahun_cakupan"], select[name="tahun_kasus"], select[name="tahun_faktor"]');
 
             const bulan = bulanSelect ? bulanSelect.value : '';
@@ -1305,31 +1323,36 @@
                 })
                 .then(res => {
                     if (res.status === 'success') {
-                        // Update nilai standar cakupan jika tersedia di respons
-                        if (res.standar_target !== undefined) {
-                            currentStandarCakupan = res.standar_target;
+                        
+                        // Update HANYA peta yang filternya ditekan
+                        if (hasTahunCakupan) {
+                            if (res.standar_target !== undefined) {
+                                currentStandarCakupan = res.standar_target;
+                            }
+                            cakupanData.length = 0;
+                            res.cakupan.forEach(c => cakupanData.push(c));
+                            if (typeof renderCakupanMap === 'function') renderCakupanMap();
+                            addPuskesmasMarkersToMap(puskesmasLayerGroups.cakupan, 'cakupan');
                         }
 
-                        // Mutasi data global di JS
-                        cakupanData.length = 0;
-                        res.cakupan.forEach(c => cakupanData.push(c));
+                        if (hasTahunKasus) {
+                            kecamatanData.length = 0;
+                            res.kecamatan.forEach(k => kecamatanData.push(k));
+                            
+                            puskesmasList.length = 0;
+                            res.puskesmasList.forEach(p => puskesmasList.push(p));
 
-                        kecamatanData.length = 0;
-                        res.kecamatan.forEach(k => kecamatanData.push(k));
+                            if (typeof renderKasusMap === 'function') renderKasusMap();
+                            addPuskesmasMarkersToMap(puskesmasLayerGroups.kasus, 'kasus');
+                        }
 
-                        puskesmasList.length = 0;
-                        res.puskesmasList.forEach(p => puskesmasList.push(p));
-
-                        // Update & Re-render Peta Spasial & Markers
-                        if (typeof renderCakupanMap === 'function') renderCakupanMap();
-                        if (typeof renderKasusMap === 'function') renderKasusMap();
-                        if (typeof renderFaktorRisikoMap === 'function') renderFaktorRisikoMap();
-                        if (typeof renderPrioritasMap === 'function') renderPrioritasMap();
-
-                        addPuskesmasMarkersToMap(puskesmasLayerGroups.cakupan, 'cakupan');
-                        addPuskesmasMarkersToMap(puskesmasLayerGroups.kasus, 'kasus');
-                        addPuskesmasMarkersToMap(puskesmasLayerGroups.default, 'default');
-                        addPuskesmasMarkersToMap(puskesmasLayerGroups.prioritas, 'default');
+                        if (hasTahunFaktor) {
+                            kecamatanFaktorData.length = 0;
+                            res.kecamatan.forEach(k => kecamatanFaktorData.push(k));
+                            
+                            if (typeof renderFaktorRisikoMap === 'function') renderFaktorRisikoMap();
+                            if (typeof renderPrioritasMap === 'function') renderPrioritasMap();
+                        }
                     }
                 })
                 .catch(err => console.error('Filter AJAX error:', err))
@@ -1342,7 +1365,7 @@
         });
     });
 
-    // AJAX Reset Handler (Tanpa Reload)
+    // AJAX Reset Handler
     document.querySelectorAll('.map-filter-form a').forEach(resetLink => {
         resetLink.addEventListener('click', function(e) {
             e.preventDefault();
@@ -1361,5 +1384,6 @@
             form.dispatchEvent(new Event('submit', { cancelable: true }));
         });
     });
+
 </script>
 @endpush
