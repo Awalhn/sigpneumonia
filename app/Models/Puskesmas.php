@@ -25,6 +25,7 @@ class Puskesmas extends Model
     {
         $puskesmasList = self::whereNotNull('latitude')->whereNotNull('longitude')->get();
         $pkmKasusData = \App\Models\KasusPneumonia::getAgregasiPerPuskesmas($tahun, $bulan)->keyBy('puskesmas_id');
+        $standarCakupan = \App\Models\IndikatorTahunan::getStandarTahun($tahun);
         
         foreach ($puskesmasList as $pkm) {
             $kasusObj = $pkmKasusData[$pkm->id] ?? null;
@@ -34,6 +35,13 @@ class Puskesmas extends Model
             $pkm->kasus_bayi = $kasusObj ? (int)$kasusObj->kasus_bayi : 0;
             $pkm->kasus_balita = $kasusObj ? (int)$kasusObj->kasus_balita : 0;
             $pkm->has_kasus_data = ($pkm->kasus > 0);
+
+            // Tambahkan metrik cakupan agar popup peta 2 tidak undefined
+            $pkm->target = $kasusObj ? (int)$kasusObj->target : 0;
+            $cakupanVal = ($pkm->target > 0 && $pkm->has_kasus_data) ? round(($pkm->kasus / $pkm->target) * 100, 1) : 0;
+            $pkm->cakupan_penemuan = $cakupanVal;
+            $pkm->standar_target = $standarCakupan;
+            $pkm->memenuhi_standar = ($pkm->target > 0 && $pkm->has_kasus_data && $cakupanVal >= $standarCakupan);
         }
 
         return $puskesmasList;
