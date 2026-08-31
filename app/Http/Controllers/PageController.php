@@ -149,6 +149,29 @@ class PageController extends Controller
         $puskesmasList = \App\Models\Puskesmas::getWithKasusMarkers($tahunKasus, $bulanKasus);
         $puskesmasCakupanList = \App\Models\Puskesmas::getWithCakupanMarkers($tahunCakupan);
 
+        // Inject additional risk factor data (menggunakan tahunFaktor) into marker popups
+        $idlPkm = \App\Models\ImunisasiDasarLengkap::getAgregasiPerPuskesmas($tahunFaktor);
+        $pcvPkm = \App\Models\VaksinasiPcv::getAgregasiPerPuskesmas($tahunFaktor);
+        $asiPkm = \App\Models\AsiEksklusif::getAgregasiPerPuskesmas($tahunFaktor);
+        $giziPkm = \App\Models\BalitaGiziBuruk::getAgregasiPerPuskesmas($tahunFaktor);
+
+        foreach ($puskesmasList as $pkm) {
+            $pkm->imunisasi = $idlPkm[$pkm->id] ?? null;
+            $pkm->pcv = $pcvPkm[$pkm->id] ?? null;
+            $pkm->asi = $asiPkm[$pkm->id] ?? null;
+            $pkm->gizi_buruk = $giziPkm[$pkm->id] ?? null;
+            
+            $normKec = strtolower(preg_replace('/[^a-zA-Z0-9]/', '', $pkm->kecamatan));
+            $pkm->kepadatan = isset($kepadatanKecamatan[$pkm->kecamatan]) 
+                ? (float)$kepadatanKecamatan[$pkm->kecamatan] 
+                : (isset($kepadatanKecamatan[$normKec]) ? (float)$kepadatanKecamatan[$normKec] : null);
+                
+            // Gunakan $kecamatanFaktor agar sinkron dengan data tahunFaktor
+            $pkm->incidence_rate = isset($kecamatanFaktor[$pkm->kecamatan]) 
+                ? $kecamatanFaktor[$pkm->kecamatan]['incidence_rate'] ?? null 
+                : (isset($kecamatanFaktor[$normKec]) ? $kecamatanFaktor[$normKec]['incidence_rate'] ?? null : null);
+        }
+
         // 6. Meneruskan data hasil olahan Model ke View Spasial
         return view('pages.pemetaan', [
             'kecamatan' => array_values($kecamatan),
