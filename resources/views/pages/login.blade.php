@@ -7,11 +7,11 @@
         <div class="login-container animate-scale-in">
             {{-- Left Side (branding) --}}
             <div class="login-left">
-                <div class="login-logo" style="display: flex; justify-content: center; gap: 1rem; margin-bottom: 1.5rem;">
-                    <div style="width: 80px; height: 80px; border-radius: 50%; background: white; display: flex; align-items: center; justify-content: center; padding: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">
-                        <img src="{{ asset('images/logo-dinkes.png') }}" alt="Logo Dinkes" style="width: 100%; height: auto; object-fit: contain;">
+                <div class="login-logo" style="display: flex; justify-content: center; align-items: center; gap: 1.25rem; margin-bottom: 1.5rem;">
+                    <div style="width: 80px; height: 80px; min-width: 80px; min-height: 80px; flex-shrink: 0; border-radius: 50%; background: white; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">
+                        <img src="{{ asset('images/logo-dinkes.png') }}" alt="Logo Dinkes" style="width: 50px; height: 50px; object-fit: contain;">
                     </div>
-                    <div style="width: 80px; height: 80px; border-radius: 50%; background: rgba(255,255,255,0.15); display: flex; align-items: center; justify-content: center;">
+                    <div style="width: 80px; height: 80px; min-width: 80px; min-height: 80px; flex-shrink: 0; border-radius: 50%; background: rgba(255,255,255,0.15); display: flex; align-items: center; justify-content: center;">
                         <i class="fas fa-lungs" style="font-size: 2.5rem; color: rgba(255,255,255,0.9);"></i>
                     </div>
                 </div>
