@@ -81,6 +81,80 @@ class DinkesController extends Controller
         ));
     }
 
+    /**
+     * AJAX API Filter Statistik Dashboard Dinkes (Tanpa Reload Halaman)
+     */
+    public function apiDashboard(Request $request)
+    {
+        $tahunTersedia = \App\Models\KasusPneumonia::getDaftarTahun();
+        $tahun = $request->input('tahun', count($tahunTersedia) > 0 ? $tahunTersedia[0] : date('Y'));
+
+        // 1. Top KPI Metrics
+        $statKasus = \App\Models\KasusPneumonia::getStatistikBeranda($tahun);
+        $totalKasus = number_format($statKasus['total_kasus'], 0, ',', '.');
+        $cakupanPersen = $statKasus['cakupan_persen_val'];
+
+        $prioritas = \App\Models\PrioritasIntervensi::hitungPrioritas($tahun);
+        $jmlPrioritasTinggi = count($prioritas['kategori_stat']['Tinggi'] ?? []);
+        
+        $totalPuskesmas = \App\Models\Puskesmas::count();
+        $bulanIni = date('n');
+        $pkmReported = \App\Models\KasusPneumonia::where('tahun', $tahun)->where('bulan', $bulanIni)->distinct('puskesmas_id')->count('puskesmas_id');
+        $persentasePelaporan = $totalPuskesmas > 0 ? round(($pkmReported / $totalPuskesmas) * 100, 1) : 0;
+
+        // 2. Visual Charts (Line & Donut)
+        $grafikData = \App\Models\KasusPneumonia::getGrafikDataUtama($tahun);
+        $trenBulanan = $grafikData['tren_cakupan']['values'] ?? array_fill(0, 12, 0);
+        $kasusUmur = $grafikData['kasus_umur']['values'] ?? [0, 0];
+
+        // 3. Leaderboards
+        $rekapanPkm = \App\Models\KasusPneumonia::getAgregasiPerPuskesmas($tahun, null);
+        
+        $peringkatPuskesmas = [];
+        foreach ($rekapanPkm->sortByDesc('kasus') as $pkm) {
+            $peringkatPuskesmas[] = [
+                'nama' => $pkm->puskesmas->nama_puskesmas ?? '-',
+                'kasus' => number_format($pkm->kasus, 0, ',', '.')
+            ];
+        }
+
+        $peringkatCakupan = [];
+        foreach ($rekapanPkm->sortByDesc('cakupan_persen') as $pkm) {
+            $peringkatCakupan[] = [
+                'nama' => $pkm->puskesmas->nama_puskesmas ?? '-',
+                'cakupan' => number_format($pkm->cakupan_persen, 1, ',', '.') . '%'
+            ];
+        }
+
+        $daftarPrioritas = [];
+        foreach ($prioritas['detail_kecamatan'] ?? [] as $kec) {
+            $daftarPrioritas[] = [
+                'kecamatan' => $kec['nama'],
+                'kategori' => $kec['kategori']
+            ];
+        }
+        usort($daftarPrioritas, function($a, $b) {
+            $order = ['Tinggi' => 1, 'Sedang' => 2, 'Rendah' => 3];
+            return ($order[$a['kategori']] ?? 4) <=> ($order[$b['kategori']] ?? 4);
+        });
+
+        return response()->json([
+            'status' => 'success',
+            'tahun' => $tahun,
+            'totalKasus' => $totalKasus,
+            'cakupanPersen' => $cakupanPersen,
+            'jmlPrioritasTinggi' => $jmlPrioritasTinggi,
+            'pkmReported' => $pkmReported,
+            'totalPuskesmas' => $totalPuskesmas,
+            'persentasePelaporan' => $persentasePelaporan,
+            'trenBulanan' => $trenBulanan,
+            'kasusUmur' => $kasusUmur,
+            'peringkatPuskesmas' => $peringkatPuskesmas,
+            'peringkatCakupan' => $peringkatCakupan,
+            'daftarPrioritas' => $daftarPrioritas,
+        ]);
+    }
+
     public function indikator()
     {
         $indikatorTahunan = IndikatorTahunan::orderBy('tahun', 'desc')->get();

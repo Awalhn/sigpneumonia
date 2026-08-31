@@ -49,6 +49,7 @@ Route::middleware(['auth', 'role:superadmin'])->prefix('superadmin')->name('supe
 // Dinkes Routes
 Route::middleware(['auth', 'role:dinkes'])->prefix('dinkes')->name('dinkes.')->group(function () {
     Route::get('/dashboard', [\App\Http\Controllers\DinkesController::class, 'index'])->name('dashboard');
+    Route::get('/api/dashboard', [\App\Http\Controllers\DinkesController::class, 'apiDashboard'])->name('api_dashboard');
     Route::get('/standar-cakupan', [\App\Http\Controllers\DinkesController::class, 'indikator'])->name('indikator');
     Route::post('/standar-cakupan', [\App\Http\Controllers\DinkesController::class, 'storeIndikator'])->name('indikator.store');
     Route::put('/standar-cakupan/{id}', [\App\Http\Controllers\DinkesController::class, 'updateIndikator'])->name('indikator.update');

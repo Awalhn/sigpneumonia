@@ -21,15 +21,24 @@ class IndikatorTahunan extends Model
     public static function getStandarTahun($tahun = null)
     {
         if ($tahun) {
+            // Hanya mencari standar yang TEPAT sama dengan tahun yang diminta
             $record = self::where('tahun', $tahun)->first();
             if ($record && $record->standar !== null) {
                 return (float)$record->standar;
             }
+            
+            // Jika untuk tahun tersebut belum ada, kembalikan 0 (harus input dulu)
+            return 0.0;
         }
 
-        // Fallback ke standar tahun terbaru
+        // Jika tidak ada parameter tahun sama sekali, ambil tahun terbaru di database
         $latest = self::orderBy('tahun', 'desc')->first();
-        return $latest ? (float)$latest->standar : 100.0;
+        if ($latest && $latest->standar !== null) {
+            return (float)$latest->standar;
+        }
+
+        // Fallback mutlak jika tidak ada data sama sekali
+        return 0.0;
     }
 
     /**
