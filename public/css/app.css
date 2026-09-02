@@ -1654,6 +1654,7 @@ button {
 .leaflet-popup-content .popup-stat {
   display: flex;
   justify-content: space-between;
+  gap: 8px;
   padding: var(--space-1) 0;
   border-bottom: 1px solid var(--gray-100);
   font-size: var(--font-size-xs);

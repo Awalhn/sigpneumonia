@@ -934,7 +934,7 @@
                 let extraInfo = '';
                 
                 if (currentLayerType === 'imunisasi') {
-                    labelText = 'Imunisasi Dasar Lengkap';
+                    labelText = 'Persentase Capaian IDL'; // Changed label for clarity
                     valText = kecData && kecData.has_data && kecData.imunisasi !== undefined 
                         ? Number(kecData.imunisasi).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%' 
                         : 'Belum ada data';
@@ -975,11 +975,11 @@
 
                 layer.bindPopup(`
                     <h4>${kecName}</h4>
+                    ${extraInfo}
                     <div class="popup-stat">
                         <span>${labelText}</span>
                         <strong>${valText}</strong>
                     </div>
-                    ${extraInfo}
                 `);
 
                 layer.on('mouseover', function() {
