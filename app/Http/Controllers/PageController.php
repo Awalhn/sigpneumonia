@@ -154,6 +154,7 @@ class PageController extends Controller
         // Inject additional risk factor data (menggunakan tahunFaktor) into marker popups
         $idlPkmDetail = \App\Models\ImunisasiDasarLengkap::getAgregasiDetailPerPuskesmas($tahunFaktor);
         $idlPkm = \App\Models\ImunisasiDasarLengkap::getAgregasiPerPuskesmas($tahunFaktor);
+        $pcvPkmDetail = \App\Models\VaksinasiPcv::getAgregasiDetailPerPuskesmas($tahunFaktor);
         $pcvPkm = \App\Models\VaksinasiPcv::getAgregasiPerPuskesmas($tahunFaktor);
         $asiPkm = \App\Models\AsiEksklusif::getAgregasiPerPuskesmas($tahunFaktor);
         $giziPkm = \App\Models\BalitaGiziBuruk::getAgregasiPerPuskesmas($tahunFaktor);
@@ -162,6 +163,7 @@ class PageController extends Controller
             $pkm->imunisasi = $idlPkm[$pkm->id] ?? null;
             $pkm->imunisasi_detail = $idlPkmDetail[$pkm->id] ?? null;
             $pkm->pcv = $pcvPkm[$pkm->id] ?? null;
+            $pkm->pcv_detail = $pcvPkmDetail[$pkm->id] ?? null;
             $pkm->asi = $asiPkm[$pkm->id] ?? null;
             $pkm->gizi_buruk = $giziPkm[$pkm->id] ?? null;
             
@@ -224,6 +226,7 @@ class PageController extends Controller
             $item['imunisasi'] = $idlKecamatan[$kecName] ?? $idlKecamatan[$normKec] ?? 0;
             $item['imunisasi_detail'] = $idlKecamatanDetail[$kecName] ?? $idlKecamatanDetail[$normKec] ?? null;
             $item['pcv'] = $pcvKecamatan[$kecName] ?? $pcvKecamatan[$normKec] ?? 0;
+            $item['pcv_detail'] = \App\Models\VaksinasiPcv::getAgregasiDetailPerKecamatan($tahun)[$kecName] ?? \App\Models\VaksinasiPcv::getAgregasiDetailPerKecamatan($tahun)[$normKec] ?? null;
             $item['asi'] = $asiKecamatan[$kecName] ?? $asiKecamatan[$normKec] ?? 0;
             $item['gizi_buruk'] = $giziKecamatan[$kecName] ?? $giziKecamatan[$normKec] ?? 0;
             $item['kepadatan'] = isset($kepadatanKecamatan[$kecName]) 
@@ -244,6 +247,7 @@ class PageController extends Controller
 
         $idlPkmDetail = \App\Models\ImunisasiDasarLengkap::getAgregasiDetailPerPuskesmas($tahun);
         $idlPkm = \App\Models\ImunisasiDasarLengkap::getAgregasiPerPuskesmas($tahun);
+        $pcvPkmDetail = \App\Models\VaksinasiPcv::getAgregasiDetailPerPuskesmas($tahun);
         $pcvPkm = \App\Models\VaksinasiPcv::getAgregasiPerPuskesmas($tahun);
         $asiPkm = \App\Models\AsiEksklusif::getAgregasiPerPuskesmas($tahun);
         $giziPkm = \App\Models\BalitaGiziBuruk::getAgregasiPerPuskesmas($tahun);
@@ -253,6 +257,7 @@ class PageController extends Controller
             $pkm->imunisasi = $idlPkm[$pkm->id] ?? null;
             $pkm->imunisasi_detail = $idlPkmDetail[$pkm->id] ?? null;
             $pkm->pcv = $pcvPkm[$pkm->id] ?? null;
+            $pkm->pcv_detail = $pcvPkmDetail[$pkm->id] ?? null;
             $pkm->asi = $asiPkm[$pkm->id] ?? null;
             $pkm->gizi_buruk = $giziPkm[$pkm->id] ?? null;
             
