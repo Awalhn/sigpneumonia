@@ -987,6 +987,19 @@
                     valText = kecData && kecData.has_data && kecData.asi !== undefined 
                         ? Number(kecData.asi).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%' 
                         : 'Belum ada data';
+                        
+                    if (kecData && kecData.has_data && kecData.asi_detail) {
+                        extraInfo = `
+                            <div class="popup-stat">
+                                <span>Jumlah Sasaran Bayi</span>
+                                <strong>${Number(kecData.asi_detail.sasaran).toLocaleString('id-ID')}</strong>
+                            </div>
+                            <div class="popup-stat">
+                                <span>Total Capaian</span>
+                                <strong>${Number(kecData.asi_detail.capaian).toLocaleString('id-ID')}</strong>
+                            </div>
+                        `;
+                    }
                 } else if (currentLayerType === 'gizi_buruk') {
                     labelText = 'Balita Gizi Buruk (Underweight)';
                     valText = kecData && kecData.has_data && kecData.gizi_buruk !== undefined 
@@ -1328,6 +1341,19 @@
                         } else if (currentLayerType === 'asi') {
                             labelText = 'Pemberian ASI Eksklusif';
                             valText = pusk.asi != null ? Number(pusk.asi).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%' : 'Belum ada data';
+                            
+                            if (pusk.asi_detail) {
+                                additionalInfo = `
+                                    <div class="popup-stat">
+                                        <span>Jumlah Sasaran Bayi</span>
+                                        <strong>${Number(pusk.asi_detail.sasaran).toLocaleString('id-ID')}</strong>
+                                    </div>
+                                    <div class="popup-stat">
+                                        <span>Total Capaian</span>
+                                        <strong>${Number(pusk.asi_detail.capaian).toLocaleString('id-ID')}</strong>
+                                    </div>
+                                `;
+                            }
                         } else if (currentLayerType === 'gizi_buruk') {
                             labelText = 'Balita Gizi Buruk (Underweight)';
                             valText = pusk.gizi_buruk != null ? Number(pusk.gizi_buruk).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%' : 'Belum ada data';
