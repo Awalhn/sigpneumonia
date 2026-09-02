@@ -931,11 +931,26 @@
                 let labelText = 'Incidence Rate';
                 let valText = kecData && kecData.has_data ? (kecData.incidence_rate !== undefined ? Number(kecData.incidence_rate).toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : '-') : 'Belum ada data';
 
+                let extraInfo = '';
+                
                 if (currentLayerType === 'imunisasi') {
                     labelText = 'Imunisasi Dasar Lengkap';
                     valText = kecData && kecData.has_data && kecData.imunisasi !== undefined 
                         ? Number(kecData.imunisasi).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%' 
                         : 'Belum ada data';
+                        
+                    if (kecData && kecData.has_data && kecData.imunisasi_detail) {
+                        extraInfo = `
+                            <div class="popup-stat">
+                                <span>Surviving Infant (Sasaran)</span>
+                                <strong>${Number(kecData.imunisasi_detail.sasaran).toLocaleString('id-ID')}</strong>
+                            </div>
+                            <div class="popup-stat">
+                                <span>Total Capaian</span>
+                                <strong>${Number(kecData.imunisasi_detail.capaian).toLocaleString('id-ID')}</strong>
+                            </div>
+                        `;
+                    }
                 } else if (currentLayerType === 'pcv') {
                     labelText = 'Vaksinasi PCV';
                     valText = kecData && kecData.has_data && kecData.pcv !== undefined 
@@ -964,6 +979,7 @@
                         <span>${labelText}</span>
                         <strong>${valText}</strong>
                     </div>
+                    ${extraInfo}
                 `);
 
                 layer.on('mouseover', function() {

@@ -114,6 +114,7 @@ class PageController extends Controller
         $faktorAgregasi = \App\Models\KasusPneumonia::getAgregasiPerKecamatan($tahunFaktor, null);
         $kecamatanFaktor = $faktorAgregasi['kecamatan'] ?? [];
 
+        $idlKecamatanDetail = \App\Models\ImunisasiDasarLengkap::getAgregasiDetailPerKecamatan($tahunFaktor);
         $idlKecamatan = \App\Models\ImunisasiDasarLengkap::getAgregasiPerKecamatan($tahunFaktor);
         $pcvKecamatan = \App\Models\VaksinasiPcv::getAgregasiPerKecamatan($tahunFaktor);
         $asiKecamatan = \App\Models\AsiEksklusif::getAgregasiPerKecamatan($tahunFaktor);
@@ -126,6 +127,7 @@ class PageController extends Controller
         foreach ($kecamatanFaktor as $kecName => &$item) {
             $normKec = strtolower(preg_replace('/[^a-zA-Z0-9]/', '', $kecName));
             $item['imunisasi'] = $idlKecamatan[$kecName] ?? $idlKecamatan[$normKec] ?? 0;
+            $item['imunisasi_detail'] = $idlKecamatanDetail[$kecName] ?? $idlKecamatanDetail[$normKec] ?? null;
             $item['pcv'] = $pcvKecamatan[$kecName] ?? $pcvKecamatan[$normKec] ?? 0;
             $item['asi'] = $asiKecamatan[$kecName] ?? $asiKecamatan[$normKec] ?? 0;
             $item['gizi_buruk'] = $giziKecamatan[$kecName] ?? $giziKecamatan[$normKec] ?? 0;
@@ -205,6 +207,7 @@ class PageController extends Controller
         $cakupan = array_values($kasusAgregasi['cakupan'] ?? []);
 
         // 2. Memanggil Logika Model Indikator Faktor Risiko
+        $idlKecamatanDetail = \App\Models\ImunisasiDasarLengkap::getAgregasiDetailPerKecamatan($tahun);
         $idlKecamatan = \App\Models\ImunisasiDasarLengkap::getAgregasiPerKecamatan($tahun);
         $pcvKecamatan = \App\Models\VaksinasiPcv::getAgregasiPerKecamatan($tahun);
         $asiKecamatan = \App\Models\AsiEksklusif::getAgregasiPerKecamatan($tahun);
@@ -217,6 +220,7 @@ class PageController extends Controller
         foreach ($kecamatan as $kecName => &$item) {
             $normKec = strtolower(preg_replace('/[^a-zA-Z0-9]/', '', $kecName));
             $item['imunisasi'] = $idlKecamatan[$kecName] ?? $idlKecamatan[$normKec] ?? 0;
+            $item['imunisasi_detail'] = $idlKecamatanDetail[$kecName] ?? $idlKecamatanDetail[$normKec] ?? null;
             $item['pcv'] = $pcvKecamatan[$kecName] ?? $pcvKecamatan[$normKec] ?? 0;
             $item['asi'] = $asiKecamatan[$kecName] ?? $asiKecamatan[$normKec] ?? 0;
             $item['gizi_buruk'] = $giziKecamatan[$kecName] ?? $giziKecamatan[$normKec] ?? 0;
