@@ -129,6 +129,7 @@ class PageController extends Controller
             $item['imunisasi'] = $idlKecamatan[$kecName] ?? $idlKecamatan[$normKec] ?? 0;
             $item['imunisasi_detail'] = $idlKecamatanDetail[$kecName] ?? $idlKecamatanDetail[$normKec] ?? null;
             $item['pcv'] = $pcvKecamatan[$kecName] ?? $pcvKecamatan[$normKec] ?? 0;
+            $item['pcv_detail'] = \App\Models\VaksinasiPcv::getAgregasiDetailPerKecamatan($tahunFaktor)[$kecName] ?? \App\Models\VaksinasiPcv::getAgregasiDetailPerKecamatan($tahunFaktor)[$normKec] ?? null;
             $item['asi'] = $asiKecamatan[$kecName] ?? $asiKecamatan[$normKec] ?? 0;
             $item['gizi_buruk'] = $giziKecamatan[$kecName] ?? $giziKecamatan[$normKec] ?? 0;
             $item['kepadatan'] = isset($kepadatanKecamatan[$kecName]) 
