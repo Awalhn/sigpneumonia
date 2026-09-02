@@ -171,7 +171,7 @@ class PuskesmasController extends Controller
             $isFilled = false;
             $isVerified = false;
             if ($puskesmasId) {
-                $isFilled = KasusPneumonia::where('tahun', $tahun)
+                $record = KasusPneumonia::where('tahun', $tahun)
                     ->where('bulan', $b)
                     ->where('puskesmas_id', $puskesmasId)
                     ->where(function($q) {
