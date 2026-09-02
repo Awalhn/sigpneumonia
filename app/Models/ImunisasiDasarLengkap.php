@@ -173,4 +173,25 @@ class ImunisasiDasarLengkap extends Model
             return $sasaran > 0 ? round(($capaian / $sasaran) * 100, 2) : round($items->avg('persentase_idl'), 2);
         });
     }
+    public static function getAgregasiDetailPerPuskesmas($tahun = null, $verifiedOnly = true)
+    {
+        $query = self::query();
+        if ($tahun) {
+            $query->where('tahun', $tahun);
+        }
+        if ($verifiedOnly) {
+            $query->where('is_verified', true);
+        }
+
+        return $query->get()->groupBy('puskesmas_id')->map(function($items) {
+            $capaian = $items->sum('total_capaian');
+            $sasaran = $items->sum('surviving_infant');
+            $persentase = $sasaran > 0 ? round(($capaian / $sasaran) * 100, 2) : round($items->avg('persentase_idl'), 2);
+            return [
+                'sasaran' => $sasaran,
+                'capaian' => $capaian,
+                'persentase' => $persentase
+            ];
+        });
+    }
 }

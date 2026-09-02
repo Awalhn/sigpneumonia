@@ -1017,6 +1017,9 @@
                 radio.checked = true;
                 currentLayerType = radio.value;
                 renderFaktorRisikoMap();
+                if (typeof addPuskesmasMarkersToMap === 'function') {
+                    addPuskesmasMarkersToMap(puskesmasLayerGroups.default, 'faktor');
+                }
             }
         });
     });
@@ -1245,8 +1248,53 @@
                                 </div>
                             </div>
                         `;
-                    } else {
-                        // Pop-up standar Peta 3 & Peta 4
+                    } else if (mapType === 'faktor') {
+                        // Pop-up dinamis mengikuti currentLayerType
+                        let labelText = 'Incidence Rate';
+                        let valText = pusk.incidence_rate != null ? Number(pusk.incidence_rate).toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : 'Belum ada data';
+                        let additionalInfo = '';
+
+                        if (currentLayerType === 'imunisasi') {
+                            labelText = 'Persentase Capaian IDL';
+                            valText = pusk.imunisasi != null ? Number(pusk.imunisasi).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%' : 'Belum ada data';
+                            
+                            if (pusk.imunisasi_detail) {
+                                additionalInfo = `
+                                    <div class="popup-stat">
+                                        <span>Surviving Infant (Sasaran)</span>
+                                        <strong>${Number(pusk.imunisasi_detail.sasaran).toLocaleString('id-ID')}</strong>
+                                    </div>
+                                    <div class="popup-stat">
+                                        <span>Total Capaian</span>
+                                        <strong>${Number(pusk.imunisasi_detail.capaian).toLocaleString('id-ID')}</strong>
+                                    </div>
+                                `;
+                            }
+                        } else if (currentLayerType === 'pcv') {
+                            labelText = 'Vaksinasi PCV';
+                            valText = pusk.pcv != null ? Number(pusk.pcv).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%' : 'Belum ada data';
+                        } else if (currentLayerType === 'asi') {
+                            labelText = 'Pemberian ASI Eksklusif';
+                            valText = pusk.asi != null ? Number(pusk.asi).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%' : 'Belum ada data';
+                        } else if (currentLayerType === 'gizi_buruk') {
+                            labelText = 'Balita Gizi Buruk (Underweight)';
+                            valText = pusk.gizi_buruk != null ? Number(pusk.gizi_buruk).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%' : 'Belum ada data';
+                        } else if (currentLayerType === 'kepadatan') {
+                            labelText = 'Kepadatan Penduduk';
+                            valText = pusk.kepadatan != null ? Math.round(pusk.kepadatan).toLocaleString('id-ID') + ' jiwa/km²' : 'Belum ada data';
+                        }
+
+                        extraContent = `
+                            <div style="font-size: 11px; color: #334155; margin-top: 6px; padding-top: 6px; border-top: 1px solid #e2e8f0;">
+                                ${additionalInfo}
+                                <div class="popup-stat">
+                                    <span>${labelText}</span>
+                                    <strong>${valText}</strong>
+                                </div>
+                            </div>
+                        `;
+                    } else if (mapType === 'prioritas' || mapType === 'default') {
+                        // Pop-up standar Peta 4
                         extraContent = `
                             <div style="font-size: 11px; color: #334155; margin-top: 6px; padding-top: 6px; border-top: 1px solid #e2e8f0;">
                                 <div style="display: flex; justify-content: space-between; margin-bottom: 2px;">
@@ -1301,8 +1349,8 @@
     // Render Marker Puskesmas Pertama Kali
     addPuskesmasMarkersToMap(puskesmasLayerGroups.cakupan, 'cakupan');
     addPuskesmasMarkersToMap(puskesmasLayerGroups.kasus, 'kasus');
-    addPuskesmasMarkersToMap(puskesmasLayerGroups.default, 'default');
-    addPuskesmasMarkersToMap(puskesmasLayerGroups.prioritas, 'default');
+    addPuskesmasMarkersToMap(puskesmasLayerGroups.default, 'faktor');
+    addPuskesmasMarkersToMap(puskesmasLayerGroups.prioritas, 'prioritas');
 
     // ===== AJAX REAL-TIME FILTER LOGIC TERPISAH (TANPA REFRESH HALAMAN) =====
     document.querySelectorAll('.map-filter-form').forEach(form => {
@@ -1366,8 +1414,15 @@
                             kecamatanFaktorData.length = 0;
                             res.kecamatan.forEach(k => kecamatanFaktorData.push(k));
                             
+                            // Also update puskesmas list for markers
+                            puskesmasList.length = 0;
+                            res.puskesmasList.forEach(p => puskesmasList.push(p));
+
                             if (typeof renderFaktorRisikoMap === 'function') renderFaktorRisikoMap();
                             if (typeof renderPrioritasMap === 'function') renderPrioritasMap();
+                            
+                            addPuskesmasMarkersToMap(puskesmasLayerGroups.default, 'faktor');
+                            addPuskesmasMarkersToMap(puskesmasLayerGroups.prioritas, 'prioritas');
                         }
                     }
                 })

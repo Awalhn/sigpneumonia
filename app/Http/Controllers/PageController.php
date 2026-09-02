@@ -152,6 +152,7 @@ class PageController extends Controller
         $puskesmasCakupanList = \App\Models\Puskesmas::getWithCakupanMarkers($tahunCakupan);
 
         // Inject additional risk factor data (menggunakan tahunFaktor) into marker popups
+        $idlPkmDetail = \App\Models\ImunisasiDasarLengkap::getAgregasiDetailPerPuskesmas($tahunFaktor);
         $idlPkm = \App\Models\ImunisasiDasarLengkap::getAgregasiPerPuskesmas($tahunFaktor);
         $pcvPkm = \App\Models\VaksinasiPcv::getAgregasiPerPuskesmas($tahunFaktor);
         $asiPkm = \App\Models\AsiEksklusif::getAgregasiPerPuskesmas($tahunFaktor);
@@ -159,6 +160,7 @@ class PageController extends Controller
 
         foreach ($puskesmasList as $pkm) {
             $pkm->imunisasi = $idlPkm[$pkm->id] ?? null;
+            $pkm->imunisasi_detail = $idlPkmDetail[$pkm->id] ?? null;
             $pkm->pcv = $pcvPkm[$pkm->id] ?? null;
             $pkm->asi = $asiPkm[$pkm->id] ?? null;
             $pkm->gizi_buruk = $giziPkm[$pkm->id] ?? null;
@@ -240,6 +242,7 @@ class PageController extends Controller
         // 4. Data Marker Peta Kasus
         $puskesmasList = \App\Models\Puskesmas::getWithKasusMarkers($tahun, $bulan);
 
+        $idlPkmDetail = \App\Models\ImunisasiDasarLengkap::getAgregasiDetailPerPuskesmas($tahun);
         $idlPkm = \App\Models\ImunisasiDasarLengkap::getAgregasiPerPuskesmas($tahun);
         $pcvPkm = \App\Models\VaksinasiPcv::getAgregasiPerPuskesmas($tahun);
         $asiPkm = \App\Models\AsiEksklusif::getAgregasiPerPuskesmas($tahun);
@@ -248,6 +251,7 @@ class PageController extends Controller
         // Inject additional risk factor data into marker popups
         foreach ($puskesmasList as $pkm) {
             $pkm->imunisasi = $idlPkm[$pkm->id] ?? null;
+            $pkm->imunisasi_detail = $idlPkmDetail[$pkm->id] ?? null;
             $pkm->pcv = $pcvPkm[$pkm->id] ?? null;
             $pkm->asi = $asiPkm[$pkm->id] ?? null;
             $pkm->gizi_buruk = $giziPkm[$pkm->id] ?? null;
