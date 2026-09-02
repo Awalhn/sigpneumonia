@@ -347,6 +347,7 @@ class KasusPneumonia extends Model
                     'kasus_p' => $val['kasus_p'],
                     'kasus_bayi' => $val['kasus_bayi'],
                     'kasus_balita' => $val['kasus_balita'],
+                    'populasi' => $val['populasi'],
                     'incidence_rate' => $irNilai,
                     'has_data' => $hasInputData,
                 ];
