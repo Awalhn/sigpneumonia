@@ -34,6 +34,7 @@ class Puskesmas extends Model
             $pkm->kasus_p = $kasusObj ? (int)$kasusObj->kasus_p : 0;
             $pkm->kasus_bayi = $kasusObj ? (int)$kasusObj->kasus_bayi : 0;
             $pkm->kasus_balita = $kasusObj ? (int)$kasusObj->kasus_balita : 0;
+            $pkm->populasi = $kasusObj ? (int)$kasusObj->populasi : 0;
             $pkm->has_kasus_data = ($pkm->kasus > 0);
 
             // Tambahkan metrik cakupan agar popup peta 2 tidak undefined

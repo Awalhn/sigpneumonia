@@ -940,6 +940,10 @@
                                 <span>Total Kasus Pneumonia</span>
                                 <strong style="color: #e74c3c;">${(kecData.kasus || 0).toLocaleString('id-ID')}</strong>
                             </div>
+                            <div class="popup-stat">
+                                <span>Populasi Balita</span>
+                                <strong>${(kecData.populasi || 0).toLocaleString('id-ID')}</strong>
+                            </div>
                         `;
                     }
                 } else if (currentLayerType === 'imunisasi') {
@@ -1269,6 +1273,10 @@
                                     <div class="popup-stat">
                                         <span>Total Kasus Pneumonia</span>
                                         <strong style="color: #e74c3c;">${(pusk.kasus || 0).toLocaleString('id-ID')}</strong>
+                                    </div>
+                                    <div class="popup-stat">
+                                        <span>Populasi Balita</span>
+                                        <strong>${(pusk.populasi || 0).toLocaleString('id-ID')}</strong>
                                     </div>
                                 `;
                             }
