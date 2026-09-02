@@ -1005,6 +1005,19 @@
                     valText = kecData && kecData.has_data && kecData.gizi_buruk !== undefined 
                         ? Number(kecData.gizi_buruk).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%' 
                         : 'Belum ada data';
+                        
+                    if (kecData && kecData.has_data && kecData.gizi_buruk_detail) {
+                        extraInfo = `
+                            <div class="popup-stat">
+                                <span>Sasaran Balita Diukur</span>
+                                <strong>${Number(kecData.gizi_buruk_detail.sasaran).toLocaleString('id-ID')}</strong>
+                            </div>
+                            <div class="popup-stat">
+                                <span>Total Underweight</span>
+                                <strong>${Number(kecData.gizi_buruk_detail.capaian).toLocaleString('id-ID')}</strong>
+                            </div>
+                        `;
+                    }
                 } else if (currentLayerType === 'kepadatan') {
                     labelText = 'Kepadatan Penduduk';
                     valText = (kecData && kecData.has_data && kecData.kepadatan !== undefined && kecData.kepadatan > 0)
@@ -1357,6 +1370,19 @@
                         } else if (currentLayerType === 'gizi_buruk') {
                             labelText = 'Balita Gizi Buruk (Underweight)';
                             valText = pusk.gizi_buruk != null ? Number(pusk.gizi_buruk).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%' : 'Belum ada data';
+                            
+                            if (pusk.gizi_buruk_detail) {
+                                additionalInfo = `
+                                    <div class="popup-stat">
+                                        <span>Sasaran Balita Diukur</span>
+                                        <strong>${Number(pusk.gizi_buruk_detail.sasaran).toLocaleString('id-ID')}</strong>
+                                    </div>
+                                    <div class="popup-stat">
+                                        <span>Total Underweight</span>
+                                        <strong>${Number(pusk.gizi_buruk_detail.capaian).toLocaleString('id-ID')}</strong>
+                                    </div>
+                                `;
+                            }
                         } else if (currentLayerType === 'kepadatan') {
                             labelText = 'Kepadatan Penduduk';
                             valText = pusk.kepadatan != null ? Math.round(pusk.kepadatan).toLocaleString('id-ID') + ' jiwa/km²' : 'Belum ada data';

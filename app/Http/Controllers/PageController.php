@@ -133,6 +133,7 @@ class PageController extends Controller
             $item['asi'] = $asiKecamatan[$kecName] ?? $asiKecamatan[$normKec] ?? 0;
             $item['asi_detail'] = \App\Models\AsiEksklusif::getAgregasiDetailPerKecamatan($tahunFaktor)[$kecName] ?? \App\Models\AsiEksklusif::getAgregasiDetailPerKecamatan($tahunFaktor)[$normKec] ?? null;
             $item['gizi_buruk'] = $giziKecamatan[$kecName] ?? $giziKecamatan[$normKec] ?? 0;
+            $item['gizi_buruk_detail'] = \App\Models\BalitaGiziBuruk::getAgregasiDetailPerKecamatan($tahunFaktor)[$kecName] ?? \App\Models\BalitaGiziBuruk::getAgregasiDetailPerKecamatan($tahunFaktor)[$normKec] ?? null;
             $item['kepadatan'] = isset($kepadatanKecamatan[$kecName]) 
                 ? (float)$kepadatanKecamatan[$kecName] 
                 : (isset($kepadatanKecamatan[$normKec]) ? (float)$kepadatanKecamatan[$normKec] : 0);
@@ -160,6 +161,7 @@ class PageController extends Controller
         $pcvPkm = \App\Models\VaksinasiPcv::getAgregasiPerPuskesmas($tahunFaktor);
         $asiPkmDetail = \App\Models\AsiEksklusif::getAgregasiDetailPerPuskesmas($tahunFaktor);
         $asiPkm = \App\Models\AsiEksklusif::getAgregasiPerPuskesmas($tahunFaktor);
+        $giziPkmDetail = \App\Models\BalitaGiziBuruk::getAgregasiDetailPerPuskesmas($tahunFaktor);
         $giziPkm = \App\Models\BalitaGiziBuruk::getAgregasiPerPuskesmas($tahunFaktor);
 
         foreach ($puskesmasList as $pkm) {
@@ -170,7 +172,7 @@ class PageController extends Controller
             $pkm->asi = $asiPkm[$pkm->id] ?? null;
             $pkm->asi_detail = $asiPkmDetail[$pkm->id] ?? null;
             $pkm->gizi_buruk = $giziPkm[$pkm->id] ?? null;
-            
+            $pkm->gizi_buruk_detail = $giziPkmDetail[$pkm->id] ?? null;            
             $normKec = strtolower(preg_replace('/[^a-zA-Z0-9]/', '', $pkm->kecamatan));
             $pkm->kepadatan = isset($kepadatanKecamatan[$pkm->kecamatan]) 
                 ? (float)$kepadatanKecamatan[$pkm->kecamatan] 
@@ -234,6 +236,7 @@ class PageController extends Controller
             $item['asi'] = $asiKecamatan[$kecName] ?? $asiKecamatan[$normKec] ?? 0;
             $item['asi_detail'] = \App\Models\AsiEksklusif::getAgregasiDetailPerKecamatan($tahun)[$kecName] ?? \App\Models\AsiEksklusif::getAgregasiDetailPerKecamatan($tahun)[$normKec] ?? null;
             $item['gizi_buruk'] = $giziKecamatan[$kecName] ?? $giziKecamatan[$normKec] ?? 0;
+            $item['gizi_buruk_detail'] = \App\Models\BalitaGiziBuruk::getAgregasiDetailPerKecamatan($tahun)[$kecName] ?? \App\Models\BalitaGiziBuruk::getAgregasiDetailPerKecamatan($tahun)[$normKec] ?? null;
             $item['kepadatan'] = isset($kepadatanKecamatan[$kecName]) 
                 ? (float)$kepadatanKecamatan[$kecName] 
                 : (isset($kepadatanKecamatan[$normKec]) ? (float)$kepadatanKecamatan[$normKec] : 0);
@@ -256,6 +259,7 @@ class PageController extends Controller
         $pcvPkm = \App\Models\VaksinasiPcv::getAgregasiPerPuskesmas($tahun);
         $asiPkmDetail = \App\Models\AsiEksklusif::getAgregasiDetailPerPuskesmas($tahun);
         $asiPkm = \App\Models\AsiEksklusif::getAgregasiPerPuskesmas($tahun);
+        $giziPkmDetail = \App\Models\BalitaGiziBuruk::getAgregasiDetailPerPuskesmas($tahun);
         $giziPkm = \App\Models\BalitaGiziBuruk::getAgregasiPerPuskesmas($tahun);
 
         // Inject additional risk factor data into marker popups
@@ -267,6 +271,7 @@ class PageController extends Controller
             $pkm->asi = $asiPkm[$pkm->id] ?? null;
             $pkm->asi_detail = $asiPkmDetail[$pkm->id] ?? null;
             $pkm->gizi_buruk = $giziPkm[$pkm->id] ?? null;
+            $pkm->gizi_buruk_detail = $giziPkmDetail[$pkm->id] ?? null;
             
             $normKec = strtolower(preg_replace('/[^a-zA-Z0-9]/', '', $pkm->kecamatan));
             $pkm->kepadatan = isset($kepadatanKecamatan[$pkm->kecamatan]) 
