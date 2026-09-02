@@ -56,10 +56,17 @@
                     </td>
                     <td>
                         <div style="display: flex; gap: 0.5rem; align-items: center;">
-                            <a href="{{ route('puskesmas.faktor_risiko.edit', [$tipe, $item['tahun']]) }}" class="btn-aksi btn-aksi-edit" title="Edit Data">
-                                <i class="fas fa-edit"></i>
-                                <span>Edit</span>
-                            </a>
+                            @if($item['is_verified'])
+                                <span class="btn-aksi btn-aksi-locked" title="Data telah diverifikasi dan terkunci" style="cursor: not-allowed;">
+                                    <i class="fas fa-lock"></i>
+                                    <span>Terkunci</span>
+                                </span>
+                            @else
+                                <a href="{{ route('puskesmas.faktor_risiko.edit', [$tipe, $item['tahun']]) }}" class="btn-aksi btn-aksi-edit" title="Edit Data">
+                                    <i class="fas fa-edit"></i>
+                                    <span>Edit</span>
+                                </a>
+                            @endif
                         </div>
                     </td>
                 </tr>
@@ -129,6 +136,10 @@
 }
 .btn-aksi-edit:hover {
     background-color: #2563eb;
+}
+.btn-aksi-locked {
+    background-color: #64748b;
+    opacity: 0.8;
 }
 .status-badge {
     display: inline-flex;

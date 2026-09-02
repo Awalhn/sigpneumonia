@@ -97,14 +97,19 @@ class KasusPneumonia extends Model
     /**
      * Logika Model: Mengambil tren kasus bulanan (Jan-Des) untuk tahun tertentu
      */
-    public static function getTrenKasusBulanan($tahun)
+    public static function getTrenKasusBulanan($tahun, $verifiedOnly = true)
     {
-        $data = self::selectRaw('
+        $query = self::selectRaw('
                 bulan, 
                 SUM(COALESCE(pneumonia_kurang_1_l,0) + COALESCE(pneumonia_kurang_1_p,0) + COALESCE(pneumonia_1_5_l,0) + COALESCE(pneumonia_1_5_p,0) + COALESCE(pneumonia_berat_kurang_1_l,0) + COALESCE(pneumonia_berat_kurang_1_p,0) + COALESCE(pneumonia_berat_1_5_l,0) + COALESCE(pneumonia_berat_1_5_p,0)) as total_kasus
             ')
-            ->where('tahun', $tahun)
-            ->groupBy('bulan')
+            ->where('tahun', $tahun);
+            
+        if ($verifiedOnly) {
+            $query->where('is_verified', true);
+        }
+
+        $data = $query->groupBy('bulan')
             ->get()
             ->keyBy('bulan');
 
@@ -119,15 +124,20 @@ class KasusPneumonia extends Model
     /**
      * Logika Model: Mengambil tren kasus gender (L & P) bulanan (Jan-Des) untuk tahun tertentu
      */
-    public static function getTrenGenderBulanan($tahun)
+    public static function getTrenGenderBulanan($tahun, $verifiedOnly = true)
     {
-        $data = self::selectRaw('
+        $query = self::selectRaw('
                 bulan, 
                 SUM(COALESCE(pneumonia_kurang_1_l,0) + COALESCE(pneumonia_1_5_l,0) + COALESCE(pneumonia_berat_kurang_1_l,0) + COALESCE(pneumonia_berat_1_5_l,0)) as total_l,
                 SUM(COALESCE(pneumonia_kurang_1_p,0) + COALESCE(pneumonia_1_5_p,0) + COALESCE(pneumonia_berat_kurang_1_p,0) + COALESCE(pneumonia_berat_1_5_p,0)) as total_p
             ')
-            ->where('tahun', $tahun)
-            ->groupBy('bulan')
+            ->where('tahun', $tahun);
+            
+        if ($verifiedOnly) {
+            $query->where('is_verified', true);
+        }
+
+        $data = $query->groupBy('bulan')
             ->get()
             ->keyBy('bulan');
 
@@ -146,14 +156,19 @@ class KasusPneumonia extends Model
     /**
      * Logika Model: Mengambil total kasus berdasarkan kelompok umur untuk tahun tertentu
      */
-    public static function getTrenUmurTahunan($tahun)
+    public static function getTrenUmurTahunan($tahun, $verifiedOnly = true)
     {
-        $data = self::selectRaw('
+        $query = self::selectRaw('
                 SUM(COALESCE(pneumonia_kurang_1_l,0) + COALESCE(pneumonia_kurang_1_p,0) + COALESCE(pneumonia_berat_kurang_1_l,0) + COALESCE(pneumonia_berat_kurang_1_p,0)) as kurang_1,
                 SUM(COALESCE(pneumonia_1_5_l,0) + COALESCE(pneumonia_1_5_p,0) + COALESCE(pneumonia_berat_1_5_l,0) + COALESCE(pneumonia_berat_1_5_p,0)) as lebih_1
             ')
-            ->where('tahun', $tahun)
-            ->first();
+            ->where('tahun', $tahun);
+            
+        if ($verifiedOnly) {
+            $query->where('is_verified', true);
+        }
+
+        $data = $query->first();
 
         return [
             'kurang_1' => $data ? (int) $data->kurang_1 : 0,
@@ -164,14 +179,19 @@ class KasusPneumonia extends Model
     /**
      * Logika Model: Mengambil tren jumlah kematian pneumonia pada balita bulanan (Jan-Des)
      */
-    public static function getTrenKematianBulanan($tahun)
+    public static function getTrenKematianBulanan($tahun, $verifiedOnly = true)
     {
-        $data = self::selectRaw('
+        $query = self::selectRaw('
                 bulan, 
                 SUM(COALESCE(jumlah_kematian, 0)) as total_kematian
             ')
-            ->where('tahun', $tahun)
-            ->groupBy('bulan')
+            ->where('tahun', $tahun);
+            
+        if ($verifiedOnly) {
+            $query->where('is_verified', true);
+        }
+
+        $data = $query->groupBy('bulan')
             ->get()
             ->keyBy('bulan');
 
@@ -198,13 +218,16 @@ class KasusPneumonia extends Model
     /**
      * Logika Model: Menghitung Total Kasus Keseluruhan di Kabupaten Jember
      */
-    public static function getTotalKasusKeseluruhan($tahun = null, $bulan = null)
+    public static function getTotalKasusKeseluruhan($tahun = null, $bulan = null, $verifiedOnly = true)
     {
         return self::when($tahun, function ($q, $tahun) {
                 return $q->where('tahun', $tahun);
             })
             ->when($bulan, function ($q, $bulan) {
                 return $q->where('bulan', $bulan);
+            })
+            ->when($verifiedOnly, function ($q) {
+                return $q->where('is_verified', true);
             })
             ->selectRaw('SUM(COALESCE(pneumonia_kurang_1_l,0) + COALESCE(pneumonia_kurang_1_p,0) + COALESCE(pneumonia_1_5_l,0) + COALESCE(pneumonia_1_5_p,0) + COALESCE(pneumonia_berat_kurang_1_l,0) + COALESCE(pneumonia_berat_kurang_1_p,0) + COALESCE(pneumonia_berat_1_5_l,0) + COALESCE(pneumonia_berat_1_5_p,0)) as total')
             ->value('total') ?? 0;
@@ -215,7 +238,7 @@ class KasusPneumonia extends Model
      * Menghitung total kasus, breakdown gender (L/P), dan breakdown usia (<1 Thn / 1-5 Thn) dari database.
      * Dapat disaring berdasarkan parameter Tahun dan Bulan.
      */
-    public static function getAgregasiPerPuskesmas($tahun = null, $bulan = null)
+    public static function getAgregasiPerPuskesmas($tahun = null, $bulan = null, $verifiedOnly = true)
     {
         $records = self::with('puskesmas')
             ->when($tahun, function ($q, $tahun) {
@@ -223,6 +246,9 @@ class KasusPneumonia extends Model
             })
             ->when($bulan, function ($q, $bulan) {
                 return $q->where('bulan', $bulan);
+            })
+            ->when($verifiedOnly, function ($q) {
+                return $q->where('is_verified', true);
             })
             ->selectRaw('puskesmas_id, 
                 SUM(COALESCE(pneumonia_kurang_1_l,0) + COALESCE(pneumonia_kurang_1_p,0) + COALESCE(pneumonia_1_5_l,0) + COALESCE(pneumonia_1_5_p,0) + COALESCE(pneumonia_berat_kurang_1_l,0) + COALESCE(pneumonia_berat_kurang_1_p,0) + COALESCE(pneumonia_berat_1_5_l,0) + COALESCE(pneumonia_berat_1_5_p,0)) as kasus,
@@ -265,14 +291,14 @@ class KasusPneumonia extends Model
      * Menggabungkan & menjumlahkan secara akumulatif (+=) data beberapa Puskesmas
      * yang berada di bawah kecamatan yang sama. Dapat disaring berdasarkan Tahun dan Bulan.
      */
-    public static function getAgregasiPerKecamatan($tahun = null, $bulan = null)
+    public static function getAgregasiPerKecamatan($tahun = null, $bulan = null, $verifiedOnly = true)
     {
         $kecamatan = [];
         $cakupan = [];
 
         try {
             // 1. Ambil data agregasi per Puskesmas milik KasusPneumonia (sesuai filter tahun & bulan)
-            $kasusData = self::getAgregasiPerPuskesmas($tahun, $bulan);
+            $kasusData = self::getAgregasiPerPuskesmas($tahun, $bulan, $verifiedOnly);
 
             // 2. Akumulasi penjumlahan data Kasus Pneumonia per Kecamatan
             $kecMap = [];
@@ -348,7 +374,7 @@ class KasusPneumonia extends Model
      * Logika Model: Agregasi Rekapan Tahunan per Puskesmas (Seluruh 12 Bulan dalam 1 Tahun)
      * Menjumlahkan akumulasi seluruh bulan (Januari - Desember) untuk setiap indikator Puskesmas.
      */
-    public static function getRekapanTahunanPerPuskesmas($tahun, $bulan = null, $kecamatan = null, $puskesmas_id = null)
+    public static function getRekapanTahunanPerPuskesmas($tahun, $bulan = null, $kecamatan = null, $puskesmas_id = null, $verifiedOnly = true)
     {
         // Memuat daftar Puskesmas yang diurutkan berdasarkan kecamatan dan nama puskesmas
         $queryPuskesmas = Puskesmas::orderBy('kecamatan', 'asc')->orderBy('nama_puskesmas', 'asc');
@@ -364,6 +390,9 @@ class KasusPneumonia extends Model
         $queryRecords = self::where('tahun', $tahun);
         if ($bulan) {
             $queryRecords->where('bulan', $bulan);
+        }
+        if ($verifiedOnly) {
+            $queryRecords->where('is_verified', true);
         }
         $records = $queryRecords->get()->groupBy('puskesmas_id');
 
@@ -443,10 +472,10 @@ class KasusPneumonia extends Model
     /**
      * Logika Model: Agregasi Rekapan Tahunan Per Kecamatan
      */
-    public static function getRekapanTahunanPerKecamatan($tahun, $bulan = null)
+    public static function getRekapanTahunanPerKecamatan($tahun, $bulan = null, $verifiedOnly = true)
     {
         // Ambil rekapan per puskesmas
-        $rekapanPuskesmas = self::getRekapanTahunanPerPuskesmas($tahun, $bulan);
+        $rekapanPuskesmas = self::getRekapanTahunanPerPuskesmas($tahun, $bulan, null, null, $verifiedOnly);
         
         $rekapanKecamatan = [];
 
@@ -515,14 +544,18 @@ class KasusPneumonia extends Model
     /**
      * Logika Model: Agregasi Rekapan Tahunan untuk 1 Puskesmas Spesifik
      */
-    public static function getRekapanTahunanPuskesmasId($tahun, $puskesmasId)
+    public static function getRekapanTahunanPuskesmasId($tahun, $puskesmasId, $verifiedOnly = true)
     {
         $pkm = Puskesmas::find($puskesmasId);
         if (!$pkm) return null;
 
-        $pkmRecords = self::where('tahun', $tahun)
-            ->where('puskesmas_id', $puskesmasId)
-            ->get();
+        $query = self::where('tahun', $tahun)
+            ->where('puskesmas_id', $puskesmasId);
+            
+        if ($verifiedOnly) {
+            $query->where('is_verified', true);
+        }
+        $pkmRecords = $query->get();
 
         // Memuat acuan populasi balita & target penemuan master data untuk puskesmas ini
         $populasiMaster = PopulasiBalita::where('tahun', $tahun)->where('puskesmas_id', $puskesmasId)->value('populasi_balita') ?? 0;
@@ -588,14 +621,14 @@ class KasusPneumonia extends Model
     /**
      * Logika Model: Mengambil rangkuman data grafik utama yang digunakan bersama oleh Beranda & Laporan
      */
-    public static function getGrafikDataUtama($tahun)
+    public static function getGrafikDataUtama($tahun, $verifiedOnly = true)
     {
-        $trenBulanan = self::getTrenKasusBulanan($tahun);
-        $trenGenderBulanan = self::getTrenGenderBulanan($tahun);
-        $trenKematian = self::getTrenKematianBulanan($tahun);
-        $trenUmurTahunan = self::getTrenUmurTahunan($tahun);
+        $trenBulanan = self::getTrenKasusBulanan($tahun, $verifiedOnly);
+        $trenGenderBulanan = self::getTrenGenderBulanan($tahun, $verifiedOnly);
+        $trenKematian = self::getTrenKematianBulanan($tahun, $verifiedOnly);
+        $trenUmurTahunan = self::getTrenUmurTahunan($tahun, $verifiedOnly);
 
-        $rekapanPuskesmas = self::getRekapanTahunanPerPuskesmas($tahun);
+        $rekapanPuskesmas = self::getRekapanTahunanPerPuskesmas($tahun, null, null, null, $verifiedOnly);
         $labelsCakupan = [];
         $valuesCakupan = [];
         $valuesLaki = [];
@@ -614,7 +647,7 @@ class KasusPneumonia extends Model
         }
         $standarTarget = \App\Models\IndikatorTahunan::getStandarTahun($tahun);
 
-        $rekapanKecamatan = self::getRekapanTahunanPerKecamatan($tahun);
+        $rekapanKecamatan = self::getRekapanTahunanPerKecamatan($tahun, null, $verifiedOnly);
         $labelsKecamatan = [];
         $valuesCakupanKec = [];
         $valuesLakiKec = [];
@@ -676,9 +709,9 @@ class KasusPneumonia extends Model
     /**
      * Logika Model: Menghitung statistik beranda (total kasus, target, populasi, cakupan, IR)
      */
-    public static function getStatistikBeranda($tahun)
+    public static function getStatistikBeranda($tahun, $verifiedOnly = true)
     {
-        $totalKasusCount = self::getTotalKasusKeseluruhan($tahun);
+        $totalKasusCount = self::getTotalKasusKeseluruhan($tahun, null, $verifiedOnly);
         $totalTarget = \App\Models\TargetPenemuanKasus::where('tahun', $tahun)->sum('target_penemuan') ?? 0;
         $totalPopulasi = \App\Models\PopulasiBalita::where('tahun', $tahun)->sum('populasi_balita') ?? 0;
 

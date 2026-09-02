@@ -169,6 +169,7 @@ class PuskesmasController extends Controller
         $bulanList = [];
         for ($b = 1; $b <= 12; $b++) {
             $isFilled = false;
+            $isVerified = false;
             if ($puskesmasId) {
                 $isFilled = KasusPneumonia::where('tahun', $tahun)
                     ->where('bulan', $b)
@@ -184,7 +185,11 @@ class PuskesmasController extends Controller
                           ->orWhereNotNull('pneumonia_berat_1_5_p')
                           ->orWhereNotNull('target_penemuan_kasus_pneumonia');
                     })
-                    ->exists();
+                    ->first();
+                if ($record) {
+                    $isFilled = true;
+                    $isVerified = $record->is_verified;
+                }
             }
 
             // Cek status deadline pengisian kasus bulan ini untuk Puskesmas
@@ -194,6 +199,7 @@ class PuskesmasController extends Controller
                 'bulan_num' => $b,
                 'bulan_name' => $monthNames[$b],
                 'status' => $isFilled ? 'Lengkap' : 'Belum Lengkap',
+                'is_verified' => $isVerified,
                 'deadline_info' => $deadlineInfo,
             ];
         }
@@ -207,8 +213,8 @@ class PuskesmasController extends Controller
         $user = auth()->user();
         $puskesmasId = $user->puskesmas_id;
 
-        // Memanggil logika agregasi model KasusPneumonia untuk 1 Puskesmas spesifik
-        $rekapanData = KasusPneumonia::getRekapanTahunanPuskesmasId($tahun, $puskesmasId);
+        // Memanggil logika agregasi model KasusPneumonia untuk 1 Puskesmas spesifik (Sertakan semua data, baik verified maupun pending)
+        $rekapanData = KasusPneumonia::getRekapanTahunanPuskesmasId($tahun, $puskesmasId, false);
 
         return view('puskesmas.kasus_pneumonia_rekapan', compact('tahun', 'rekapanData'));
     }
@@ -243,6 +249,12 @@ class PuskesmasController extends Controller
             ->where('puskesmas_id', $puskesmas->id)
             ->value('target_penemuan');
 
+        // Skenario 2: Blokir Akses Edit Jika Sudah Diverifikasi
+        if ($record && $record->is_verified) {
+            return redirect()->route('puskesmas.kasus_pneumonia.bulan', $tahun)
+                ->withErrors(['error' => 'Data untuk bulan ini telah diverifikasi oleh Dinkes dan terkunci (tidak dapat diubah).']);
+        }
+
         return view('puskesmas.kasus_pneumonia_edit', compact('tahun', 'bulan', 'namaBulan', 'puskesmas', 'record', 'deadlineInfo', 'populasiMaster', 'targetMaster'));
     }
 
@@ -259,6 +271,12 @@ class PuskesmasController extends Controller
         $deadlineInfo = \App\Models\PengaturanDeadline::checkDeadlineStatus($tahun, $bulan, 'kasus');
         if ($deadlineInfo['is_locked']) {
             return redirect()->back()->withErrors(['error' => 'Akses pengisian data untuk periode ini telah ditutup karena melewati batas waktu (deadline). Silakan hubungi Admin Dinkes.']);
+        }
+
+        // Skenario 2: Blokir Update Jika Sudah Diverifikasi
+        $existingRecord = KasusPneumonia::where('tahun', $tahun)->where('bulan', $bulan)->where('puskesmas_id', $puskesmas->id)->first();
+        if ($existingRecord && $existingRecord->is_verified) {
+            abort(403, 'Aksi ditolak. Data telah diverifikasi dan terkunci.');
         }
 
         $request->validate([
@@ -313,37 +331,51 @@ class PuskesmasController extends Controller
         $periodeList = [];
         foreach ($allYears as $y) {
             $isFilled = false;
+            $isVerified = false;
             if ($puskesmasId) {
                 if ($tipe === 'imunisasi' || $tipe === 'pcv') {
-                    $isFilled = $model::where('tahun', $y)
+                    $record = $model::where('tahun', $y)
                         ->where('puskesmas_id', $puskesmasId)
                         ->where(function($q) {
                             $q->whereNotNull('surviving_infant')
                               ->orWhereNotNull('total_capaian');
                         })
-                        ->exists();
+                        ->first();
+                    if ($record) {
+                        $isFilled = true;
+                        $isVerified = $record->is_verified;
+                    }
                 } else if ($tipe === 'asi') {
-                    $isFilled = AsiEksklusif::where('tahun', $y)
+                    $recordAsi = AsiEksklusif::where('tahun', $y)
                         ->where('puskesmas_id', $puskesmasId)
                         ->where(function($q) {
                             $q->whereNotNull('jumlah_sasaran')
                               ->orWhereNotNull('total_capaian');
                         })
-                        ->exists();
+                        ->first();
+                    if ($recordAsi) {
+                        $isFilled = true;
+                        $isVerified = $recordAsi->is_verified;
+                    }
                 } else if ($tipe === 'gizi_buruk') {
-                    $isFilled = BalitaGiziBuruk::where('tahun', $y)
+                    $recordGizi = BalitaGiziBuruk::where('tahun', $y)
                         ->where('puskesmas_id', $puskesmasId)
                         ->where(function($q) {
                             $q->whereNotNull('jumlah_sasaran')
                               ->orWhereNotNull('total_underweight');
                         })
-                        ->exists();
+                        ->first();
+                    if ($recordGizi) {
+                        $isFilled = true;
+                        $isVerified = $recordGizi->is_verified;
+                    }
                 }
             }
 
             $periodeList[] = [
                 'tahun' => $y,
                 'status' => $isFilled ? 'Lengkap' : 'Belum Lengkap',
+                'is_verified' => $isVerified,
             ];
         }
 
@@ -367,6 +399,12 @@ class PuskesmasController extends Controller
             'puskesmas_id' => $puskesmas->id,
         ]);
 
+        // Skenario 2: Blokir Akses Edit Jika Sudah Diverifikasi
+        if ($record && $record->is_verified) {
+            return redirect()->route('puskesmas.faktor_risiko', $tipe)
+                ->withErrors(['error' => 'Data untuk periode ini telah diverifikasi oleh Dinkes dan terkunci (tidak dapat diubah).']);
+        }
+
         return view('puskesmas.faktor_risiko_edit', compact('tipe', 'title', 'tahun', 'puskesmas', 'record'));
     }
 
@@ -380,6 +418,12 @@ class PuskesmasController extends Controller
         }
 
         $model = $this->getFaktorRisikoModel($tipe);
+
+        // Skenario 2: Blokir Update Jika Sudah Diverifikasi
+        $existingRecord = $model::where('tahun', $tahun)->where('puskesmas_id', $puskesmas->id)->first();
+        if ($existingRecord && $existingRecord->is_verified) {
+            abort(403, 'Aksi ditolak. Data telah diverifikasi dan terkunci.');
+        }
 
         if ($tipe === 'imunisasi' || $tipe === 'pcv') {
             $s = $request->filled('surviving_infant') ? (int)$request->surviving_infant : null;

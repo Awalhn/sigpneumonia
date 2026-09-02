@@ -738,8 +738,8 @@ class DinkesController extends Controller
     // Data Kasus - Kasus Pneumonia pada Balita (Rekapan Tahunan Akumulasi 12 Bulan)
     public function rekapanKasusPneumoniaTahun($tahun)
     {
-        // Memanggil logika agregasi model KasusPneumonia untuk mendapatkan rekapan 1 tahun penuh
-        $rekapanData = KasusPneumonia::getRekapanTahunanPerPuskesmas($tahun);
+        // Memanggil logika agregasi model KasusPneumonia untuk mendapatkan rekapan 1 tahun penuh (Tampilkan semua data)
+        $rekapanData = KasusPneumonia::getRekapanTahunanPerPuskesmas($tahun, null, null, null, false);
 
         return view('dinkes.kasus_pneumonia_rekapan', compact('tahun', 'rekapanData'));
     }

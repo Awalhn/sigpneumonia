@@ -47,10 +47,10 @@ class LaporanController extends Controller
             }
         } else {
             $puskesmasList = \App\Models\Puskesmas::orderBy('kecamatan', 'asc')->orderBy('nama_puskesmas', 'asc')->get();
-            $idlRecords = \App\Models\ImunisasiDasarLengkap::where('tahun', $tahun)->get()->keyBy('puskesmas_id');
-            $asiRecords = \App\Models\AsiEksklusif::where('tahun', $tahun)->get()->keyBy('puskesmas_id');
-            $pcvRecords = \App\Models\VaksinasiPcv::where('tahun', $tahun)->get()->keyBy('puskesmas_id');
-            $giziRecords = \App\Models\BalitaGiziBuruk::where('tahun', $tahun)->get()->keyBy('puskesmas_id');
+            $idlRecords = \App\Models\ImunisasiDasarLengkap::where('tahun', $tahun)->where('is_verified', true)->get()->keyBy('puskesmas_id');
+            $asiRecords = \App\Models\AsiEksklusif::where('tahun', $tahun)->where('is_verified', true)->get()->keyBy('puskesmas_id');
+            $pcvRecords = \App\Models\VaksinasiPcv::where('tahun', $tahun)->where('is_verified', true)->get()->keyBy('puskesmas_id');
+            $giziRecords = \App\Models\BalitaGiziBuruk::where('tahun', $tahun)->where('is_verified', true)->get()->keyBy('puskesmas_id');
             $kepadatanRecords = \App\Models\KepadatanPenduduk::where('tahun', $tahun)->get()->keyBy('kecamatan');
             
             foreach ($puskesmasList as $pkm) {

@@ -39,12 +39,15 @@ class ImunisasiDasarLengkap extends Model
      * Menghitung persentase berbobot berdasarkan Total Capaian dibagi Total Sasaran (Surviving Infant)
      * akumulatif seluruh puskesmas di bawah kecamatan yang sama (selaras dengan Excel & QGIS).
      */
-    public static function getAgregasiPerKecamatan($tahun = null)
+    public static function getAgregasiPerKecamatan($tahun = null, $verifiedOnly = true)
     {
         // 1. Ambil data record IDL sesuai filter tahun
         $query = self::with('puskesmas');
         if ($tahun) {
             $query->where('tahun', $tahun);
+        }
+        if ($verifiedOnly) {
+            $query->where('is_verified', true);
         }
         $records = $query->get();
 
@@ -85,11 +88,14 @@ class ImunisasiDasarLengkap extends Model
         return $result;
     }
 
-    public static function getAgregasiDetailPerKecamatan($tahun = null)
+    public static function getAgregasiDetailPerKecamatan($tahun = null, $verifiedOnly = true)
     {
         $query = self::with('puskesmas');
         if ($tahun) {
             $query->where('tahun', $tahun);
+        }
+        if ($verifiedOnly) {
+            $query->where('is_verified', true);
         }
         $records = $query->get();
 
@@ -135,9 +141,13 @@ class ImunisasiDasarLengkap extends Model
     /**
      * Logika Model: Menghitung nilai rata-rata persentase tahunan untuk ditampilkan di Beranda
      */
-    public static function getRataRataTahunan($tahun)
+    public static function getRataRataTahunan($tahun, $verifiedOnly = true)
     {
-        $avg = self::where('tahun', $tahun)->avg('persentase_idl');
+        $query = self::where('tahun', $tahun);
+        if ($verifiedOnly) {
+            $query->where('is_verified', true);
+        }
+        $avg = $query->avg('persentase_idl');
         if ($avg !== null && $avg > 0) {
             return round($avg, 1) . '%';
         }
@@ -147,11 +157,14 @@ class ImunisasiDasarLengkap extends Model
     /**
      * Logika Model: Agregasi Persentase Imunisasi Dasar Lengkap per Puskesmas
      */
-    public static function getAgregasiPerPuskesmas($tahun = null)
+    public static function getAgregasiPerPuskesmas($tahun = null, $verifiedOnly = true)
     {
         $query = self::query();
         if ($tahun) {
             $query->where('tahun', $tahun);
+        }
+        if ($verifiedOnly) {
+            $query->where('is_verified', true);
         }
 
         return $query->get()->groupBy('puskesmas_id')->map(function($items) {
