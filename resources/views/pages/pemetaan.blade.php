@@ -933,7 +933,16 @@
 
                 let extraInfo = '';
                 
-                if (currentLayerType === 'imunisasi') {
+                if (currentLayerType === 'incidence' || currentLayerType === 'incidence_rate' || !currentLayerType) {
+                    if (kecData && kecData.has_data && kecData.kasus !== undefined) {
+                        extraInfo = `
+                            <div class="popup-stat">
+                                <span>Total Kasus Pneumonia</span>
+                                <strong style="color: #e74c3c;">${(kecData.kasus || 0).toLocaleString('id-ID')}</strong>
+                            </div>
+                        `;
+                    }
+                } else if (currentLayerType === 'imunisasi') {
                     labelText = 'Persentase Capaian IDL'; // Changed label for clarity
                     valText = kecData && kecData.has_data && kecData.imunisasi !== undefined 
                         ? Number(kecData.imunisasi).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%' 
@@ -1254,7 +1263,16 @@
                         let valText = pusk.incidence_rate != null ? Number(pusk.incidence_rate).toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : 'Belum ada data';
                         let additionalInfo = '';
 
-                        if (currentLayerType === 'imunisasi') {
+                        if (currentLayerType === 'incidence' || currentLayerType === 'incidence_rate' || !currentLayerType || currentLayerType === 'kasus') { // default
+                            if (pusk.kasus !== undefined) {
+                                additionalInfo = `
+                                    <div class="popup-stat">
+                                        <span>Total Kasus Pneumonia</span>
+                                        <strong style="color: #e74c3c;">${(pusk.kasus || 0).toLocaleString('id-ID')}</strong>
+                                    </div>
+                                `;
+                            }
+                        } else if (currentLayerType === 'imunisasi') {
                             labelText = 'Persentase Capaian IDL';
                             valText = pusk.imunisasi != null ? Number(pusk.imunisasi).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%' : 'Belum ada data';
                             
