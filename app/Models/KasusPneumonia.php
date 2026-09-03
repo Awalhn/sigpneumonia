@@ -302,6 +302,22 @@ class KasusPneumonia extends Model
 
             // 2. Akumulasi penjumlahan data Kasus Pneumonia per Kecamatan
             $kecMap = [];
+            
+            // Inisialisasi semua kecamatan dari master Puskesmas agar tidak ada daerah kosong pada peta
+            $semuaKecamatan = Puskesmas::select('kecamatan')->distinct()->pluck('kecamatan');
+            foreach ($semuaKecamatan as $kecName) {
+                $kecMap[$kecName] = [
+                    'nama' => $kecName,
+                    'kasus' => 0,
+                    'kasus_l' => 0,
+                    'kasus_p' => 0,
+                    'kasus_bayi' => 0,
+                    'kasus_balita' => 0,
+                    'target' => 0,
+                    'populasi' => 0,
+                ];
+            }
+
             foreach ($kasusData as $kd) {
                 if ($kd->puskesmas && $kd->puskesmas->kecamatan) {
                     $kecName = $kd->puskesmas->kecamatan;

@@ -865,7 +865,8 @@
     }
 
     function getFaktorRisikoColor(kecData, type) {
-        if (!kecData || !kecData.has_data) return '#cbd5e1';
+        if (!kecData) return '#cbd5e1';
+        if (type === 'incidence' && !kecData.has_data) return '#cbd5e1';
 
         let valuesArray = [];
         let val = 0;
@@ -948,11 +949,11 @@
                     }
                 } else if (currentLayerType === 'imunisasi') {
                     labelText = 'Persentase Capaian IDL'; // Changed label for clarity
-                    valText = kecData && kecData.has_data && kecData.imunisasi !== undefined 
+                    valText = kecData && kecData.imunisasi !== undefined && kecData.imunisasi > 0
                         ? Number(kecData.imunisasi).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%' 
                         : 'Belum ada data';
                         
-                    if (kecData && kecData.has_data && kecData.imunisasi_detail) {
+                    if (kecData && kecData.imunisasi_detail && kecData.imunisasi > 0) {
                         extraInfo = `
                             <div class="popup-stat">
                                 <span>Surviving Infant (Sasaran)</span>
@@ -966,11 +967,11 @@
                     }
                 } else if (currentLayerType === 'pcv') {
                     labelText = 'Vaksinasi PCV';
-                    valText = kecData && kecData.has_data && kecData.pcv !== undefined 
+                    valText = kecData && kecData.pcv !== undefined && kecData.pcv > 0
                         ? Number(kecData.pcv).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%' 
                         : 'Belum ada data';
                         
-                    if (kecData && kecData.has_data && kecData.pcv_detail) {
+                    if (kecData && kecData.pcv_detail && kecData.pcv > 0) {
                         extraInfo = `
                             <div class="popup-stat">
                                 <span>Surviving Infant (Sasaran)</span>
@@ -984,11 +985,11 @@
                     }
                 } else if (currentLayerType === 'asi') {
                     labelText = 'Pemberian ASI Eksklusif';
-                    valText = kecData && kecData.has_data && kecData.asi !== undefined 
+                    valText = kecData && kecData.asi !== undefined && kecData.asi > 0
                         ? Number(kecData.asi).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%' 
                         : 'Belum ada data';
                         
-                    if (kecData && kecData.has_data && kecData.asi_detail) {
+                    if (kecData && kecData.asi_detail && kecData.asi > 0) {
                         extraInfo = `
                             <div class="popup-stat">
                                 <span>Jumlah Sasaran Bayi</span>
@@ -1002,11 +1003,11 @@
                     }
                 } else if (currentLayerType === 'gizi_buruk') {
                     labelText = 'Balita Gizi Buruk (Underweight)';
-                    valText = kecData && kecData.has_data && kecData.gizi_buruk !== undefined 
+                    valText = kecData && kecData.gizi_buruk !== undefined && kecData.gizi_buruk > 0
                         ? Number(kecData.gizi_buruk).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%' 
                         : 'Belum ada data';
                         
-                    if (kecData && kecData.has_data && kecData.gizi_buruk_detail) {
+                    if (kecData && kecData.gizi_buruk_detail && kecData.gizi_buruk > 0) {
                         extraInfo = `
                             <div class="popup-stat">
                                 <span>Sasaran Balita Diukur</span>
@@ -1020,7 +1021,7 @@
                     }
                 } else if (currentLayerType === 'kepadatan') {
                     labelText = 'Kepadatan Penduduk';
-                    valText = (kecData && kecData.has_data && kecData.kepadatan !== undefined && kecData.kepadatan > 0)
+                    valText = (kecData && kecData.kepadatan !== undefined && kecData.kepadatan > 0)
                         ? Math.round(kecData.kepadatan).toLocaleString('id-ID') + ' jiwa/km²'
                         : 'Belum ada data';
                 }
