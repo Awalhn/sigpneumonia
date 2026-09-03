@@ -899,42 +899,109 @@ document.getElementById('selectAgregasi2').addEventListener('change', function()
                 let labelText = 'Incidence Rate';
                 let valText = kecData && kecData.has_data ? (kecData.incidence_rate !== undefined ? Number(kecData.incidence_rate).toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : '-') : 'Belum ada data';
 
-                if (currentLayerType === 'imunisasi') {
-                    labelText = 'Imunisasi Dasar Lengkap';
+                let extraInfo = '';
+                
+                if (currentLayerType === 'incidence' || currentLayerType === 'incidence_rate' || !currentLayerType) {
+                    if (kecData && kecData.has_data && kecData.kasus !== undefined) {
+                        extraInfo = `
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 12px; color: #475569;">
+                                <span>Total Kasus Pneumonia</span>
+                                <strong style="color: #e74c3c; font-weight: 700;">${(kecData.kasus || 0).toLocaleString('id-ID')}</strong>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 12px; color: #475569;">
+                                <span>Populasi Balita</span>
+                                <strong style="font-weight: 700; color: #0f172a;">${(kecData.populasi || 0).toLocaleString('id-ID')}</strong>
+                            </div>
+                        `;
+                    }
+                } else if (currentLayerType === 'imunisasi') {
+                    labelText = 'Persentase Capaian IDL';
                     valText = kecData && kecData.imunisasi !== undefined && kecData.imunisasi > 0
                         ? Number(kecData.imunisasi).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%' 
                         : 'Belum ada data';
+                        
+                    if (kecData && kecData.imunisasi_detail && kecData.imunisasi > 0) {
+                        extraInfo = `
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 12px; color: #475569;">
+                                <span>Surviving Infant (Sasaran)</span>
+                                <strong style="font-weight: 700; color: #0f172a;">${Number(kecData.imunisasi_detail.sasaran).toLocaleString('id-ID')}</strong>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 12px; color: #475569;">
+                                <span>Total Capaian</span>
+                                <strong style="font-weight: 700; color: #0f172a;">${Number(kecData.imunisasi_detail.capaian).toLocaleString('id-ID')}</strong>
+                            </div>
+                        `;
+                    }
                 } else if (currentLayerType === 'pcv') {
                     labelText = 'Vaksinasi PCV';
                     valText = kecData && kecData.pcv !== undefined && kecData.pcv > 0
                         ? Number(kecData.pcv).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%' 
                         : 'Belum ada data';
+                        
+                    if (kecData && kecData.pcv_detail && kecData.pcv > 0) {
+                        extraInfo = `
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 12px; color: #475569;">
+                                <span>Surviving Infant (Sasaran)</span>
+                                <strong style="font-weight: 700; color: #0f172a;">${Number(kecData.pcv_detail.sasaran).toLocaleString('id-ID')}</strong>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 12px; color: #475569;">
+                                <span>Total Capaian</span>
+                                <strong style="font-weight: 700; color: #0f172a;">${Number(kecData.pcv_detail.capaian).toLocaleString('id-ID')}</strong>
+                            </div>
+                        `;
+                    }
                 } else if (currentLayerType === 'asi') {
                     labelText = 'Pemberian ASI Eksklusif';
                     valText = kecData && kecData.asi !== undefined && kecData.asi > 0
                         ? Number(kecData.asi).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%' 
                         : 'Belum ada data';
+                        
+                    if (kecData && kecData.asi_detail && kecData.asi > 0) {
+                        extraInfo = `
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 12px; color: #475569;">
+                                <span>Jumlah Sasaran Bayi</span>
+                                <strong style="font-weight: 700; color: #0f172a;">${Number(kecData.asi_detail.sasaran).toLocaleString('id-ID')}</strong>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 12px; color: #475569;">
+                                <span>Total Capaian</span>
+                                <strong style="font-weight: 700; color: #0f172a;">${Number(kecData.asi_detail.capaian).toLocaleString('id-ID')}</strong>
+                            </div>
+                        `;
+                    }
                 } else if (currentLayerType === 'gizi_buruk') {
                     labelText = 'Balita Gizi Buruk (Underweight)';
                     valText = kecData && kecData.gizi_buruk !== undefined && kecData.gizi_buruk > 0
                         ? Number(kecData.gizi_buruk).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%' 
                         : 'Belum ada data';
+                        
+                    if (kecData && kecData.gizi_buruk_detail && kecData.gizi_buruk > 0) {
+                        extraInfo = `
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 12px; color: #475569;">
+                                <span>Sasaran Balita Diukur</span>
+                                <strong style="font-weight: 700; color: #0f172a;">${Number(kecData.gizi_buruk_detail.sasaran).toLocaleString('id-ID')}</strong>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 12px; color: #475569;">
+                                <span>Total Underweight</span>
+                                <strong style="font-weight: 700; color: #0f172a;">${Number(kecData.gizi_buruk_detail.capaian).toLocaleString('id-ID')}</strong>
+                            </div>
+                        `;
+                    }
                 } else if (currentLayerType === 'kepadatan') {
                     labelText = 'Kepadatan Penduduk';
                     valText = (kecData && kecData.kepadatan !== undefined && kecData.kepadatan > 0)
-                        ? Number(kecData.kepadatan).toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' jiwa/km²' 
+                        ? Math.round(kecData.kepadatan).toLocaleString('id-ID') + ' jiwa/km²'
                         : 'Belum ada data';
                 }
 
                 layer.bindPopup(`
-                    <div style="font-family: inherit; padding: 4px; min-width: 175px;">
-                        <h4 style="margin: 0 0 6px 0; font-size: 13px; font-weight: 700; color: #0f172a; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px;">
-                            Kecamatan ${kecName}
+                    <div style="font-family: 'Inter', 'Segoe UI', sans-serif; min-width: 220px; padding: 4px;">
+                        <h4 style="margin: 0 0 10px 0; font-size: 14px; font-weight: 700; color: #1e293b; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; display: flex; align-items: center; gap: 8px;">
+                            ${kecName}
                         </h4>
-                        <div style="font-size: 11px; color: #475569;">
-                            <div style="display: flex; justify-content: space-between; margin-bottom: 2px;">
-                                <span>${labelText}:</span> <strong>${valText}</strong>
-                            </div>
+                        ${extraInfo}
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0; font-size: 12px; color: #475569;">
+                            <span>${labelText}</span>
+                            <strong style="font-weight: 700; color: #0f172a;">${valText}</strong>
                         </div>
                     </div>
                 `);
