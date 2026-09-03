@@ -917,7 +917,7 @@
         geojsonFaktorRisikoLayer = L.geoJSON(faktorRisikoGeojsonData, {
             style: function(feature) {
                 const kecName = feature.properties.NAME_3 || feature.properties.name || feature.properties.NAMOBJ || '';
-                const kecData = kecamatanPrioritasData.find(k => normalizeKecName(k.nama) === normalizeKecName(kecName));
+                const kecData = kecamatanFaktorData.find(k => normalizeKecName(k.nama) === normalizeKecName(kecName));
 
                 return {
                     fillColor: getFaktorRisikoColor(kecData, currentLayerType),
@@ -929,7 +929,7 @@
             },
             onEachFeature: function(feature, layer) {
                 const kecName = feature.properties.NAME_3 || feature.properties.name || feature.properties.NAMOBJ || 'Unknown';
-                const kecData = kecamatanPrioritasData.find(k => normalizeKecName(k.nama) === normalizeKecName(kecName));
+                const kecData = kecamatanFaktorData.find(k => normalizeKecName(k.nama) === normalizeKecName(kecName));
 
                 let labelText = 'Incidence Rate';
                 let valText = kecData && kecData.has_data ? (kecData.incidence_rate !== undefined ? Number(kecData.incidence_rate).toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : '-') : 'Belum ada data';
