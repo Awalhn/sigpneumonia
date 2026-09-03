@@ -1056,7 +1056,6 @@ document.getElementById('selectAgregasi2').addEventListener('change', function()
 
                 let extraContent = '';
                 if (pusk.has_kasus_data) {
-                    extraContent = `
                         let labelText = 'Incidence Rate';
                         let valText = pusk.incidence_rate != null ? Number(pusk.incidence_rate).toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : 'Belum ada data';
                         let additionalInfo = '';
