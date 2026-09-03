@@ -1057,30 +1057,101 @@ document.getElementById('selectAgregasi2').addEventListener('change', function()
                 let extraContent = '';
                 if (pusk.has_kasus_data) {
                     extraContent = `
-                        <div style="font-size: 11px; color: #334155; margin-top: 6px; padding-top: 6px; border-top: 1px solid #e2e8f0;">
-                            <div style="display: flex; justify-content: space-between; margin-bottom: 2px;">
-                                <span>Total Kasus Pneumonia:</span> <strong style="color: #e74c3c;">${(pusk.kasus || 0).toLocaleString('id-ID')}</strong>
+                        let labelText = 'Incidence Rate';
+                        let valText = pusk.incidence_rate != null ? Number(pusk.incidence_rate).toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : 'Belum ada data';
+                        let additionalInfo = '';
+
+                        if (currentLayerType === 'incidence' || currentLayerType === 'incidence_rate' || !currentLayerType || currentLayerType === 'kasus') { // default
+                            if (pusk.kasus !== undefined) {
+                                additionalInfo = `
+                                    <div class="popup-stat">
+                                        <span>Total Kasus Pneumonia</span>
+                                        <strong style="color: #e74c3c;">${(pusk.kasus || 0).toLocaleString('id-ID')}</strong>
+                                    </div>
+                                    <div class="popup-stat">
+                                        <span>Populasi Balita</span>
+                                        <strong>${(pusk.populasi || 0).toLocaleString('id-ID')}</strong>
+                                    </div>
+                                `;
+                            }
+                        } else if (currentLayerType === 'imunisasi') {
+                            labelText = 'Persentase Capaian IDL';
+                            valText = pusk.imunisasi != null ? Number(pusk.imunisasi).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%' : 'Belum ada data';
+                            
+                            if (pusk.imunisasi_detail) {
+                                additionalInfo = `
+                                    <div class="popup-stat">
+                                        <span>Surviving Infant (Sasaran)</span>
+                                        <strong>${Number(pusk.imunisasi_detail.sasaran).toLocaleString('id-ID')}</strong>
+                                    </div>
+                                    <div class="popup-stat">
+                                        <span>Total Capaian</span>
+                                        <strong>${Number(pusk.imunisasi_detail.capaian).toLocaleString('id-ID')}</strong>
+                                    </div>
+                                `;
+                            }
+                        } else if (currentLayerType === 'pcv') {
+                            labelText = 'Vaksinasi PCV';
+                            valText = pusk.pcv != null ? Number(pusk.pcv).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%' : 'Belum ada data';
+                            
+                            if (pusk.pcv_detail) {
+                                additionalInfo = `
+                                    <div class="popup-stat">
+                                        <span>Surviving Infant (Sasaran)</span>
+                                        <strong>${Number(pusk.pcv_detail.sasaran).toLocaleString('id-ID')}</strong>
+                                    </div>
+                                    <div class="popup-stat">
+                                        <span>Total Capaian</span>
+                                        <strong>${Number(pusk.pcv_detail.capaian).toLocaleString('id-ID')}</strong>
+                                    </div>
+                                `;
+                            }
+                        } else if (currentLayerType === 'asi') {
+                            labelText = 'Pemberian ASI Eksklusif';
+                            valText = pusk.asi != null ? Number(pusk.asi).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%' : 'Belum ada data';
+                            
+                            if (pusk.asi_detail) {
+                                additionalInfo = `
+                                    <div class="popup-stat">
+                                        <span>Jumlah Sasaran Bayi</span>
+                                        <strong>${Number(pusk.asi_detail.sasaran).toLocaleString('id-ID')}</strong>
+                                    </div>
+                                    <div class="popup-stat">
+                                        <span>Total Capaian</span>
+                                        <strong>${Number(pusk.asi_detail.capaian).toLocaleString('id-ID')}</strong>
+                                    </div>
+                                `;
+                            }
+                        } else if (currentLayerType === 'gizi_buruk') {
+                            labelText = 'Balita Gizi Buruk (Underweight)';
+                            valText = pusk.gizi_buruk != null ? Number(pusk.gizi_buruk).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%' : 'Belum ada data';
+                            
+                            if (pusk.gizi_buruk_detail) {
+                                additionalInfo = `
+                                    <div class="popup-stat">
+                                        <span>Sasaran Balita Diukur</span>
+                                        <strong>${Number(pusk.gizi_buruk_detail.sasaran).toLocaleString('id-ID')}</strong>
+                                    </div>
+                                    <div class="popup-stat">
+                                        <span>Total Underweight</span>
+                                        <strong>${Number(pusk.gizi_buruk_detail.capaian).toLocaleString('id-ID')}</strong>
+                                    </div>
+                                `;
+                            }
+                        } else if (currentLayerType === 'kepadatan') {
+                            labelText = 'Kepadatan Penduduk';
+                            valText = pusk.kepadatan != null ? Math.round(pusk.kepadatan).toLocaleString('id-ID') + ' jiwa/km²' : 'Belum ada data';
+                        }
+
+                        extraContent = `
+                            <div style="font-size: 11px; color: #334155; margin-top: 6px; padding-top: 6px; border-top: 1px solid #e2e8f0;">
+                                ${additionalInfo}
+                                <div class="popup-stat">
+                                    <span>${labelText}</span>
+                                    <strong>${valText}</strong>
+                                </div>
                             </div>
-                            <div style="display: flex; justify-content: space-between; margin-bottom: 2px;">
-                                <span>Incidence Rate:</span> <strong>${pusk.incidence_rate != null ? Number(pusk.incidence_rate).toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : '-'}</strong>
-                            </div>
-                            <div style="display: flex; justify-content: space-between; margin-bottom: 2px;">
-                                <span>Imunisasi Lengkap:</span> <strong>${pusk.imunisasi != null ? Number(pusk.imunisasi).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%' : '-'}</strong>
-                            </div>
-                            <div style="display: flex; justify-content: space-between; margin-bottom: 2px;">
-                                <span>Vaksinasi PCV:</span> <strong>${pusk.pcv != null ? Number(pusk.pcv).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%' : '-'}</strong>
-                            </div>
-                            <div style="display: flex; justify-content: space-between; margin-bottom: 2px;">
-                                <span>ASI Eksklusif:</span> <strong>${pusk.asi != null ? Number(pusk.asi).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%' : '-'}</strong>
-                            </div>
-                            <div style="display: flex; justify-content: space-between; margin-bottom: 2px;">
-                                <span>Gizi Buruk:</span> <strong>${pusk.gizi_buruk != null ? Number(pusk.gizi_buruk).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%' : '-'}</strong>
-                            </div>
-                            <div style="display: flex; justify-content: space-between; margin-bottom: 2px;">
-                                <span>Kepadatan Penduduk:</span> <strong>${pusk.kepadatan != null ? Math.round(pusk.kepadatan).toLocaleString('id-ID') + ' jiwa/km²' : '-'}</strong>
-                            </div>
-                        </div>
-                    `;
+                        `;
                 } else {
                     extraContent = `
                         <div style="font-size: 11px; color: #94a3b8; margin-top: 6px; padding-top: 6px; border-top: 1px dashed #cbd5e1; text-align: center;">
