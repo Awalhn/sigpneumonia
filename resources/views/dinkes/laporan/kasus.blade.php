@@ -1432,17 +1432,18 @@
                 }
 
                 layer.bindPopup(`
-                    <div style="min-width: 160px;">
-                        <h4 style="margin: 0 0 8px; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px;">${kecName}</h4>
-                        <div class="popup-stat" style="display:flex; justify-content:space-between; margin-bottom:4px; font-size:11px;">
-                            <span>Cakupan Penemuan:</span> <strong>${nilaiText}</strong>
-                        </div>
-                        <div class="popup-stat" style="display:flex; justify-content:space-between; margin-bottom:4px; font-size:11px;">
-                            <span>Standar Target:</span> <strong>${stdVal}%</strong>
-                        </div>
-                        <div class="popup-stat" style="margin-top: 8px; color: ${statusColor}; font-weight: bold; font-size:11px;">
-                            ${statusText}
-                        </div>
+                    <h4>${kecName}</h4>
+                    <div class="popup-stat">
+                        <span>Cakupan Penemuan</span>
+                        <strong>${nilaiText}</strong>
+                    </div>
+                    <div class="popup-stat">
+                        <span>Standar Target</span>
+                        <strong>${stdVal}%</strong>
+                    </div>
+                    <div class="popup-stat" style="border-top: 1px dashed #e2e8f0; padding-top: 8px; margin-top: 4px;">
+                        <span>Status</span>
+                        <strong style="color: ${statusColor}; font-weight: 700;">${statusText}</strong>
                     </div>
                 `);
 

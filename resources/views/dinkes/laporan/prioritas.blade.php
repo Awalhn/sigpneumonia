@@ -544,22 +544,23 @@
                             if (p.kategori === 'Rendah') badgeColor = '#2ecc71';
     
                             popupContent += `
-                            <div style="margin-bottom: 8px;">
-                                <span style="background:${badgeColor}; color:white; padding:3px 10px; border-radius:12px; font-size:0.8rem; font-weight:bold;">Prioritas ${p.kategori}</span>
+                            <div style="margin-bottom: 12px; text-align: center;">
+                                <span style="background:${badgeColor}; color:white; padding:4px 12px; border-radius:12px; font-size:12px; font-weight:bold;">Prioritas ${p.kategori}</span>
                             </div>
-                            <div style="font-size: 0.8rem; line-height: 1.4;">
-                                <div style="display:flex; justify-content:space-between;"><span>Skor Incidence:</span> <strong>${p.skor_ir}</strong></div>
-                                <div style="display:flex; justify-content:space-between;"><span>Skor Imunisasi:</span> <strong>${p.skor_idl}</strong></div>
-                                <div style="display:flex; justify-content:space-between;"><span>Skor Vaksin PCV:</span> <strong>${p.skor_pcv}</strong></div>
-                                <div style="display:flex; justify-content:space-between;"><span>Skor ASI Eksklusif:</span> <strong>${p.skor_asi}</strong></div>
-                                <div style="display:flex; justify-content:space-between;"><span>Skor Gizi Buruk:</span> <strong>${p.skor_gizi}</strong></div>
-                                <div style="display:flex; justify-content:space-between; border-bottom:1px solid #ddd; padding-bottom:4px; margin-bottom:4px;"><span>Skor Kepadatan:</span> <strong>${p.skor_kepadatan}</strong></div>
-                                <div style="display:flex; justify-content:space-between; font-weight:bold;"><span>Total Skor:</span> <span>${p.total_skor} / 18</span></div>
+                            <div class="popup-stat"><span>Skor Incidence</span> <strong>${p.skor_ir}</strong></div>
+                            <div class="popup-stat"><span>Skor Imunisasi</span> <strong>${p.skor_idl}</strong></div>
+                            <div class="popup-stat"><span>Skor Vaksin PCV</span> <strong>${p.skor_pcv}</strong></div>
+                            <div class="popup-stat"><span>Skor ASI Eksklusif</span> <strong>${p.skor_asi}</strong></div>
+                            <div class="popup-stat"><span>Skor Gizi Buruk</span> <strong>${p.skor_gizi}</strong></div>
+                            <div class="popup-stat"><span>Skor Kepadatan</span> <strong>${p.skor_kepadatan}</strong></div>
+                            <div class="popup-stat" style="border-top: 1px dashed #e2e8f0; padding-top: 8px; margin-top: 4px;">
+                                <span>Total Skor</span> 
+                                <strong style="color: #0f172a; font-size: 14px;">${p.total_skor} / 18</strong>
                             </div>`;
                         } else {
                             popupContent += `
-                            <div class="popup-stat" style="font-size: 0.8rem; color: #64748b; margin-top: 5px;">
-                                <span>Status Prioritas:</span>
+                            <div class="popup-stat">
+                                <span>Status Prioritas</span>
                                 <strong>Belum ada data</strong>
                             </div>`;
                         }
