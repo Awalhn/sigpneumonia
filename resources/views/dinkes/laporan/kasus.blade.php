@@ -1327,38 +1327,40 @@
                 let extraContent = '';
                 if (pusk.has_kasus_data) {
                     extraContent = `
-                        <div style="font-size: 11px; color: #334155; margin-top: 6px; padding-top: 6px; border-top: 1px solid #e2e8f0;">
-                            <div style="display: flex; justify-content: space-between; margin-bottom: 2px;">
-                                <span>Total Kasus:</span> <strong>${(pusk.kasus || 0).toLocaleString('id-ID')}</strong>
+                        <div style="margin-top: 8px; border-top: 1px solid #e2e8f0; padding-top: 8px;">
+                            <div class="popup-stat">
+                                <span>Total Kasus</span> <strong>${(pusk.kasus || 0).toLocaleString('id-ID')}</strong>
                             </div>
-                            <div style="display: flex; justify-content: space-between; margin-bottom: 2px;">
-                                <span>Laki-Laki:</span> <strong>${(pusk.kasus_l || 0).toLocaleString('id-ID')}</strong>
+                            <div class="popup-stat">
+                                <span>Laki-Laki</span> <strong>${(pusk.kasus_l || 0).toLocaleString('id-ID')}</strong>
                             </div>
-                            <div style="display: flex; justify-content: space-between; margin-bottom: 2px;">
-                                <span>Perempuan:</span> <strong>${(pusk.kasus_p || 0).toLocaleString('id-ID')}</strong>
+                            <div class="popup-stat">
+                                <span>Perempuan</span> <strong>${(pusk.kasus_p || 0).toLocaleString('id-ID')}</strong>
                             </div>
-                            <div style="display: flex; justify-content: space-between; margin-bottom: 2px;">
-                                <span>Bayi (<1 Thn):</span> <strong>${(pusk.kasus_bayi || 0).toLocaleString('id-ID')}</strong>
+                            <div class="popup-stat">
+                                <span>Bayi (<1 Thn)</span> <strong>${(pusk.kasus_bayi || 0).toLocaleString('id-ID')}</strong>
                             </div>
-                            <div style="display: flex; justify-content: space-between; margin-bottom: 2px;">
-                                <span>Balita (1-<5 Thn):</span> <strong>${(pusk.kasus_balita || 0).toLocaleString('id-ID')}</strong>
+                            <div class="popup-stat">
+                                <span>Balita (1-<5 Thn)</span> <strong>${(pusk.kasus_balita || 0).toLocaleString('id-ID')}</strong>
                             </div>
                         </div>
                     `;
                 } else {
                     extraContent = `
-                        <div style="font-size: 11px; color: #94a3b8; margin-top: 6px; padding-top: 6px; border-top: 1px dashed #cbd5e1; text-align: center;">
-                            Belum ada data kasus
+                        <div style="margin-top: 8px; border-top: 1px dashed #cbd5e1; padding-top: 8px;" class="popup-stat">
+                            <span>Status Data</span>
+                            <strong style="color: #94a3b8;">Belum ada data kasus</strong>
                         </div>
                     `;
                 }
 
                 marker.bindPopup(`
-                    <div style="min-width: 160px;">
-                        <h4 style="margin: 0 0 4px 0; font-size: 13px; color: #0284c7; border-bottom: none; padding-bottom: 0;">${pusk.nama_puskesmas}</h4>
-                        <div style="font-size: 11px; color: #64748b; margin-bottom: 4px;"><i class="fas fa-map-marker-alt" style="margin-right: 4px;"></i>Kec. ${pusk.kecamatan}</div>
-                        ${extraContent}
+                    <h4><i class="fas fa-hospital" style="color: #0284c7;"></i> ${pusk.nama_puskesmas}</h4>
+                    <div class="popup-stat" style="border-bottom: none; padding-bottom: 0;">
+                        <span>Kecamatan</span>
+                        <strong>${pusk.kecamatan}</strong>
                     </div>
+                    ${extraContent}
                 `);
 
                 marker.on('mouseover', function (e) { this.openPopup(); });
@@ -1467,31 +1469,38 @@
                 let extraContent = '';
                 if (pusk.has_kasus_data) {
                     extraContent = `
-                        <div style="font-size: 11px; color: #334155; margin-top: 6px; padding-top: 6px; border-top: 1px solid #e2e8f0;">
-                            <div style="display: flex; justify-content: space-between; margin-bottom: 2px;">
-                                <span>Total Kasus:</span> <strong>${(pusk.kasus || 0).toLocaleString('id-ID')}</strong>
+                        <div style="margin-top: 8px; border-top: 1px solid #e2e8f0; padding-top: 8px;">
+                            <div class="popup-stat">
+                                <span>Total Kasus</span> <strong>${(pusk.kasus || 0).toLocaleString('id-ID')}</strong>
                             </div>
-                            <div style="display: flex; justify-content: space-between; margin-bottom: 2px;">
-                                <span>Target Penemuan:</span> <strong>${(pusk.target || 0).toLocaleString('id-ID')}</strong>
+                            <div class="popup-stat">
+                                <span>Target Penemuan</span> <strong>${(pusk.target || 0).toLocaleString('id-ID')}</strong>
                             </div>
-                            <div style="display: flex; justify-content: space-between; margin-bottom: 2px;">
-                                <span>Cakupan Penemuan:</span> <strong style="color: #0284c7;">${pusk.cakupan_penemuan}%</strong>
+                            <div class="popup-stat">
+                                <span>Cakupan Penemuan</span> <strong style="color: #0284c7;">${pusk.cakupan_penemuan}%</strong>
                             </div>
-                            <div style="margin-top: 6px; color: ${statusColor}; font-weight: 700;">
-                                ${statusText}
+                            <div class="popup-stat" style="border-top: 1px dashed #e2e8f0; padding-top: 8px; margin-top: 4px;">
+                                <span>Status</span>
+                                <strong style="color: ${statusColor}; font-weight: 700;">${statusText}</strong>
                             </div>
                         </div>
                     `;
                 } else {
-                    extraContent = `<div style="font-size: 11px; color: #94a3b8; margin-top: 6px; padding-top: 6px; border-top: 1px dashed #cbd5e1; text-align: center;">Belum ada data kasus</div>`;
+                    extraContent = `
+                        <div style="margin-top: 8px; border-top: 1px dashed #cbd5e1; padding-top: 8px;" class="popup-stat">
+                            <span>Status Data</span>
+                            <strong style="color: #94a3b8;">Belum ada data kasus</strong>
+                        </div>
+                    `;
                 }
 
                 marker.bindPopup(`
-                    <div style="min-width: 160px;">
-                        <h4 style="margin: 0 0 4px 0; font-size: 13px; color: #0284c7; border-bottom: none; padding-bottom: 0;">${pusk.nama_puskesmas}</h4>
-                        <div style="font-size: 11px; color: #64748b; margin-bottom: 4px;"><i class="fas fa-map-marker-alt" style="margin-right: 4px;"></i>Kec. ${pusk.kecamatan}</div>
-                        ${extraContent}
+                    <h4><i class="fas fa-hospital" style="color: #0284c7;"></i> ${pusk.nama_puskesmas}</h4>
+                    <div class="popup-stat" style="border-bottom: none; padding-bottom: 0;">
+                        <span>Kecamatan</span>
+                        <strong>${pusk.kecamatan}</strong>
                     </div>
+                    ${extraContent}
                 `);
 
                 marker.on('mouseover', function (e) { this.openPopup(); });
