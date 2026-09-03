@@ -832,7 +832,8 @@ document.getElementById('selectAgregasi2').addEventListener('change', function()
     }
 
     function getFaktorRisikoColor(kecData, type) {
-        if (!kecData || !kecData.has_data) return '#cbd5e1';
+        if (!kecData) return '#cbd5e1';
+        if (type === 'incidence' && !kecData.has_data) return '#cbd5e1';
 
         let valuesArray = [];
         let val = 0;
@@ -900,27 +901,27 @@ document.getElementById('selectAgregasi2').addEventListener('change', function()
 
                 if (currentLayerType === 'imunisasi') {
                     labelText = 'Imunisasi Dasar Lengkap';
-                    valText = kecData && kecData.has_data && kecData.imunisasi !== undefined 
+                    valText = kecData && kecData.imunisasi !== undefined && kecData.imunisasi > 0
                         ? Number(kecData.imunisasi).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%' 
                         : 'Belum ada data';
                 } else if (currentLayerType === 'pcv') {
                     labelText = 'Vaksinasi PCV';
-                    valText = kecData && kecData.has_data && kecData.pcv !== undefined 
+                    valText = kecData && kecData.pcv !== undefined && kecData.pcv > 0
                         ? Number(kecData.pcv).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%' 
                         : 'Belum ada data';
                 } else if (currentLayerType === 'asi') {
                     labelText = 'Pemberian ASI Eksklusif';
-                    valText = kecData && kecData.has_data && kecData.asi !== undefined 
+                    valText = kecData && kecData.asi !== undefined && kecData.asi > 0
                         ? Number(kecData.asi).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%' 
                         : 'Belum ada data';
                 } else if (currentLayerType === 'gizi_buruk') {
                     labelText = 'Balita Gizi Buruk (Underweight)';
-                    valText = kecData && kecData.has_data && kecData.gizi_buruk !== undefined 
+                    valText = kecData && kecData.gizi_buruk !== undefined && kecData.gizi_buruk > 0
                         ? Number(kecData.gizi_buruk).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%' 
                         : 'Belum ada data';
                 } else if (currentLayerType === 'kepadatan') {
                     labelText = 'Kepadatan Penduduk';
-                    valText = (kecData && kecData.has_data && kecData.kepadatan !== undefined && kecData.kepadatan > 0)
+                    valText = (kecData && kecData.kepadatan !== undefined && kecData.kepadatan > 0)
                         ? Number(kecData.kepadatan).toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' jiwa/km²' 
                         : 'Belum ada data';
                 }
