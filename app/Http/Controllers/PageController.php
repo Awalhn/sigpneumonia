@@ -80,6 +80,7 @@ class PageController extends Controller
         $bulanKasus = $request->input('bulan_kasus', $request->input('bulan'));
 
         $tahunFaktor = $request->input('tahun_faktor', $request->input('tahun'));
+        $tahunPrioritas = $request->input('tahun_prioritas', $request->input('tahun'));
 
         // 1. Ambil daftar tahun unik dari database untuk opsi filter secara otomatis
         $tahunList = \App\Models\KasusPneumonia::getDaftarTahun();
@@ -98,6 +99,10 @@ class PageController extends Controller
 
         if (!$tahunFaktor) {
             $tahunFaktor = $tahunList->first();
+        }
+
+        if (!$tahunPrioritas) {
+            $tahunPrioritas = $tahunList->first();
         }
 
         // 2. Memanggil Logika Model KasusPneumonia:
@@ -122,8 +127,6 @@ class PageController extends Controller
         $kepadatanKecamatan = \App\Models\KepadatanPenduduk::getDataPerKecamatan($tahunFaktor);
 
         // 4. Menggabungkan nilai indikator pendukung dari masing-masing Model ke data kecamatan
-        $prioritasData = \App\Models\PrioritasIntervensi::hitungPrioritas($tahunFaktor)['detail_kecamatan'] ?? [];
-
         foreach ($kecamatanFaktor as $kecName => &$item) {
             $normKec = strtolower(preg_replace('/[^a-zA-Z0-9]/', '', $kecName));
             $item['imunisasi'] = $idlKecamatan[$kecName] ?? $idlKecamatan[$normKec] ?? 0;
@@ -137,12 +140,31 @@ class PageController extends Controller
             $item['kepadatan'] = isset($kepadatanKecamatan[$kecName]) 
                 ? (float)$kepadatanKecamatan[$kecName] 
                 : (isset($kepadatanKecamatan[$normKec]) ? (float)$kepadatanKecamatan[$normKec] : 0);
-                
-            // Inject Skor Prioritas
+        }
+        unset($item);
+
+        // --- Data Khusus Peta Prioritas (Peta 4) agar Independen ---
+        $prioritasAgregasi = \App\Models\KasusPneumonia::getAgregasiPerKecamatan($tahunPrioritas, null);
+        $kecamatanPrioritas = $prioritasAgregasi['kecamatan'] ?? [];
+        $idlKecamatanPrioritas = \App\Models\ImunisasiDasarLengkap::getAgregasiPerKecamatan($tahunPrioritas);
+        $pcvKecamatanPrioritas = \App\Models\VaksinasiPcv::getAgregasiPerKecamatan($tahunPrioritas);
+        $asiKecamatanPrioritas = \App\Models\AsiEksklusif::getAgregasiPerKecamatan($tahunPrioritas);
+        $giziKecamatanPrioritas = \App\Models\BalitaGiziBuruk::getAgregasiPerKecamatan($tahunPrioritas);
+        $kepadatanKecamatanPrioritas = \App\Models\KepadatanPenduduk::getDataPerKecamatan($tahunPrioritas);
+        $prioritasData = \App\Models\PrioritasIntervensi::hitungPrioritas($tahunPrioritas)['detail_kecamatan'] ?? [];
+
+        foreach ($kecamatanPrioritas as $kecName => &$item) {
+            $normKec = strtolower(preg_replace('/[^a-zA-Z0-9]/', '', $kecName));
+            $item['imunisasi'] = $idlKecamatanPrioritas[$kecName] ?? $idlKecamatanPrioritas[$normKec] ?? 0;
+            $item['pcv'] = $pcvKecamatanPrioritas[$kecName] ?? $pcvKecamatanPrioritas[$normKec] ?? 0;
+            $item['asi'] = $asiKecamatanPrioritas[$kecName] ?? $asiKecamatanPrioritas[$normKec] ?? 0;
+            $item['gizi_buruk'] = $giziKecamatanPrioritas[$kecName] ?? $giziKecamatanPrioritas[$normKec] ?? 0;
+            $item['kepadatan'] = isset($kepadatanKecamatanPrioritas[$kecName]) ? (float)$kepadatanKecamatanPrioritas[$kecName] : (isset($kepadatanKecamatanPrioritas[$normKec]) ? (float)$kepadatanKecamatanPrioritas[$normKec] : 0);
+            
             if (isset($prioritasData[$kecName])) {
                 $item['prioritas'] = $prioritasData[$kecName];
             } else {
-                $item['prioritas'] = null; // Fallback jika tidak ada data
+                $item['prioritas'] = null;
             }
         }
         unset($item);
@@ -185,18 +207,39 @@ class PageController extends Controller
         }
 
         // 6. Meneruskan data hasil olahan Model ke View Spasial
+        
+        $puskesmasPrioritasList = \App\Models\Puskesmas::getWithKasusMarkers($tahunPrioritas, null);
+        $idlPkmPrioritas = \App\Models\ImunisasiDasarLengkap::getAgregasiPerPuskesmas($tahunPrioritas);
+        $pcvPkmPrioritas = \App\Models\VaksinasiPcv::getAgregasiPerPuskesmas($tahunPrioritas);
+        $asiPkmPrioritas = \App\Models\AsiEksklusif::getAgregasiPerPuskesmas($tahunPrioritas);
+        $giziPkmPrioritas = \App\Models\BalitaGiziBuruk::getAgregasiPerPuskesmas($tahunPrioritas);
+
+        foreach ($puskesmasPrioritasList as $pkm) {
+            $pkm->imunisasi = $idlPkmPrioritas[$pkm->id] ?? null;
+            $pkm->pcv = $pcvPkmPrioritas[$pkm->id] ?? null;
+            $pkm->asi = $asiPkmPrioritas[$pkm->id] ?? null;
+            $pkm->gizi_buruk = $giziPkmPrioritas[$pkm->id] ?? null;
+            $normKec = strtolower(preg_replace('/[^a-zA-Z0-9]/', '', $pkm->kecamatan));
+            $pkm->incidence_rate = isset($kecamatanPrioritas[$pkm->kecamatan]) 
+                ? $kecamatanPrioritas[$pkm->kecamatan]['incidence_rate'] ?? null 
+                : (isset($kecamatanPrioritas[$normKec]) ? $kecamatanPrioritas[$normKec]['incidence_rate'] ?? null : null);
+        }
+
         return view('pages.pemetaan', [
             'kecamatan' => array_values($kecamatan),
             'kecamatanFaktor' => array_values($kecamatanFaktor),
+            'kecamatanPrioritas' => array_values($kecamatanPrioritas),
             'cakupan' => $cakupan,
             'standarCakupan' => $standarCakupan,
             'puskesmasList' => $puskesmasList,
             'puskesmasCakupanList' => $puskesmasCakupanList,
+            'puskesmasPrioritasList' => $puskesmasPrioritasList,
             'tahunList' => $tahunList,
             'tahunCakupan' => $tahunCakupan,
             'tahunKasus' => $tahunKasus,
             'bulanKasus' => $bulanKasus,
             'tahunFaktor' => $tahunFaktor,
+            'tahunPrioritas' => $tahunPrioritas,
         ]);
     }
 

@@ -202,16 +202,16 @@
                 
                 {{-- Filter Peta 4 --}}
                 <form action="{{ route('pemetaan') }}" method="GET" class="map-filter-form">
-                    @foreach(request()->except(['tahun_faktor']) as $key => $value)
+                    @foreach(request()->except(['tahun_prioritas']) as $key => $value)
                         <input type="hidden" name="{{ $key }}" value="{{ $value }}">
                     @endforeach
                     <div style="display: flex; gap: 1rem; margin-bottom: 1rem; align-items: flex-end;">
                         <div>
                             <label for="filterTahunPrioritas" style="font-size: 0.8rem; font-weight: 600; color: var(--gray-600); display: block; margin-bottom: 0.25rem;">Tahun</label>
-                            <select id="filterTahunPrioritas" name="tahun_faktor" style="padding: 0.4rem 2rem 0.4rem 0.75rem; border: 1px solid var(--gray-300); border-radius: 6px; font-size: 0.85rem; outline: none; background: white;">
+                            <select id="filterTahunPrioritas" name="tahun_prioritas" style="padding: 0.4rem 2rem 0.4rem 0.75rem; border: 1px solid var(--gray-300); border-radius: 6px; font-size: 0.85rem; outline: none; background: white;">
                                 <option value="">Semua Tahun</option>
                                 @foreach($tahunList as $t)
-                                    <option value="{{ $t }}" {{ ($tahunFaktor == $t) ? 'selected' : '' }}>{{ $t }}</option>
+                                    <option value="{{ $t }}" {{ ($tahunPrioritas == $t) ? 'selected' : '' }}>{{ $t }}</option>
                                 @endforeach
                             </select>
                         </div>
@@ -487,6 +487,8 @@
 
     const kecamatanData = @json($kecamatan);
     const kecamatanFaktorData = @json($kecamatanFaktor ?? []);
+    const kecamatanPrioritasData = @json($kecamatanPrioritas ?? []);
+    const puskesmasPrioritasList = @json($puskesmasPrioritasList ?? []);
     let currentKasusLayerType = 'total_kasus';
     let geojsonKasusLayer = null;
     let kasusGeojsonData = null;
@@ -915,7 +917,7 @@
         geojsonFaktorRisikoLayer = L.geoJSON(faktorRisikoGeojsonData, {
             style: function(feature) {
                 const kecName = feature.properties.NAME_3 || feature.properties.name || feature.properties.NAMOBJ || '';
-                const kecData = kecamatanFaktorData.find(k => normalizeKecName(k.nama) === normalizeKecName(kecName));
+                const kecData = kecamatanPrioritasData.find(k => normalizeKecName(k.nama) === normalizeKecName(kecName));
 
                 return {
                     fillColor: getFaktorRisikoColor(kecData, currentLayerType),
@@ -927,7 +929,7 @@
             },
             onEachFeature: function(feature, layer) {
                 const kecName = feature.properties.NAME_3 || feature.properties.name || feature.properties.NAMOBJ || 'Unknown';
-                const kecData = kecamatanFaktorData.find(k => normalizeKecName(k.nama) === normalizeKecName(kecName));
+                const kecData = kecamatanPrioritasData.find(k => normalizeKecName(k.nama) === normalizeKecName(kecName));
 
                 let labelText = 'Incidence Rate';
                 let valText = kecData && kecData.has_data ? (kecData.incidence_rate !== undefined ? Number(kecData.incidence_rate).toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : '-') : 'Belum ada data';
@@ -1116,8 +1118,8 @@
                     style: function(feature) {
                         const kecName = feature.properties.NAME_3 || feature.properties.name || feature.properties.NAMOBJ || '';
                         let kecData = null;
-                        if (typeof kecamatanFaktorData !== 'undefined') {
-                            kecData = kecamatanFaktorData.find(k => normalizeKecName(k.nama) === normalizeKecName(kecName));
+                        if (typeof kecamatanPrioritasData !== 'undefined') {
+                            kecData = kecamatanPrioritasData.find(k => normalizeKecName(k.nama) === normalizeKecName(kecName));
                         }
                         return {
                             fillColor: getPrioritasColor(kecData),
@@ -1130,8 +1132,8 @@
                     onEachFeature: function(feature, layer) {
                         const kecName = feature.properties.NAME_3 || feature.properties.name || feature.properties.NAMOBJ || 'Unknown';
                         let kecData = null;
-                        if (typeof kecamatanFaktorData !== 'undefined') {
-                            kecData = kecamatanFaktorData.find(k => normalizeKecName(k.nama) === normalizeKecName(kecName));
+                        if (typeof kecamatanPrioritasData !== 'undefined') {
+                            kecData = kecamatanPrioritasData.find(k => normalizeKecName(k.nama) === normalizeKecName(kecName));
                         }
                         
                         let popupContent = `<h4>${kecName}</h4>`;
@@ -1246,9 +1248,17 @@
     function addPuskesmasMarkersToMap(targetGroup, mapType) {
         if (!targetGroup) return;
         targetGroup.clearLayers();
-        if (!puskesmasList || !puskesmasList.length) return;
         
-        puskesmasList.forEach(pusk => {
+        let listToUse = puskesmasList;
+        if (mapType === 'prioritas' && typeof puskesmasPrioritasList !== 'undefined') {
+            listToUse = puskesmasPrioritasList;
+        } else if (mapType === 'cakupan' && typeof puskesmasCakupanList !== 'undefined') {
+            listToUse = puskesmasCakupanList;
+        }
+        
+        if (!listToUse || !listToUse.length) return;
+        
+        listToUse.forEach(pusk => {
             if (pusk.latitude && pusk.longitude) {
                 const marker = L.marker([parseFloat(pusk.latitude), parseFloat(pusk.longitude)], {
                     icon: createPuskesmasIcon()
@@ -1466,9 +1476,10 @@
             const hasTahunKasus = this.querySelector('select[name="tahun_kasus"]') !== null;
             const hasTahunCakupan = this.querySelector('select[name="tahun_cakupan"]') !== null;
             const hasTahunFaktor = this.querySelector('select[name="tahun_faktor"]') !== null;
+            const hasTahunPrioritas = this.querySelector('select[name="tahun_prioritas"]') !== null;
 
             const bulanSelect = this.querySelector('select[name="bulan_kasus"]');
-            const tahunSelect = this.querySelector('select[name="tahun_cakupan"], select[name="tahun_kasus"], select[name="tahun_faktor"]');
+            const tahunSelect = this.querySelector('select[name="tahun_cakupan"], select[name="tahun_kasus"], select[name="tahun_faktor"], select[name="tahun_prioritas"]');
 
             const bulan = bulanSelect ? bulanSelect.value : '';
             const tahun = tahunSelect ? tahunSelect.value : '';
@@ -1524,11 +1535,23 @@
                             res.puskesmasList.forEach(p => puskesmasList.push(p));
 
                             if (typeof renderFaktorRisikoMap === 'function') renderFaktorRisikoMap();
-                            if (typeof renderPrioritasMap === 'function') renderPrioritasMap();
+                            
                             
                             addPuskesmasMarkersToMap(puskesmasLayerGroups.default, 'faktor');
+                            
+                        }
+
+                        if (hasTahunPrioritas) {
+                            kecamatanPrioritasData.length = 0;
+                            res.kecamatan.forEach(k => kecamatanPrioritasData.push(k));
+                            
+                            puskesmasPrioritasList.length = 0;
+                            res.puskesmasList.forEach(p => puskesmasPrioritasList.push(p));
+
+                            if (typeof renderPrioritasMap === 'function') renderPrioritasMap();
                             addPuskesmasMarkersToMap(puskesmasLayerGroups.prioritas, 'prioritas');
                         }
+
                     }
                 })
                 .catch(err => console.error('Filter AJAX error:', err))
