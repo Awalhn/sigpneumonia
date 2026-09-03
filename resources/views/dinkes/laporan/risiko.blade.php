@@ -904,13 +904,13 @@ document.getElementById('selectAgregasi2').addEventListener('change', function()
                 if (currentLayerType === 'incidence' || currentLayerType === 'incidence_rate' || !currentLayerType) {
                     if (kecData && kecData.has_data && kecData.kasus !== undefined) {
                         extraInfo = `
-                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 12px; color: #475569;">
+                            <div class="popup-stat">
                                 <span>Total Kasus Pneumonia</span>
-                                <strong style="color: #e74c3c; font-weight: 700;">${(kecData.kasus || 0).toLocaleString('id-ID')}</strong>
+                                <strong style="color: #e74c3c;">${(kecData.kasus || 0).toLocaleString('id-ID')}</strong>
                             </div>
-                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 12px; color: #475569;">
+                            <div class="popup-stat">
                                 <span>Populasi Balita</span>
-                                <strong style="font-weight: 700; color: #0f172a;">${(kecData.populasi || 0).toLocaleString('id-ID')}</strong>
+                                <strong>${(kecData.populasi || 0).toLocaleString('id-ID')}</strong>
                             </div>
                         `;
                     }
@@ -922,13 +922,13 @@ document.getElementById('selectAgregasi2').addEventListener('change', function()
                         
                     if (kecData && kecData.imunisasi_detail && kecData.imunisasi > 0) {
                         extraInfo = `
-                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 12px; color: #475569;">
+                            <div class="popup-stat">
                                 <span>Surviving Infant (Sasaran)</span>
-                                <strong style="font-weight: 700; color: #0f172a;">${Number(kecData.imunisasi_detail.sasaran).toLocaleString('id-ID')}</strong>
+                                <strong>${Number(kecData.imunisasi_detail.sasaran).toLocaleString('id-ID')}</strong>
                             </div>
-                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 12px; color: #475569;">
+                            <div class="popup-stat">
                                 <span>Total Capaian</span>
-                                <strong style="font-weight: 700; color: #0f172a;">${Number(kecData.imunisasi_detail.capaian).toLocaleString('id-ID')}</strong>
+                                <strong>${Number(kecData.imunisasi_detail.capaian).toLocaleString('id-ID')}</strong>
                             </div>
                         `;
                     }
@@ -940,13 +940,13 @@ document.getElementById('selectAgregasi2').addEventListener('change', function()
                         
                     if (kecData && kecData.pcv_detail && kecData.pcv > 0) {
                         extraInfo = `
-                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 12px; color: #475569;">
+                            <div class="popup-stat">
                                 <span>Surviving Infant (Sasaran)</span>
-                                <strong style="font-weight: 700; color: #0f172a;">${Number(kecData.pcv_detail.sasaran).toLocaleString('id-ID')}</strong>
+                                <strong>${Number(kecData.pcv_detail.sasaran).toLocaleString('id-ID')}</strong>
                             </div>
-                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 12px; color: #475569;">
+                            <div class="popup-stat">
                                 <span>Total Capaian</span>
-                                <strong style="font-weight: 700; color: #0f172a;">${Number(kecData.pcv_detail.capaian).toLocaleString('id-ID')}</strong>
+                                <strong>${Number(kecData.pcv_detail.capaian).toLocaleString('id-ID')}</strong>
                             </div>
                         `;
                     }
@@ -958,13 +958,13 @@ document.getElementById('selectAgregasi2').addEventListener('change', function()
                         
                     if (kecData && kecData.asi_detail && kecData.asi > 0) {
                         extraInfo = `
-                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 12px; color: #475569;">
+                            <div class="popup-stat">
                                 <span>Jumlah Sasaran Bayi</span>
-                                <strong style="font-weight: 700; color: #0f172a;">${Number(kecData.asi_detail.sasaran).toLocaleString('id-ID')}</strong>
+                                <strong>${Number(kecData.asi_detail.sasaran).toLocaleString('id-ID')}</strong>
                             </div>
-                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 12px; color: #475569;">
+                            <div class="popup-stat">
                                 <span>Total Capaian</span>
-                                <strong style="font-weight: 700; color: #0f172a;">${Number(kecData.asi_detail.capaian).toLocaleString('id-ID')}</strong>
+                                <strong>${Number(kecData.asi_detail.capaian).toLocaleString('id-ID')}</strong>
                             </div>
                         `;
                     }
@@ -976,13 +976,13 @@ document.getElementById('selectAgregasi2').addEventListener('change', function()
                         
                     if (kecData && kecData.gizi_buruk_detail && kecData.gizi_buruk > 0) {
                         extraInfo = `
-                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 12px; color: #475569;">
+                            <div class="popup-stat">
                                 <span>Sasaran Balita Diukur</span>
-                                <strong style="font-weight: 700; color: #0f172a;">${Number(kecData.gizi_buruk_detail.sasaran).toLocaleString('id-ID')}</strong>
+                                <strong>${Number(kecData.gizi_buruk_detail.sasaran).toLocaleString('id-ID')}</strong>
                             </div>
-                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 12px; color: #475569;">
+                            <div class="popup-stat">
                                 <span>Total Underweight</span>
-                                <strong style="font-weight: 700; color: #0f172a;">${Number(kecData.gizi_buruk_detail.capaian).toLocaleString('id-ID')}</strong>
+                                <strong>${Number(kecData.gizi_buruk_detail.capaian).toLocaleString('id-ID')}</strong>
                             </div>
                         `;
                     }
@@ -994,15 +994,11 @@ document.getElementById('selectAgregasi2').addEventListener('change', function()
                 }
 
                 layer.bindPopup(`
-                    <div style="font-family: 'Inter', 'Segoe UI', sans-serif; min-width: 220px; padding: 4px;">
-                        <h4 style="margin: 0 0 10px 0; font-size: 14px; font-weight: 700; color: #1e293b; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; display: flex; align-items: center; gap: 8px;">
-                            ${kecName}
-                        </h4>
-                        ${extraInfo}
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0; font-size: 12px; color: #475569;">
-                            <span>${labelText}</span>
-                            <strong style="font-weight: 700; color: #0f172a;">${valText}</strong>
-                        </div>
+                    <h4>${kecName}</h4>
+                    ${extraInfo}
+                    <div class="popup-stat">
+                        <span>${labelText}</span>
+                        <strong>${valText}</strong>
                     </div>
                 `);
 
