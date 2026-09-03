@@ -535,7 +535,7 @@
                             kecData = kecamatanData.find(k => normalizeKecName(k.nama) === normalizeKecName(kecName));
                         }
                         
-                        let popupContent = `<h4>${kecName}</h4>`;
+                        let popupContent = `<h4 class="kecamatan-title">${kecName}</h4>`;
                         if (kecData && kecData.prioritas) {
                             const p = kecData.prioritas;
                             let badgeColor = '#cbd5e1';
@@ -649,46 +649,46 @@
                 let extraContent = '';
                 if (pusk.has_kasus_data) {
                     extraContent = `
-                        <div style="margin-top: 8px; border-top: 1px solid #e2e8f0; padding-top: 8px;">
-                            <div class="popup-stat">
-                                <span>Total Kasus Pneumonia</span> <strong style="color: #e74c3c;">\${(pusk.kasus || 0).toLocaleString('id-ID')}</strong>
+                        <div style="font-size: 11px; color: #334155; margin-top: 6px; padding-top: 6px; border-top: 1px solid #e2e8f0;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 2px;">
+                                <span>Total Kasus Pneumonia:</span> <strong style="color: #e74c3c;">\${(pusk.kasus || 0).toLocaleString('id-ID')}</strong>
                             </div>
-                            <div class="popup-stat">
-                                <span>Incidence Rate</span> <strong>\${pusk.incidence_rate != null ? Number(pusk.incidence_rate).toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : '-'}</strong>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 2px;">
+                                <span>Incidence Rate:</span> <strong>\${pusk.incidence_rate != null ? Number(pusk.incidence_rate).toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : '-'}</strong>
                             </div>
-                            <div class="popup-stat">
-                                <span>Imunisasi Lengkap</span> <strong>\${pusk.imunisasi != null ? Number(pusk.imunisasi).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%' : '-'}</strong>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 2px;">
+                                <span>Imunisasi Lengkap:</span> <strong>\${pusk.imunisasi != null ? Number(pusk.imunisasi).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%' : '-'}</strong>
                             </div>
-                            <div class="popup-stat">
-                                <span>Vaksinasi PCV</span> <strong>\${pusk.pcv != null ? Number(pusk.pcv).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%' : '-'}</strong>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 2px;">
+                                <span>Vaksinasi PCV:</span> <strong>\${pusk.pcv != null ? Number(pusk.pcv).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%' : '-'}</strong>
                             </div>
-                            <div class="popup-stat">
-                                <span>ASI Eksklusif</span> <strong>\${pusk.asi != null ? Number(pusk.asi).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%' : '-'}</strong>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 2px;">
+                                <span>ASI Eksklusif:</span> <strong>\${pusk.asi != null ? Number(pusk.asi).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%' : '-'}</strong>
                             </div>
-                            <div class="popup-stat">
-                                <span>Gizi Buruk</span> <strong>\${pusk.gizi_buruk != null ? Number(pusk.gizi_buruk).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%' : '-'}</strong>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 2px;">
+                                <span>Gizi Buruk:</span> <strong>\${pusk.gizi_buruk != null ? Number(pusk.gizi_buruk).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%' : '-'}</strong>
                             </div>
-                            <div class="popup-stat">
-                                <span>Kepadatan Penduduk</span> <strong>\${pusk.kepadatan != null ? Math.round(pusk.kepadatan).toLocaleString('id-ID') + ' jiwa/km²' : '-'}</strong>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 2px;">
+                                <span>Kepadatan Penduduk:</span> <strong>\${pusk.kepadatan != null ? Math.round(pusk.kepadatan).toLocaleString('id-ID') + ' jiwa/km²' : '-'}</strong>
                             </div>
                         </div>
                     `;
                 } else {
                     extraContent = `
-                        <div style="margin-top: 8px; border-top: 1px solid #e2e8f0; padding-top: 8px;" class="popup-stat">
-                            <span>Status Data</span>
-                            <strong style="color: #94a3b8;">Belum ada data kasus</strong>
+                        <div style="font-size: 11px; color: #94a3b8; margin-top: 6px; padding-top: 6px; border-top: 1px dashed #cbd5e1; text-align: center;">
+                            Belum ada data kasus
                         </div>
                     `;
                 }
 
                 marker.bindPopup(`
-                    <h4><i class="fas fa-hospital" style="color: #0284c7;"></i> Puskesmas \${pusk.nama_puskesmas}</h4>
-                    <div class="popup-stat" style="border-bottom: none; padding-bottom: 0;">
-                        <span>Kecamatan</span>
-                        <strong>\${pusk.kecamatan}</strong>
+                    <div style="min-width: 175px;">
+                        <h4 style="margin: 0 0 4px 0; font-size: 13px; color: #0284c7; border-bottom: none; padding-bottom: 0;"><i class="fas fa-hospital" style="margin-right: 4px;"></i>\${pusk.nama_puskesmas}</h4>
+                        <div style="font-size: 11px; color: #64748b; margin-bottom: 4px;">
+                            <strong>Kecamatan:</strong> \${pusk.kecamatan}
+                        </div>
+                        \${extraContent}
                     </div>
-                    \${extraContent}
                 `);
 
                 puskesmasLayerGroup.addLayer(marker);
