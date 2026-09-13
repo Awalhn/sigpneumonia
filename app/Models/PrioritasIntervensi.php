@@ -212,11 +212,11 @@ class PrioritasIntervensi extends Model
 
             $d['total_skor'] = $d['skor_ir'] + $d['skor_idl'] + $d['skor_pcv'] + $d['skor_asi'] + $d['skor_gizi'] + $d['skor_kepadatan'];
 
-            // 5. Klasifikasi Kategori (Equal Interval 6-18)
-            if ($d['total_skor'] > 14) {
+            // 5. Klasifikasi Kategori (Equal Interval formasi 4-4-5: Tinggi 14-18, Sedang 10-13, Rendah 6-9)
+            if ($d['total_skor'] > 13) {
                 $d['kategori'] = 'Tinggi';
                 $kategoriStat['Tinggi'][] = $kec;
-            } elseif ($d['total_skor'] > 10) {
+            } elseif ($d['total_skor'] > 9) {
                 $d['kategori'] = 'Sedang';
                 $kategoriStat['Sedang'][] = $kec;
             } else {
