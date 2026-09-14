@@ -9,7 +9,7 @@
 @endsection
 
 @section('content')
-<div class="admin-card">
+<div class="admin-card" style="border-radius: 20px; padding: 2rem;">
     @if(session('success'))
         <div class="alert alert-success">
             {{ session('success') }}
@@ -26,30 +26,35 @@
         </div>
     @endif
     
-    <h2 style="font-size: 1.35rem; font-weight: 700; color: #1e293b; margin-top: 0; margin-bottom: 1.5rem;">Input Data Faktor Risiko (Tahun {{ $tahun }})</h2>
+    <h1 style="font-size: 1.6rem; font-weight: 700; color: #1e293b; margin-top: 0; margin-bottom: 1.75rem;">
+        Input Data Kepadatan Penduduk (Tahun {{ $tahun }})
+    </h1>
 
     <form action="{{ route('dinkes.kepadatan.update', $tahun) }}" method="POST">
         @csrf
         @method('PUT')
 
-        <div class="admin-actions" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 1rem;">
-            <div class="action-left" style="display: flex; gap: 0.75rem; align-items: center;">
-                <button type="submit" class="btn-primary" style="padding: 0.6rem 1.75rem;">Simpan</button>
-                <a href="{{ route('dinkes.kepadatan') }}" class="btn-secondary" style="padding: 0.6rem 1.75rem; text-decoration: none; display: inline-block; text-align: center;">Batal</a>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+            <div style="display: flex; gap: 0.75rem; align-items: center;">
+                <button type="submit" class="btn-pill btn-pill-primary">
+                    Simpan
+                </button>
+                <a href="{{ route('dinkes.kepadatan') }}" class="btn-pill btn-pill-secondary">
+                    Batal
+                </a>
             </div>
-
-            <div class="action-right">
-                <input type="text" id="searchInput" class="search-input" placeholder="Cari...." onkeyup="filterTable()">
+            <div>
+                <input type="text" id="searchInput" class="search-pill" placeholder="Cari...." onkeyup="filterTable()">
             </div>
         </div>
 
-        <div style="overflow-x: auto;">
-            <table class="admin-table" id="kepadatanTable">
+        <div style="overflow-x: auto; border-radius: 8px; border: 1px solid #e2e8f0;">
+            <table class="table-custom" id="kepadatanTable">
                 <thead>
                     <tr>
-                        <th width="8%">No</th>
-                        <th width="42%">Kecamatan</th>
-                        <th width="50%">Kepadatan Penduduk</th>
+                        <th width="5%">No</th>
+                        <th width="70%">Kecamatan</th>
+                        <th width="25%">Kepadatan Penduduk</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -57,11 +62,11 @@
                     @php
                         $val = isset($existingRecords[$kec]) ? $existingRecords[$kec]->kepadatan_penduduk : '';
                     @endphp
-                    <tr>
-                        <td>{{ $index + 1 }}</td>
-                        <td style="font-weight: 600; color: #0f172a;">{{ $kec }}</td>
+                    <tr class="{{ $index % 2 == 1 ? 'row-even' : 'row-odd' }}">
+                        <td style="font-weight: 700; color: #0f172a;">{{ $index + 1 }}</td>
+                        <td style="font-weight: 600; color: #1e293b;">{{ $kec }}</td>
                         <td>
-                            <input type="number" step="any" name="kepadatan[{{ $kec }}]" value="{{ $val }}" class="form-control input-kepadatan" placeholder="Masukkan nilai..." style="background-color: #f8fafc;">
+                            <input type="number" step="any" name="kepadatan[{{ $kec }}]" value="{{ $val }}" class="input-custom" placeholder="Masukkan nilai...">
                         </td>
                     </tr>
                     @empty
@@ -101,27 +106,88 @@
 
 @push('styles')
 <style>
-.form-control {
-    width: 100%;
-    padding: 0.5rem 0.75rem;
-    border: 1px solid #d1d5db;
-    border-radius: 6px;
+.btn-pill {
+    padding: 0.6rem 2.2rem;
+    border-radius: 12px;
+    font-weight: 700;
     font-size: 0.95rem;
-    box-sizing: border-box;
-    height: 40px;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     transition: all 0.2s;
 }
-.form-control:focus {
+.btn-pill-primary {
+    background-color: #2563eb;
+    color: white;
+}
+.btn-pill-primary:hover {
+    background-color: #1d4ed8;
+}
+.btn-pill-secondary {
+    background-color: #e2e8f0;
+    color: #1e293b;
+}
+.btn-pill-secondary:hover {
+    background-color: #cbd5e1;
+}
+.search-pill {
+    padding: 0.55rem 1.25rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
     outline: none;
-    border-color: var(--admin-primary);
-    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
-    background-color: #ffffff !important;
+    width: 220px;
+    font-size: 0.9rem;
+    color: #334155;
+    background-color: white;
 }
-.input-kepadatan {
-    border-color: #e2e8f0;
+.search-pill:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
 }
-.input-kepadatan:hover {
-    border-color: #cbd5e1;
+.table-custom {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: white;
+}
+.table-custom th {
+    background-color: #0084ff;
+    color: white;
+    font-weight: 700;
+    padding: 0.85rem 1rem;
+    text-align: left;
+    font-size: 0.95rem;
+    border-bottom: none;
+}
+.table-custom td {
+    padding: 0.6rem 1rem;
+    border-bottom: 1px solid #f1f5f9;
+    vertical-align: middle;
+}
+.row-even {
+    background-color: #f8fafc;
+}
+.row-odd {
+    background-color: #ffffff;
+}
+.input-custom {
+    width: 100%;
+    max-width: 220px;
+    padding: 0.45rem 0.75rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    background-color: #f8fafc;
+    font-size: 0.95rem;
+    outline: none;
+    color: #1e293b;
+    box-sizing: border-box;
+}
+.input-custom:focus {
+    background-color: #ffffff;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
 }
 .alert {
     padding: 1rem;
