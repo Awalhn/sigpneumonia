@@ -41,7 +41,7 @@
     <aside class="admin-sidebar">
         <div class="sidebar-header">
             @if(auth()->check() && auth()->user()->role === 'superadmin')
-                <i class="fas fa-shield-alt" style="margin-right: 6px; color: #60a5fa;"></i> SUPERADMIN SYSTEM
+                <i class="fas fa-shield-alt" style="margin-right: 6px; color: #60a5fa;"></i> SUPERADMIN
             @elseif(auth()->check() && auth()->user()->role === 'puskesmas')
                 PETUGAS PUSKESMAS
             @else
@@ -78,7 +78,7 @@
                 {{-- Master Data System (SUPERADMIN) --}}
                 <div class="menu-group {{ request()->is('superadmin/user*') || request()->is('superadmin/puskesmas*') ? 'active' : '' }}">
                     <div class="menu-title" onclick="toggleMenu(this)">
-                        <span>Master Control</span>
+                        <span>Master Data</span>
                         <i class="fas fa-chevron-down"></i>
                     </div>
                     <div class="menu-items">
