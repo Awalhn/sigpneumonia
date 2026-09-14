@@ -54,7 +54,7 @@
             @if(auth()->check() && auth()->user()->role === 'superadmin')
                 <div class="menu-group {{ request()->routeIs('superadmin.dashboard') ? 'active' : '' }}">
                     <a href="{{ route('superadmin.dashboard') }}" class="menu-title" style="text-decoration: none; color: inherit; display: flex; justify-content: space-between; align-items: center;">
-                        <span>Dashboard System</span>
+                        <span>Dashboard</span>
                         <i class="fas fa-home"></i>
                     </a>
                 </div>
