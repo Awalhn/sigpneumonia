@@ -890,7 +890,8 @@ class DinkesController extends Controller
                     ->count();
 
                 $status = ($totalPuskesmas > 0 && $filledCount >= $totalPuskesmas) ? 'Lengkap' : 'Belum Lengkap';
-                $isVerified = $model::where('tahun', $y)->where('is_verified', true)->exists();
+                $verifiedCount = $model::where('tahun', $y)->where('is_verified', true)->count();
+                $isVerified = ($totalPuskesmas > 0 && $verifiedCount >= $totalPuskesmas);
             } elseif ($tipe === 'asi') {
                 $filledCount = AsiEksklusif::where('tahun', $y)
                     ->where(function($q) {
@@ -900,7 +901,8 @@ class DinkesController extends Controller
                     ->count();
 
                 $status = ($totalPuskesmas > 0 && $filledCount >= $totalPuskesmas) ? 'Lengkap' : 'Belum Lengkap';
-                $isVerified = AsiEksklusif::where('tahun', $y)->where('is_verified', true)->exists();
+                $verifiedCount = AsiEksklusif::where('tahun', $y)->where('is_verified', true)->count();
+                $isVerified = ($totalPuskesmas > 0 && $verifiedCount >= $totalPuskesmas);
             } elseif ($tipe === 'gizi_buruk') {
                 $filledCount = BalitaGiziBuruk::where('tahun', $y)
                     ->where(function($q) {
@@ -910,7 +912,8 @@ class DinkesController extends Controller
                     ->count();
 
                 $status = ($totalPuskesmas > 0 && $filledCount >= $totalPuskesmas) ? 'Lengkap' : 'Belum Lengkap';
-                $isVerified = BalitaGiziBuruk::where('tahun', $y)->where('is_verified', true)->exists();
+                $verifiedCount = BalitaGiziBuruk::where('tahun', $y)->where('is_verified', true)->count();
+                $isVerified = ($totalPuskesmas > 0 && $verifiedCount >= $totalPuskesmas);
             } else {
                 $item = $model::where('tahun', $y)->first();
                 $status = $item->status ?? 'Belum Lengkap';
