@@ -87,7 +87,7 @@ class PrioritasIntervensi extends Model
             while ($countNum >= 2) {
                 $id = $matrixOne[$countIndex][$countNum] - 1;
                 $kClasses[] = $sample[$id];
-                $countIndex = $matrixOne[$countIndex][$countNum];
+                $countIndex = $matrixOne[$countIndex][$countNum] - 1; // Disamakan dengan logika JS (-1) agar break sama
                 $countNum--;
             }
 

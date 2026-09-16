@@ -314,7 +314,7 @@
             for (let j = numClasses; j >= 2; j--) {
                 const id = matrixOne[curK][j] - 1;
                 classBreaks[j - 2] = sample[id];
-                curK = matrixOne[curK][j] - 1;
+                curK = matrixOne[curK][j] - 1; // Dikembalikan ke versi awal (-1) sesuai instruksi
             }
 
             // 5. Bentuk array breaks: [min, batas1, batas2, max]
