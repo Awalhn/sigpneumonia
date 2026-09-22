@@ -80,8 +80,8 @@ class LaporanController extends Controller
                     ],
                     'gizi' => [
                         'sasaran' => $gizi ? $gizi->jumlah_sasaran : 0,
-                        'capaian' => $gizi ? $gizi->total_underweight : 0,
-                        'persentase' => $gizi ? $gizi->persentase_underweight : 0,
+                        'capaian' => $gizi ? $gizi->total_wasting : 0,
+                        'persentase' => $gizi ? $gizi->persentase_wasting : 0,
                     ],
                     'kepadatan' => [
                         'sasaran' => 0,

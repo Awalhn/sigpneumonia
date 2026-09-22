@@ -170,7 +170,7 @@
                         </div>
                         <div class="layer-risiko-option" data-layer="risiko_gizi" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; border-radius: 8px; cursor: pointer; margin-bottom: 0.25rem; transition: background 0.2s;">
                             <input type="radio" name="layerFaktorRisiko" id="layerRisikoGizi" value="risiko_gizi" style="accent-color: var(--primary-500);">
-                            <label for="layerRisikoGizi" style="font-size: 0.875rem; font-weight: 500; color: var(--gray-700); cursor: pointer; width: 100%;">Balita Gizi Buruk (Underweight)</label>
+                            <label for="layerRisikoGizi" style="font-size: 0.875rem; font-weight: 500; color: var(--gray-700); cursor: pointer; width: 100%;">Balita Gizi Buruk (Wasting)</label>
                         </div>
                         <div class="layer-risiko-option" data-layer="risiko_kepadatan" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; border-radius: 8px; cursor: pointer; margin-bottom: 0.25rem; transition: background 0.2s;">
                             <input type="radio" name="layerFaktorRisiko" id="layerRisikoKepadatan" value="risiko_kepadatan" style="accent-color: var(--primary-500);">

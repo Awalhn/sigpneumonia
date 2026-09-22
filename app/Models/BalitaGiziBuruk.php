@@ -12,14 +12,14 @@ class BalitaGiziBuruk extends Model
         'tahun',
         'puskesmas_id',
         'jumlah_sasaran',
-        'total_underweight',
-        'persentase_underweight',
+        'total_wasting',
+        'persentase_wasting',
         'is_verified',
     ];
 
     protected $casts = [
         'is_verified' => 'boolean',
-        'persentase_underweight' => 'float',
+        'persentase_wasting' => 'float',
     ];
 
     // ===== RELASI ELOQUENT =====
@@ -35,7 +35,7 @@ class BalitaGiziBuruk extends Model
     // ===== LOGIKA MODEL: AGREGASI PER KECAMATAN (WEIGHTED AVERAGE) =====
 
     /**
-     * Logika Model: Agregasi Persentase Balita Gizi Buruk (Underweight) per Kecamatan
+     * Logika Model: Agregasi Persentase Balita Gizi Buruk (Wasting) per Kecamatan
      * Menghitung persentase berbobot berdasarkan Total Gizi Buruk dibagi Total Sasaran Balita Diukur
      * akumulatif seluruh puskesmas di bawah kecamatan yang sama (selaras dengan Excel & QGIS).
      */
@@ -65,13 +65,13 @@ class BalitaGiziBuruk extends Model
                     ];
                 }
                 $kecMap[$kecName]['sasaran'] += ($rec->jumlah_sasaran ?? 0);
-                $kecMap[$kecName]['capaian'] += ($rec->total_underweight ?? 0);
-                $kecMap[$kecName]['fallback_sum'] += ($rec->persentase_underweight ?? 0);
+                $kecMap[$kecName]['capaian'] += ($rec->total_wasting ?? 0);
+                $kecMap[$kecName]['fallback_sum'] += ($rec->persentase_wasting ?? 0);
                 $kecMap[$kecName]['count']++;
             }
         }
 
-        // 3. Hitung persentase berbobot per kecamatan: (Total Underweight / Total Sasaran) * 100
+        // 3. Hitung persentase berbobot per kecamatan: (Total Wasting / Total Sasaran) * 100
         $result = [];
         foreach ($kecMap as $kecName => $val) {
             if ($val['sasaran'] > 0) {
@@ -110,8 +110,8 @@ class BalitaGiziBuruk extends Model
                     ];
                 }
                 $kecMap[$kecName]['sasaran'] += ($rec->jumlah_sasaran ?? 0);
-                $kecMap[$kecName]['capaian'] += ($rec->total_underweight ?? 0);
-                $kecMap[$kecName]['fallback_sum'] += ($rec->persentase_underweight ?? 0);
+                $kecMap[$kecName]['capaian'] += ($rec->total_wasting ?? 0);
+                $kecMap[$kecName]['fallback_sum'] += ($rec->persentase_wasting ?? 0);
                 $kecMap[$kecName]['count']++;
             }
         }
@@ -145,7 +145,7 @@ class BalitaGiziBuruk extends Model
         if ($verifiedOnly) {
             $query->where('is_verified', true);
         }
-        $avg = $query->avg('persentase_underweight');
+        $avg = $query->avg('persentase_wasting');
         if ($avg !== null && $avg > 0) {
             return round($avg, 1) . '%';
         }
@@ -166,9 +166,9 @@ class BalitaGiziBuruk extends Model
         }
 
         return $query->get()->groupBy('puskesmas_id')->map(function($items) {
-            $capaian = $items->sum('total_underweight');
+            $capaian = $items->sum('total_wasting');
             $sasaran = $items->sum('jumlah_sasaran');
-            return $sasaran > 0 ? round(($capaian / $sasaran) * 100, 2) : round($items->avg('persentase_underweight'), 2);
+            return $sasaran > 0 ? round(($capaian / $sasaran) * 100, 2) : round($items->avg('persentase_wasting'), 2);
         });
     }
 
@@ -183,9 +183,9 @@ class BalitaGiziBuruk extends Model
         }
 
         return $query->get()->groupBy('puskesmas_id')->map(function($items) {
-            $capaian = $items->sum('total_underweight');
+            $capaian = $items->sum('total_wasting');
             $sasaran = $items->sum('jumlah_sasaran');
-            $persentase = $sasaran > 0 ? round(($capaian / $sasaran) * 100, 2) : round($items->avg('persentase_underweight'), 2);
+            $persentase = $sasaran > 0 ? round(($capaian / $sasaran) * 100, 2) : round($items->avg('persentase_wasting'), 2);
             
             return [
                 'sasaran' => $sasaran,

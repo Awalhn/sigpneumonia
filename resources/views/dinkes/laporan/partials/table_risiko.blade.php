@@ -17,7 +17,7 @@
                     <th colspan="3" style="text-align: center;">Vaksinasi PCV</th>
                     @endif
                     @if($jenisFaktor === 'semua' || $jenisFaktor === 'gizi')
-                    <th colspan="3" style="text-align: center;">Balita Gizi Buruk (Underweight)</th>
+                    <th colspan="3" style="text-align: center;">Balita Gizi Buruk (Wasting)</th>
                     @endif
                     @if($jenisFaktor === 'semua' || $jenisFaktor === 'kepadatan')
                     <th style="text-align: center;" rowspan="2">Kepadatan Penduduk (Jiwa/km²)</th>

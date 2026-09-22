@@ -29,7 +29,7 @@ class PuskesmasController extends Controller
             'imunisasi' => 'Persentase Imunisasi Dasar Lengkap',
             'pcv' => 'Persentase Vaksinasi PCV',
             'asi' => 'Persentase Pemberian ASI Eksklusif',
-            'gizi_buruk' => 'Prevalensi Balita Gizi Buruk (Underweight)',
+            'gizi_buruk' => 'Prevalensi Balita Gizi Buruk (Wasting)',
         ];
 
         return $titles[$tipe] ?? 'Data Faktor Risiko';
@@ -362,7 +362,7 @@ class PuskesmasController extends Controller
                         ->where('puskesmas_id', $puskesmasId)
                         ->where(function($q) {
                             $q->whereNotNull('jumlah_sasaran')
-                              ->orWhereNotNull('total_underweight');
+                              ->orWhereNotNull('total_wasting');
                         })
                         ->first();
                     if ($recordGizi) {
@@ -459,15 +459,15 @@ class PuskesmasController extends Controller
             );
         } else if ($tipe === 'gizi_buruk') {
             $s = $request->filled('jumlah_sasaran') ? (int)$request->jumlah_sasaran : null;
-            $u = $request->filled('total_underweight') ? (int)$request->total_underweight : null;
+            $u = $request->filled('total_wasting') ? (int)$request->total_wasting : null;
             $persen = ($s !== null && $u !== null && $s > 0) ? round(($u / $s) * 100, 2) : null;
 
             BalitaGiziBuruk::updateOrCreate(
                 ['tahun' => $tahun, 'puskesmas_id' => $puskesmas->id],
                 [
                     'jumlah_sasaran' => $s,
-                    'total_underweight' => $u,
-                    'persentase_underweight' => $persen,
+                    'total_wasting' => $u,
+                    'persentase_wasting' => $persen,
                 ]
             );
         }

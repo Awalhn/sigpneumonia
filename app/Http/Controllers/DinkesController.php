@@ -849,7 +849,7 @@ class DinkesController extends Controller
             'imunisasi' => 'Persentase Imunisasi Dasar Lengkap',
             'pcv' => 'Persentase Vaksinasi PCV',
             'asi' => 'Persentase Pemberian ASI Eksklusif',
-            'gizi_buruk' => 'Prevalensi Balita Gizi Buruk (Underweight)',
+            'gizi_buruk' => 'Prevalensi Balita Gizi Buruk (Wasting)',
         ];
 
         return $titles[$tipe] ?? 'Data Faktor Risiko';
@@ -907,7 +907,7 @@ class DinkesController extends Controller
                 $filledCount = BalitaGiziBuruk::where('tahun', $y)
                     ->where(function($q) {
                         $q->whereNotNull('jumlah_sasaran')
-                          ->orWhereNotNull('total_underweight');
+                          ->orWhereNotNull('total_wasting');
                     })
                     ->count();
 
@@ -1111,12 +1111,12 @@ class DinkesController extends Controller
         if ($tipe === 'gizi_buruk') {
             $puskesmasList = Puskesmas::all();
             $sasaran = $request->input('jumlah_sasaran', []);
-            $underweight = $request->input('total_underweight', []);
+            $wasting = $request->input('total_wasting', []);
 
             foreach ($puskesmasList as $pkm) {
                 $id = $pkm->id;
                 $s = isset($sasaran[$id]) && $sasaran[$id] !== '' ? (int)$sasaran[$id] : null;
-                $u = isset($underweight[$id]) && $underweight[$id] !== '' ? (int)$underweight[$id] : null;
+                $u = isset($wasting[$id]) && $wasting[$id] !== '' ? (int)$wasting[$id] : null;
 
                 $persen = null;
                 if ($s !== null && $u !== null && $s > 0) {
@@ -1127,8 +1127,8 @@ class DinkesController extends Controller
                     ['tahun' => $tahun, 'puskesmas_id' => $id],
                     [
                         'jumlah_sasaran' => $s,
-                        'total_underweight' => $u,
-                        'persentase_underweight' => $persen,
+                        'total_wasting' => $u,
+                        'persentase_wasting' => $persen,
                         'is_verified' => isset($isVerified[$id]) ? (bool)$isVerified[$id] : false,
                     ]
                 );

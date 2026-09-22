@@ -92,8 +92,8 @@
         @elseif($tipe === 'gizi_buruk')
             @php
                 $sasaranVal = $record->jumlah_sasaran ?? '';
-                $underweightVal = $record->total_underweight ?? '';
-                $persenVal = ($record->persentase_underweight !== null) ? number_format($record->persentase_underweight, 2, '.', '') . '%' : '-';
+                $wastingVal = $record->total_wasting ?? '';
+                $persenVal = ($record->persentase_wasting !== null) ? number_format($record->persentase_wasting, 2, '.', '') . '%' : '-';
             @endphp
 
             <div class="form-group-custom">
@@ -102,12 +102,12 @@
             </div>
 
             <div class="form-group-custom">
-                <label for="total_underweight">Balita Underweight (Gizi Buruk/Kurang)</label>
-                <input type="number" name="total_underweight" id="input2" value="{{ $underweightVal }}" class="form-control-custom" min="0" oninput="calculatePercentage()" placeholder="Masukkan jumlah balita underweight">
+                <label for="total_wasting">Balita Gizi Buruk (Wasting)</label>
+                <input type="number" name="total_wasting" id="input2" value="{{ $wastingVal }}" class="form-control-custom" min="0" oninput="calculatePercentage()" placeholder="Masukkan jumlah balita wasting">
             </div>
 
             <div class="form-group-custom" style="background-color: #f8fafc; padding: 1rem; border-radius: 8px; border: 1px solid #e2e8f0;">
-                <label>Persentase Balita Underweight</label>
+                <label>Persentase Balita Wasting</label>
                 <div id="persenDisplay" style="font-size: 1.35rem; font-weight: 700; color: #2563eb;">
                     {{ $persenVal }}
                 </div>

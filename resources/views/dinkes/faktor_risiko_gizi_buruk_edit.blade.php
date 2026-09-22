@@ -1,10 +1,10 @@
 @extends('layouts.admin')
 
-@section('title', 'Input Data Faktor Risiko - Prevalensi Balita Gizi Buruk (Underweight) ' . $tahun)
+@section('title', 'Input Data Faktor Risiko - Prevalensi Balita Gizi Buruk (Wasting) ' . $tahun)
 
 @section('breadcrumb')
     <div class="breadcrumb">
-        Data Faktor Risiko <span>></span> Prevalensi Balita Gizi Buruk (Underweight) <span>></span> {{ $tahun }}
+        Data Faktor Risiko <span>></span> Prevalensi Balita Gizi Buruk (Wasting) <span>></span> {{ $tahun }}
     </div>
 @endsection
 
@@ -39,8 +39,8 @@
                         <th width="6%">No</th>
                         <th width="24%">Puskesmas</th>
                         <th width="20%">Jumlah Sasaran</th>
-                        <th width="20%">Total Underweight</th>
-                        <th width="18%">Persentase Balita Underweight</th>
+                        <th width="20%">Total Wasting</th>
+                        <th width="18%">Persentase Balita Wasting</th>
                         <th width="12%">Verifikasi</th>
                     </tr>
                 </thead>
@@ -49,8 +49,8 @@
                         @php
                             $rec = $existingRecords[$pkm->id] ?? null;
                             $sasaranVal = $rec ? $rec->jumlah_sasaran : '';
-                            $underweightVal = $rec ? $rec->total_underweight : '';
-                            $persenVal = ($rec && $rec->persentase_underweight !== null) ? number_format($rec->persentase_underweight, 2, '.', '') . '%' : '';
+                            $wastingVal = $rec ? $rec->total_wasting : '';
+                            $persenVal = ($rec && $rec->persentase_wasting !== null) ? number_format($rec->persentase_wasting, 2, '.', '') . '%' : '';
                         @endphp
                         <tr class="{{ $index % 2 == 1 ? 'row-even' : 'row-odd' }}">
                             <td style="font-weight: 700; color: #0f172a;">{{ $index + 1 }}</td>
@@ -68,9 +68,9 @@
                             </td>
                             <td>
                                 <input type="number" 
-                                       name="total_underweight[{{ $pkm->id }}]" 
-                                       value="{{ $underweightVal }}" 
-                                       class="input-custom underweight-input" 
+                                       name="total_wasting[{{ $pkm->id }}]" 
+                                       value="{{ $wastingVal }}" 
+                                       class="input-custom wasting-input" 
                                        data-id="{{ $pkm->id }}"
                                        min="0"
                                        oninput="calculatePercentage({{ $pkm->id }})">
@@ -121,16 +121,16 @@
 
     function calculatePercentage(id) {
         const sasaranEl = document.querySelector(`input[name="jumlah_sasaran[${id}]"]`);
-        const underweightEl = document.querySelector(`input[name="total_underweight[${id}]"]`);
+        const wastingEl = document.querySelector(`input[name="total_wasting[${id}]"]`);
         const persenTd = document.getElementById(`persen-${id}`);
 
-        if (!sasaranEl || !underweightEl || !persenTd) return;
+        if (!sasaranEl || !wastingEl || !persenTd) return;
 
         const sasaran = parseFloat(sasaranEl.value);
-        const underweight = parseFloat(underweightEl.value);
+        const wasting = parseFloat(wastingEl.value);
 
-        if (!isNaN(sasaran) && sasaran > 0 && !isNaN(underweight)) {
-            const pct = ((underweight / sasaran) * 100).toFixed(2);
+        if (!isNaN(sasaran) && sasaran > 0 && !isNaN(wasting)) {
+            const pct = ((wasting / sasaran) * 100).toFixed(2);
             persenTd.textContent = pct + '%';
         } else {
             persenTd.textContent = '';

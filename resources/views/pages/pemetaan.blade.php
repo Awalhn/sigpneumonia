@@ -175,7 +175,7 @@
                     </div>
                     <div class="layer-option" data-layer="gizi_buruk">
                         <input type="radio" name="layer" id="layerGiziBuruk" value="gizi_buruk">
-                        <label for="layerGiziBuruk">Balita Gizi Buruk (Underweight)</label>
+                        <label for="layerGiziBuruk">Balita Gizi Buruk (Wasting)</label>
                     </div>
                     <div class="layer-option" data-layer="kepadatan">
                         <input type="radio" name="layer" id="layerKepadatan" value="kepadatan">
@@ -1004,7 +1004,7 @@
                         `;
                     }
                 } else if (currentLayerType === 'gizi_buruk') {
-                    labelText = 'Balita Gizi Buruk (Underweight)';
+                    labelText = 'Balita Gizi Buruk (Wasting)';
                     valText = kecData && kecData.gizi_buruk !== undefined && kecData.gizi_buruk > 0
                         ? Number(kecData.gizi_buruk).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%' 
                         : 'Belum ada data';
@@ -1016,7 +1016,7 @@
                                 <strong>${Number(kecData.gizi_buruk_detail.sasaran).toLocaleString('id-ID')}</strong>
                             </div>
                             <div class="popup-stat">
-                                <span>Total Underweight</span>
+                                <span>Total Wasting</span>
                                 <strong>${Number(kecData.gizi_buruk_detail.capaian).toLocaleString('id-ID')}</strong>
                             </div>
                         `;
@@ -1379,7 +1379,7 @@
                                 `;
                             }
                         } else if (currentLayerType === 'gizi_buruk') {
-                            labelText = 'Balita Gizi Buruk (Underweight)';
+                            labelText = 'Balita Gizi Buruk (Wasting)';
                             valText = pusk.gizi_buruk != null ? Number(pusk.gizi_buruk).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%' : 'Belum ada data';
                             
                             if (pusk.gizi_buruk_detail) {
@@ -1389,7 +1389,7 @@
                                         <strong>${Number(pusk.gizi_buruk_detail.sasaran).toLocaleString('id-ID')}</strong>
                                     </div>
                                     <div class="popup-stat">
-                                        <span>Total Underweight</span>
+                                        <span>Total Wasting</span>
                                         <strong>${Number(pusk.gizi_buruk_detail.capaian).toLocaleString('id-ID')}</strong>
                                     </div>
                                 `;

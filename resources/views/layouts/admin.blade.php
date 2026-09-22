@@ -138,7 +138,7 @@
                             <a href="{{ route('puskesmas.faktor_risiko', 'imunisasi') }}" class="menu-item {{ request()->is('puskesmas/faktor-risiko/imunisasi*') ? 'active' : '' }}">Persentase Imunisasi Dasar Lengkap</a>
                             <a href="{{ route('puskesmas.faktor_risiko', 'pcv') }}" class="menu-item {{ request()->is('puskesmas/faktor-risiko/pcv*') ? 'active' : '' }}">Persentase Vaksinasi PCV</a>
                             <a href="{{ route('puskesmas.faktor_risiko', 'asi') }}" class="menu-item {{ request()->is('puskesmas/faktor-risiko/asi*') ? 'active' : '' }}">Persentase Pemberian ASI Eksklusif</a>
-                            <a href="{{ route('puskesmas.faktor_risiko', 'gizi_buruk') }}" class="menu-item {{ request()->is('puskesmas/faktor-risiko/gizi_buruk*') ? 'active' : '' }}">Prevalensi Balita Gizi Buruk (Underweight)</a>
+                            <a href="{{ route('puskesmas.faktor_risiko', 'gizi_buruk') }}" class="menu-item {{ request()->is('puskesmas/faktor-risiko/gizi_buruk*') ? 'active' : '' }}">Prevalensi Balita Gizi Buruk (Wasting)</a>
                         </div>
                     </div>
                 @elseif(auth()->check() && auth()->user()->role === 'dinkes')
@@ -151,7 +151,7 @@
                             <a href="{{ route('dinkes.faktor_risiko', 'imunisasi') }}" class="menu-item {{ request()->is('dinkes/faktor-risiko/imunisasi*') ? 'active' : '' }}">Persentase Imunisasi Dasar Lengkap</a>
                             <a href="{{ route('dinkes.faktor_risiko', 'pcv') }}" class="menu-item {{ request()->is('dinkes/faktor-risiko/pcv*') ? 'active' : '' }}">Persentase Vaksinasi PCV</a>
                             <a href="{{ route('dinkes.faktor_risiko', 'asi') }}" class="menu-item {{ request()->is('dinkes/faktor-risiko/asi*') ? 'active' : '' }}">Persentase Pemberian ASI Eksklusif</a>
-                            <a href="{{ route('dinkes.faktor_risiko', 'gizi_buruk') }}" class="menu-item {{ request()->is('dinkes/faktor-risiko/gizi_buruk*') ? 'active' : '' }}">Prevalensi Balita Gizi Buruk (Underweight)</a>
+                            <a href="{{ route('dinkes.faktor_risiko', 'gizi_buruk') }}" class="menu-item {{ request()->is('dinkes/faktor-risiko/gizi_buruk*') ? 'active' : '' }}">Prevalensi Balita Gizi Buruk (Wasting)</a>
                         </div>
                     </div>
                 @endif

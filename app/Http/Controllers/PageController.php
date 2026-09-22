@@ -40,7 +40,7 @@ class PageController extends Controller
         // 5. Kepadatan Penduduk
         $kepadatanVal = \App\Models\KepadatanPenduduk::getRataRataTahunan($tahun);
 
-        // 6. Prevalensi Balita Underweight
+        // 6. Prevalensi Balita Wasting
         $giziBurukVal = \App\Models\BalitaGiziBuruk::getRataRataTahunan($tahun);
 
         // 7. Daerah Prioritas Intervensi Categories
@@ -60,7 +60,7 @@ class PageController extends Controller
                 ['key' => 'vaksinasi_pcv', 'label' => 'Vaksinasi PCV', 'value' => $pcvVal, 'icon' => 'fa-shield-virus'],
                 ['key' => 'asi_eksklusif', 'label' => 'Pemberian ASI Eksklusif', 'value' => $asiVal, 'icon' => 'fa-baby'],
                 ['key' => 'kepadatan_penduduk', 'label' => 'Kepadatan Penduduk', 'value' => $kepadatanVal, 'icon' => 'fa-users'],
-                ['key' => 'balita_underweight', 'label' => 'Prevalensi Balita Underweight', 'value' => $giziBurukVal, 'icon' => 'fa-weight-scale'],
+                ['key' => 'balita_wasting', 'label' => 'Prevalensi Balita Wasting', 'value' => $giziBurukVal, 'icon' => 'fa-weight-scale'],
             ],
             'prioritas_kategori' => $prioritasKategori,
         ];
@@ -360,7 +360,7 @@ class PageController extends Controller
         // 5. Kepadatan Penduduk
         $kepadatanVal = \App\Models\KepadatanPenduduk::getRataRataTahunan($tahun);
 
-        // 6. Prevalensi Balita Underweight
+        // 6. Prevalensi Balita Wasting
         $giziBurukVal = \App\Models\BalitaGiziBuruk::getRataRataTahunan($tahun);
 
         // 7. Daerah Prioritas Intervensi Categories
@@ -376,7 +376,7 @@ class PageController extends Controller
             'vaksinasi_pcv' => $pcvVal,
             'asi_eksklusif' => $asiVal,
             'kepadatan_penduduk' => $kepadatanVal,
-            'balita_underweight' => $giziBurukVal,
+            'balita_wasting' => $giziBurukVal,
         ];
 
         return response()->json([
@@ -430,7 +430,7 @@ class PageController extends Controller
             $valuesImunisasiPuskesmas[] = isset($dataImunisasi[$p->id]) ? $dataImunisasi[$p->id]->persentase_idl : 0;
             $valuesPcvPuskesmas[] = isset($dataPcv[$p->id]) ? $dataPcv[$p->id]->persentase_pcv : 0;
             $valuesAsiPuskesmas[] = isset($dataAsi[$p->id]) ? $dataAsi[$p->id]->persentase_asi : 0;
-            $valuesGiziPuskesmas[] = isset($dataGizi[$p->id]) ? $dataGizi[$p->id]->persentase_underweight : 0;
+            $valuesGiziPuskesmas[] = isset($dataGizi[$p->id]) ? $dataGizi[$p->id]->persentase_wasting : 0;
         }
 
         foreach ($dataGrafikUtama['cakupan_kecamatan']['labels'] as $kecName) {
@@ -543,7 +543,7 @@ class PageController extends Controller
             $valuesImunisasiPuskesmas[] = isset($dataImunisasi[$p->id]) ? $dataImunisasi[$p->id]->persentase_idl : 0;
             $valuesPcvPuskesmas[] = isset($dataPcv[$p->id]) ? $dataPcv[$p->id]->persentase_pcv : 0;
             $valuesAsiPuskesmas[] = isset($dataAsi[$p->id]) ? $dataAsi[$p->id]->persentase_asi : 0;
-            $valuesGiziPuskesmas[] = isset($dataGizi[$p->id]) ? $dataGizi[$p->id]->persentase_underweight : 0;
+            $valuesGiziPuskesmas[] = isset($dataGizi[$p->id]) ? $dataGizi[$p->id]->persentase_wasting : 0;
         }
 
         $valuesImunisasiKec = [];

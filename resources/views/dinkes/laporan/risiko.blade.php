@@ -969,7 +969,7 @@ document.getElementById('selectAgregasi2').addEventListener('change', function()
                         `;
                     }
                 } else if (currentLayerType === 'gizi_buruk') {
-                    labelText = 'Balita Gizi Buruk (Underweight)';
+                    labelText = 'Balita Gizi Buruk (Wasting)';
                     valText = kecData && kecData.gizi_buruk !== undefined && kecData.gizi_buruk > 0
                         ? Number(kecData.gizi_buruk).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%' 
                         : 'Belum ada data';
@@ -981,7 +981,7 @@ document.getElementById('selectAgregasi2').addEventListener('change', function()
                                 <strong>${Number(kecData.gizi_buruk_detail.sasaran).toLocaleString('id-ID')}</strong>
                             </div>
                             <div class="popup-stat">
-                                <span>Total Underweight</span>
+                                <span>Total Wasting</span>
                                 <strong>${Number(kecData.gizi_buruk_detail.capaian).toLocaleString('id-ID')}</strong>
                             </div>
                         `;
@@ -1122,7 +1122,7 @@ document.getElementById('selectAgregasi2').addEventListener('change', function()
                                 `;
                             }
                         } else if (currentLayerType === 'gizi_buruk') {
-                            labelText = 'Balita Gizi Buruk (Underweight)';
+                            labelText = 'Balita Gizi Buruk (Wasting)';
                             valText = pusk.gizi_buruk != null ? Number(pusk.gizi_buruk).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%' : 'Belum ada data';
                             
                             if (pusk.gizi_buruk_detail) {
@@ -1132,7 +1132,7 @@ document.getElementById('selectAgregasi2').addEventListener('change', function()
                                         <strong>${Number(pusk.gizi_buruk_detail.sasaran).toLocaleString('id-ID')}</strong>
                                     </div>
                                     <div class="popup-stat">
-                                        <span>Total Underweight</span>
+                                        <span>Total Wasting</span>
                                         <strong>${Number(pusk.gizi_buruk_detail.capaian).toLocaleString('id-ID')}</strong>
                                     </div>
                                 `;
@@ -1450,7 +1450,7 @@ document.getElementById('selectAgregasi2').addEventListener('change', function()
                         </div>
                         <div class="layer-risiko-option" data-layer="risiko_gizi">
                             <input type="radio" name="layerFaktorRisiko" id="layerRisikoGizi" value="risiko_gizi">
-                            <label for="layerRisikoGizi">Balita Gizi Buruk (Underweight)</label>
+                            <label for="layerRisikoGizi">Balita Gizi Buruk (Wasting)</label>
                         </div>
                         <div class="layer-risiko-option" data-layer="risiko_kepadatan">
                             <input type="radio" name="layerFaktorRisiko" id="layerRisikoKepadatan" value="risiko_kepadatan">
