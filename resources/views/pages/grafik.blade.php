@@ -128,7 +128,7 @@
         <div class="container">
             <div style="background: white; border-radius: 12px; padding: 1.5rem; box-shadow: 0 4px 12px rgba(0,0,0,0.08); border: 1px solid var(--gray-200);">
                 <h2 style="font-size: 1.15rem; font-weight: 700; color: #1e293b; margin-bottom: 0.25rem;">
-                    <i class="fas fa-exclamation-triangle" style="color: #f59e0b; margin-right: 8px;"></i>Sebaran Faktor Risiko Pneumonia pada Balita
+                    <i class="fas fa-exclamation-triangle" style="color: #f59e0b; margin-right: 8px;"></i>Grafik Faktor Risiko Pneumonia pada Balita
                 </h2>
                 <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 1.5rem;">Visualisasi data sebaran faktor risiko pneumonia pada balita di Kabupaten Jember</p>
 
