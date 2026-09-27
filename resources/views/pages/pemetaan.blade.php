@@ -196,7 +196,7 @@
         <div class="container">
             <div style="background: white; border-radius: 12px; padding: 1.5rem; box-shadow: 0 4px 12px rgba(0,0,0,0.08); border: 1px solid var(--gray-200);">
                 <h2 style="font-size: 1.15rem; font-weight: 700; color: #1e293b; margin-bottom: 0.25rem;">
-                    <i class="fas fa-exclamation-triangle" style="color: #e74c3c; margin-right: 8px;"></i>Peta Prioritas Intervensi
+                    <i class="fas fa-exclamation-triangle" style="color: #e74c3c; margin-right: 8px;"></i>Peta Wilayah Prioritas Intervensi
                 </h2>
                 <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 1rem;">Wilayah berdasarkan tingkat prioritas intervensi penanganan pneumonia pada balita</p>
                 

@@ -116,7 +116,7 @@
     <div class="admin-actions" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
         <div>
             <h2 style="font-size: 1.35rem; font-weight: 700; color: #1e293b; margin: 0 0 0.25rem 0;">
-                <i class="fas fa-map-marked-alt" style="color: #e74c3c; margin-right: 8px;"></i>Peta Prioritas Intervensi
+                <i class="fas fa-map-marked-alt" style="color: #e74c3c; margin-right: 8px;"></i>Peta Wilayah Prioritas Intervensi
             </h2>
             <p style="font-size: 0.875rem; color: #64748b; margin: 0;">Wilayah berdasarkan tingkat prioritas intervensi penanganan pneumonia pada balita.</p>
         </div>
