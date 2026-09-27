@@ -243,7 +243,7 @@
         <div class="container">
             <div style="background: white; border-radius: 12px; padding: 1.5rem; box-shadow: 0 4px 12px rgba(0,0,0,0.08); border: 1px solid var(--gray-200);">
                 <h2 style="font-size: 1.15rem; font-weight: 700; color: #1e293b; margin-bottom: 0.25rem;">
-                    <i class="fas fa-map-marked-alt" style="color: #059669; margin-right: 8px;"></i>Peringkat Daerah Prioritas Intervensi
+                    <i class="fas fa-map-marked-alt" style="color: #059669; margin-right: 8px;"></i>Grafik Wilayah Prioritas Intervensi
                 </h2>
                 <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 1.5rem;">Visualisasi ranking kecamatan berdasarkan skoring akumulatif dari ke-6 faktor risiko.</p>
 
