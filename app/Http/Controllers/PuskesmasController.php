@@ -183,7 +183,7 @@ class PuskesmasController extends Controller
                           ->orWhereNotNull('pneumonia_berat_kurang_1_p')
                           ->orWhereNotNull('pneumonia_berat_1_5_l')
                           ->orWhereNotNull('pneumonia_berat_1_5_p')
-                          ->orWhereNotNull('target_penemuan_kasus_pneumonia');
+                          ->orWhereNotNull('jumlah_kematian');
                     })
                     ->first();
                 if ($record) {
@@ -281,16 +281,16 @@ class PuskesmasController extends Controller
 
         $request->validate([
             'target_penemuan_kasus_pneumonia' => 'nullable|integer|min:0',
-            'pneumonia_kurang_1_l' => 'nullable|integer|min:0',
-            'pneumonia_kurang_1_p' => 'nullable|integer|min:0',
-            'pneumonia_1_5_l' => 'nullable|integer|min:0',
-            'pneumonia_1_5_p' => 'nullable|integer|min:0',
-            'pneumonia_berat_kurang_1_l' => 'nullable|integer|min:0',
-            'pneumonia_berat_kurang_1_p' => 'nullable|integer|min:0',
-            'pneumonia_berat_1_5_l' => 'nullable|integer|min:0',
-            'pneumonia_berat_1_5_p' => 'nullable|integer|min:0',
+            'pneumonia_kurang_1_l' => 'required|integer|min:0',
+            'pneumonia_kurang_1_p' => 'required|integer|min:0',
+            'pneumonia_1_5_l' => 'required|integer|min:0',
+            'pneumonia_1_5_p' => 'required|integer|min:0',
+            'pneumonia_berat_kurang_1_l' => 'required|integer|min:0',
+            'pneumonia_berat_kurang_1_p' => 'required|integer|min:0',
+            'pneumonia_berat_1_5_l' => 'required|integer|min:0',
+            'pneumonia_berat_1_5_p' => 'required|integer|min:0',
             'populasi_balita' => 'nullable|integer|min:0',
-            'jumlah_kematian' => 'nullable|integer|min:0',
+            'jumlah_kematian' => 'required|integer|min:0',
         ]);
 
         KasusPneumonia::updateOrCreate(

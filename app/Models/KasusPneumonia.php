@@ -763,7 +763,7 @@ class KasusPneumonia extends Model
                   ->orWhereNotNull('pneumonia_berat_kurang_1_p')
                   ->orWhereNotNull('pneumonia_berat_1_5_l')
                   ->orWhereNotNull('pneumonia_berat_1_5_p')
-                  ->orWhereNotNull('target_penemuan_kasus_pneumonia');
+                  ->orWhereNotNull('jumlah_kematian');
             })
             ->groupBy('bulan')
             ->get();
@@ -795,7 +795,7 @@ class KasusPneumonia extends Model
                   ->orWhereNotNull('pneumonia_berat_kurang_1_p')
                   ->orWhereNotNull('pneumonia_berat_1_5_l')
                   ->orWhereNotNull('pneumonia_berat_1_5_p')
-                  ->orWhereNotNull('target_penemuan_kasus_pneumonia');
+                  ->orWhereNotNull('jumlah_kematian');
             })
             ->distinct('bulan')
             ->count('bulan');
