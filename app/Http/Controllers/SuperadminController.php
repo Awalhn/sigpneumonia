@@ -105,13 +105,22 @@ class SuperadminController extends Controller
             'puskesmas_id.unique' => 'Puskesmas ini sudah memiliki akun terdaftar. Setiap Puskesmas hanya boleh memiliki 1 akun.',
         ]);
 
-        User::create([
+        $newUser = User::create([
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
             'role' => $request->role,
             'puskesmas_id' => $request->role === 'puskesmas' ? $request->puskesmas_id : null,
         ]);
+
+        // Catat jejak audit penambahan akun user baru
+        \App\Models\AuditLog::catat(
+            'CREATE',
+            'Master User',
+            "Menambahkan akun pengguna baru: {$newUser->name} ({$newUser->email}) dengan role {$newUser->role}.",
+            null,
+            ['name' => $newUser->name, 'email' => $newUser->email, 'role' => $newUser->role]
+        );
 
         return redirect()->back()->with('success', 'User berhasil ditambahkan.');
     }
@@ -120,6 +129,7 @@ class SuperadminController extends Controller
     public function updateUser(Request $request, $id)
     {
         $user = User::findOrFail($id);
+        $oldData = ['name' => $user->name, 'email' => $user->email, 'role' => $user->role];
 
         $request->validate([
             'name' => 'required|string|max:255',
@@ -156,6 +166,15 @@ class SuperadminController extends Controller
 
         $user->update($data);
 
+        // Catat jejak audit pembaruan akun user
+        \App\Models\AuditLog::catat(
+            'UPDATE',
+            'Master User',
+            "Memperbarui akun pengguna: {$user->name} ({$user->email}).",
+            $oldData,
+            ['name' => $user->name, 'email' => $user->email, 'role' => $user->role]
+        );
+
         return redirect()->back()->with('success', 'Data user berhasil diperbarui.');
     }
 
@@ -169,7 +188,17 @@ class SuperadminController extends Controller
             return redirect()->back()->with('error', 'Anda tidak dapat menghapus akun Anda sendiri.');
         }
 
+        $deletedInfo = ['name' => $user->name, 'email' => $user->email, 'role' => $user->role];
         $user->delete();
+
+        // Catat jejak audit penghapusan akun user
+        \App\Models\AuditLog::catat(
+            'DELETE',
+            'Master User',
+            "Menghapus akun pengguna: {$deletedInfo['name']} ({$deletedInfo['email']}).",
+            $deletedInfo,
+            null
+        );
 
         return redirect()->back()->with('success', 'User berhasil dihapus.');
     }
@@ -239,6 +268,13 @@ class SuperadminController extends Controller
             return redirect()->back()->with('error', 'Proses backup gagal. Pastikan mysqldump tersedia di PATH sistem atau server.');
         }
 
+        // Catat jejak audit pembuatan backup database
+        \App\Models\AuditLog::catat(
+            'BACKUP',
+            'Backup Database',
+            "Membuat file cadangan database baru: {$filename}."
+        );
+
         return redirect()->back()->with('success', 'Backup database berhasil dibuat.');
     }
 
@@ -258,8 +294,32 @@ class SuperadminController extends Controller
         $path = storage_path('app/backups/' . $filename);
         if (File::exists($path)) {
             File::delete($path);
+
+            // Catat jejak audit penghapusan file backup database
+            \App\Models\AuditLog::catat(
+                'DELETE',
+                'Backup Database',
+                "Menghapus file cadangan database: {$filename}."
+            );
+
             return redirect()->back()->with('success', 'File backup berhasil dihapus.');
         }
         return redirect()->back()->with('error', 'File backup tidak ditemukan.');
+    }
+
+    // --- FITUR AUDIT TRAIL (LOG AKTIVITAS SISTEM) ---
+
+    // Halaman Audit Trail Khusus Superadmin (Thin Controller)
+    public function auditTrail(Request $request)
+    {
+        $role = $request->input('role');
+        $aksi = $request->input('aksi');
+        $search = $request->input('search');
+
+        // Memanggil logika query dan statistik dari Model AuditLog
+        $logs = \App\Models\AuditLog::getFilteredLogs($role, $aksi, $search, 25);
+        $statistik = \App\Models\AuditLog::getStatistikAudit();
+
+        return view('superadmin.audit_trail', compact('logs', 'statistik', 'role', 'aksi', 'search'));
     }
 }

@@ -1,10 +1,16 @@
 @extends('layouts.admin')
 
-@section('title', 'Rekapan Tahunan Kasus Pneumonia pada Balita - Puskesmas')
+@section('title', (isset($namaBulan) ? 'Rekapan Bulan ' . $namaBulan . ' ' . $tahun : 'Rekapan Tahunan ' . $tahun) . ' Kasus Pneumonia pada Balita - Puskesmas')
 
 @section('breadcrumb')
     <div class="breadcrumb">
-        Data Kasus <span>></span> <a href="{{ route('puskesmas.kasus_pneumonia') }}" style="color: inherit; text-decoration: underline;">Kasus Pneumonia pada Balita</a> <span>></span> Rekapan Tahunan {{ $tahun }}
+        Data Kasus <span>></span> <a href="{{ route('puskesmas.kasus_pneumonia') }}" style="color: inherit; text-decoration: underline;">Kasus Pneumonia pada Balita</a>
+        @if(isset($namaBulan))
+            <span>></span> <a href="{{ route('puskesmas.kasus_pneumonia.bulan', $tahun) }}" style="color: inherit; text-decoration: underline;">{{ $tahun }}</a>
+            <span>></span> Rekapan {{ $namaBulan }}
+        @else
+            <span>></span> Rekapan Tahunan {{ $tahun }}
+        @endif
     </div>
 @endsection
 
@@ -13,10 +19,18 @@
     <div class="admin-actions" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
         <div>
             <h2 style="font-size: 1.35rem; font-weight: 700; color: #1e293b; margin: 0;">
-                Rekapan Tahunan Kasus Pneumonia pada Balita (Tahun {{ $tahun }})
+                @if(isset($namaBulan))
+                    Rekapan Kasus Pneumonia pada Balita (Bulan {{ $namaBulan }} {{ $tahun }})
+                @else
+                    Rekapan Tahunan Kasus Pneumonia pada Balita (Tahun {{ $tahun }})
+                @endif
             </h2>
             <p style="font-size: 0.875rem; color: #64748b; margin: 0.25rem 0 0 0;">
-                Akumulasi total penemuan kasus Puskesmas {{ $rekapanData['puskesmas']->nama_puskesmas ?? '' }} dari Januari s/d Desember {{ $tahun }}
+                @if(isset($namaBulan))
+                    Data penemuan kasus Puskesmas {{ $rekapanData['puskesmas']->nama_puskesmas ?? '' }} pada bulan {{ $namaBulan }} {{ $tahun }} (Mode Hanya-Baca)
+                @else
+                    Akumulasi total penemuan kasus Puskesmas {{ $rekapanData['puskesmas']->nama_puskesmas ?? '' }} dari Januari s/d Desember {{ $tahun }}
+                @endif
             </p>
         </div>
 
@@ -24,7 +38,7 @@
             <button type="button" class="btn-primary" style="background-color: #0284c7; padding: 0.6rem 1.5rem; font-weight: 600;" onclick="window.print()">
                 <i class="fas fa-print"></i> Cetak Laporan
             </button>
-            <a href="{{ route('puskesmas.kasus_pneumonia') }}" class="btn-secondary" style="padding: 0.6rem 1.5rem; text-decoration: none; display: inline-block; font-weight: 600; background-color: #e2e8f0; color: #475569; border: none; border-radius: 6px;">
+            <a href="{{ isset($namaBulan) ? route('puskesmas.kasus_pneumonia.bulan', $tahun) : route('puskesmas.kasus_pneumonia') }}" class="btn-secondary" style="padding: 0.6rem 1.5rem; text-decoration: none; display: inline-block; font-weight: 600; background-color: #e2e8f0; color: #475569; border: none; border-radius: 6px;">
                 <i class="fas fa-arrow-left"></i> Kembali
             </a>
         </div>
@@ -39,7 +53,9 @@
                     <th rowspan="4" style="vertical-align: middle; text-align: center; min-width: 160px;">Puskesmas</th>
                     <th rowspan="4" style="vertical-align: middle; text-align: center; width: 110px;">Populasi Balita</th>
                     <th rowspan="4" style="vertical-align: middle; text-align: center; width: 130px;">Target Penemuan Kasus Pneumonia</th>
-                    <th colspan="15" style="text-align: center; background-color: #0284c7; color: white;">Total Penemuan (0-59 bln) akumulasi {{ $tahun }}</th>
+                    <th colspan="15" style="text-align: center; background-color: #0284c7; color: white;">
+                        Total Penemuan (0-59 bln) {{ isset($namaBulan) ? $namaBulan . ' ' . $tahun : 'akumulasi ' . $tahun }}
+                    </th>
                     <th rowspan="4" style="vertical-align: middle; text-align: center; width: 90px;">Jumlah Kematian</th>
                     <th rowspan="4" style="vertical-align: middle; text-align: center; width: 100px;">Incidence Rate (per 1.000)</th>
                     <th rowspan="4" style="vertical-align: middle; text-align: center; width: 110px;">Cakupan Penemuan (%)</th>

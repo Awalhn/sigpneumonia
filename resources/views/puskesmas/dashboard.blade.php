@@ -3,9 +3,6 @@
 @section('title', 'Dashboard Petugas Puskesmas')
 
 @section('breadcrumb')
-    <div class="breadcrumb">
-        Dashboard Data Compliance
-    </div>
 @endsection
 
 @push('styles')

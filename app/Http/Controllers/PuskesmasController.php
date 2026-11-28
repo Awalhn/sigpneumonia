@@ -219,6 +219,20 @@ class PuskesmasController extends Controller
         return view('puskesmas.kasus_pneumonia_rekapan', compact('tahun', 'rekapanData'));
     }
 
+    // Data Kasus - Kasus Pneumonia pada Balita (Rekapan Bulanan Read-Only untuk 1 Bulan Spesifik)
+    public function rekapanKasusPneumoniaBulan($tahun, $bulan)
+    {
+        $user = auth()->user();
+        $puskesmasId = $user->puskesmas_id;
+        $monthNames = $this->getMonthNames();
+        $namaBulan = $monthNames[$bulan] ?? "Bulan {$bulan}";
+
+        // Memanggil logika agregasi model KasusPneumonia untuk 1 Puskesmas pada bulan terkait (Read-Only)
+        $rekapanData = KasusPneumonia::getRekapanTahunanPuskesmasId($tahun, $puskesmasId, false, $bulan);
+
+        return view('puskesmas.kasus_pneumonia_rekapan', compact('tahun', 'bulan', 'namaBulan', 'rekapanData'));
+    }
+
     // Data Kasus - Kasus Pneumonia pada Balita (Tingkat 3: Form Input Vertikal Khusus Puskesmas)
     public function editKasusPneumoniaBulan($tahun, $bulan)
     {
@@ -293,7 +307,7 @@ class PuskesmasController extends Controller
             'jumlah_kematian' => 'required|integer|min:0',
         ]);
 
-        KasusPneumonia::updateOrCreate(
+        $updatedRecord = KasusPneumonia::updateOrCreate(
             [
                 'tahun' => $tahun,
                 'bulan' => $bulan,
@@ -313,6 +327,10 @@ class PuskesmasController extends Controller
                 'jumlah_kematian' => $request->filled('jumlah_kematian') ? $request->jumlah_kematian : null,
             ]
         );
+
+        // Catat jejak audit input/update Kasus Pneumonia oleh Puskesmas secara spesifik
+        $namaBulan = $this->getMonthNames()[$bulan] ?? "Bulan {$bulan}";
+        \App\Models\AuditLog::catatPerubahanKasusPuskesmas($puskesmas, $tahun, $namaBulan, $existingRecord, $updatedRecord);
 
         return redirect()->route('puskesmas.kasus_pneumonia.bulan', $tahun)
             ->with('success', "Data Kasus Pneumonia pada Balita bulan {$this->getMonthNames()[$bulan]} {$tahun} berhasil diperbarui.");
@@ -382,6 +400,20 @@ class PuskesmasController extends Controller
         return view('puskesmas.faktor_risiko', compact('tipe', 'title', 'periodeList'));
     }
 
+    // Data Faktor Risiko (Rekapan Tahunan Read-Only untuk 1 Puskesmas Spesifik)
+    public function rekapanFaktorRisiko($tipe, $tahun)
+    {
+        $user = auth()->user();
+        $puskesmasId = $user->puskesmas_id;
+        $title = $this->getFaktorRisikoTitle($tipe);
+        $model = $this->getFaktorRisikoModel($tipe);
+
+        // Memanggil logika model faktor risiko terkait untuk menampilkan rekapan read-only Puskesmas
+        $rekapanData = $model::getRekapanPuskesmasId($tahun, $puskesmasId);
+
+        return view('puskesmas.faktor_risiko_rekapan', compact('tipe', 'title', 'tahun', 'rekapanData'));
+    }
+
     public function editFaktorRisiko($tipe, $tahun)
     {
         $user = auth()->user();
@@ -425,6 +457,13 @@ class PuskesmasController extends Controller
             abort(403, 'Aksi ditolak. Data telah diverifikasi dan terkunci.');
         }
 
+        // Simpan nilai lama untuk dicatat pada Audit Trail sebelum diperbarui
+        $oldFaktorData = $existingRecord ? $existingRecord->only([
+            'surviving_infant', 'jumlah_sasaran', 'total_capaian', 'total_wasting',
+            'persentase_idl', 'persentase_pcv', 'persentase_asi', 'persentase_wasting'
+        ]) : null;
+        $newFaktorData = [];
+
         if ($tipe === 'imunisasi' || $tipe === 'pcv') {
             $s = $request->filled('surviving_infant') ? (int)$request->surviving_infant : null;
             $c = $request->filled('total_capaian') ? (int)$request->total_capaian : null;
@@ -439,6 +478,7 @@ class PuskesmasController extends Controller
             } else {
                 $data['persentase_pcv'] = $persen;
             }
+            $newFaktorData = $data;
 
             $model::updateOrCreate(
                 ['tahun' => $tahun, 'puskesmas_id' => $puskesmas->id],
@@ -449,28 +489,43 @@ class PuskesmasController extends Controller
             $c = $request->filled('total_capaian') ? (int)$request->total_capaian : null;
             $persen = ($s !== null && $c !== null && $s > 0) ? round(($c / $s) * 100, 2) : null;
 
+            $newFaktorData = [
+                'jumlah_sasaran' => $s,
+                'total_capaian' => $c,
+                'persentase_asi' => $persen,
+            ];
+
             AsiEksklusif::updateOrCreate(
                 ['tahun' => $tahun, 'puskesmas_id' => $puskesmas->id],
-                [
-                    'jumlah_sasaran' => $s,
-                    'total_capaian' => $c,
-                    'persentase_asi' => $persen,
-                ]
+                $newFaktorData
             );
         } else if ($tipe === 'gizi_buruk') {
             $s = $request->filled('jumlah_sasaran') ? (int)$request->jumlah_sasaran : null;
             $u = $request->filled('total_wasting') ? (int)$request->total_wasting : null;
             $persen = ($s !== null && $u !== null && $s > 0) ? round(($u / $s) * 100, 2) : null;
 
+            $newFaktorData = [
+                'jumlah_sasaran' => $s,
+                'total_wasting' => $u,
+                'persentase_wasting' => $persen,
+            ];
+
             BalitaGiziBuruk::updateOrCreate(
                 ['tahun' => $tahun, 'puskesmas_id' => $puskesmas->id],
-                [
-                    'jumlah_sasaran' => $s,
-                    'total_wasting' => $u,
-                    'persentase_wasting' => $persen,
-                ]
+                $newFaktorData
             );
         }
+
+        // Catat jejak audit input/update Faktor Risiko oleh Puskesmas secara spesifik
+        $judulFaktor = $this->getFaktorRisikoTitle($tipe);
+        \App\Models\AuditLog::catatPerubahanFaktorRisikoPuskesmas(
+            $puskesmas,
+            $tipe,
+            $judulFaktor,
+            $tahun,
+            $oldFaktorData ?? [],
+            $newFaktorData
+        );
 
         return redirect()->route('puskesmas.faktor_risiko', $tipe)
             ->with('success', "Data {$this->getFaktorRisikoTitle($tipe)} tahun {$tahun} berhasil disimpan.");

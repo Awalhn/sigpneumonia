@@ -44,6 +44,9 @@ Route::middleware(['auth', 'role:superadmin'])->prefix('superadmin')->name('supe
     Route::post('/backup/run', [\App\Http\Controllers\SuperadminController::class, 'runBackup'])->name('backup.run');
     Route::get('/backup/download/{filename}', [\App\Http\Controllers\SuperadminController::class, 'downloadBackup'])->name('backup.download');
     Route::delete('/backup/{filename}', [\App\Http\Controllers\SuperadminController::class, 'deleteBackup'])->name('backup.destroy');
+
+    // Audit Trail / Log Aktivitas Sistem (Superadmin)
+    Route::get('/audit-trail', [\App\Http\Controllers\SuperadminController::class, 'auditTrail'])->name('audit_trail');
 });
 
 // Dinkes Routes
@@ -143,11 +146,13 @@ Route::middleware(['auth', 'role:puskesmas'])->prefix('puskesmas')->name('puskes
     Route::post('/kasus-pneumonia/tahun', [\App\Http\Controllers\PuskesmasController::class, 'storeTahunKasusPneumonia'])->name('kasus_pneumonia.store_tahun');
     Route::get('/kasus-pneumonia/{tahun}', [\App\Http\Controllers\PuskesmasController::class, 'bulanKasusPneumonia'])->name('kasus_pneumonia.bulan');
     Route::get('/kasus-pneumonia/{tahun}/rekapan', [\App\Http\Controllers\PuskesmasController::class, 'rekapanKasusPneumoniaTahun'])->name('kasus_pneumonia.rekapan');
+    Route::get('/kasus-pneumonia/{tahun}/{bulan}/rekapan', [\App\Http\Controllers\PuskesmasController::class, 'rekapanKasusPneumoniaBulan'])->name('kasus_pneumonia.rekapan_bulan');
     Route::get('/kasus-pneumonia/{tahun}/{bulan}/edit', [\App\Http\Controllers\PuskesmasController::class, 'editKasusPneumoniaBulan'])->name('kasus_pneumonia.edit_bulan');
     Route::put('/kasus-pneumonia/{tahun}/{bulan}', [\App\Http\Controllers\PuskesmasController::class, 'updateKasusPneumoniaBulan'])->name('kasus_pneumonia.update_bulan');
 
     // Data Faktor Risiko (Puskesmas Scoped)
     Route::get('/faktor-risiko/{tipe}', [\App\Http\Controllers\PuskesmasController::class, 'faktorRisiko'])->name('faktor_risiko');
+    Route::get('/faktor-risiko/{tipe}/{tahun}/rekapan', [\App\Http\Controllers\PuskesmasController::class, 'rekapanFaktorRisiko'])->name('faktor_risiko.rekapan');
     Route::get('/faktor-risiko/{tipe}/{tahun}/edit', [\App\Http\Controllers\PuskesmasController::class, 'editFaktorRisiko'])->name('faktor_risiko.edit');
     Route::put('/faktor-risiko/{tipe}/{tahun}', [\App\Http\Controllers\PuskesmasController::class, 'updateFaktorRisiko'])->name('faktor_risiko.update');
 });

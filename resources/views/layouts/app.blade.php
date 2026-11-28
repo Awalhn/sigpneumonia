@@ -51,6 +51,7 @@
                 <li><a href="{{ route('tentang') }}" class="nav-link {{ request()->routeIs('tentang') ? 'active' : '' }}">Tentang</a></li>
                 @auth
                     <li>
+                        {{-- Warna latar tombol Dashboard di Navbar saat sudah login (--primary-600) --}}
                         <a href="{{ auth()->user()->role === 'dinkes' ? route('dinkes.dashboard') : route('puskesmas.dashboard') }}" class="btn-login" style="background-color: var(--primary-600);">
                             <i class="fas fa-columns"></i> Dashboard
                         </a>
@@ -58,6 +59,7 @@
                     <li>
                         <form action="{{ route('logout') }}" method="POST" style="display: inline;">
                             @csrf
+                            {{-- Warna latar tombol Logout di Navbar saat sudah login (--danger / Merah) --}}
                             <button type="submit" class="btn-login" style="background-color: var(--danger); color: white; border: none; cursor: pointer;">
                                 <i class="fas fa-sign-out-alt"></i> Logout
                             </button>
@@ -65,6 +67,7 @@
                     </li>
                 @else
                     <li>
+                        {{-- Warna latar tombol Login di Navbar pengunjung (#3b82f6 / Biru) --}}
                         <a href="{{ route('login') }}" style="background-color: #3b82f6; color: white; border: none; padding: 0.5rem 1.25rem; border-radius: 6px; font-weight: 600; text-decoration: none; display: inline-block; font-size: 0.9rem; transition: background-color 0.2s; box-shadow: none;">
                             Login
                         </a>

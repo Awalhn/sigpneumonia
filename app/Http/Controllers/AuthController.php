@@ -16,7 +16,16 @@ class AuthController extends Controller
         if (\Illuminate\Support\Facades\Auth::attempt($credentials, $request->boolean('remember'))) {
             $request->session()->regenerate();
 
-            $role = auth()->user()->role;
+            $user = auth()->user();
+            $role = $user->role;
+
+            // Catat jejak audit Login pengguna
+            \App\Models\AuditLog::catat(
+                'LOGIN',
+                'Autentikasi',
+                "Pengguna {$user->name} ({$user->email}) berhasil login ke dalam sistem."
+            );
+
             if ($role === 'superadmin') {
                 return redirect()->intended('/superadmin/dashboard');
             } elseif ($role === 'dinkes') {
@@ -48,6 +57,13 @@ class AuthController extends Controller
             session(['impersonator_id' => $currentUser->id]);
         }
 
+        // Catat jejak audit Impersonate oleh Superadmin
+        \App\Models\AuditLog::catat(
+            'IMPERSONATE',
+            'Autentikasi',
+            "Superadmin ({$currentUser->name}) masuk ke mode Impersonate sebagai {$targetUser->name} ({$targetUser->role})."
+        );
+
         // Login sebagai user target
         \Illuminate\Support\Facades\Auth::loginUsingId($targetUser->id);
 
@@ -77,6 +93,16 @@ class AuthController extends Controller
 
     public function logout(Request $request)
     {
+        // Catat jejak audit Logout sebelum sesi dihapus
+        if (auth()->check()) {
+            $user = auth()->user();
+            \App\Models\AuditLog::catat(
+                'LOGOUT',
+                'Autentikasi',
+                "Pengguna {$user->name} ({$user->email}) keluar (logout) dari sistem."
+            );
+        }
+
         // Hapus session impersonate jika ada saat logout
         session()->forget('impersonator_id');
 

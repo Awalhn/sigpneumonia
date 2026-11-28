@@ -194,4 +194,37 @@ class VaksinasiPcv extends Model
             ];
         });
     }
+
+    /**
+     * Logika Model: Mengambil data rekapan (Read-Only) Vaksinasi PCV untuk 1 Puskesmas pada tahun tertentu
+     */
+    public static function getRekapanPuskesmasId($tahun, $puskesmasId)
+    {
+        $pkm = Puskesmas::find($puskesmasId);
+        if (!$pkm) return null;
+
+        // Ambil record data Vaksinasi PCV untuk puskesmas dan tahun terkait
+        $record = self::where('tahun', $tahun)
+            ->where('puskesmas_id', $puskesmasId)
+            ->first();
+
+        $sasaran = $record?->surviving_infant ?? 0;
+        $capaian = $record?->total_capaian ?? 0;
+        // Hitung persentase PCV jika sasaran > 0 atau gunakan nilai yang tersimpan
+        $persentase = ($sasaran > 0)
+            ? round(($capaian / $sasaran) * 100, 2)
+            : ($record?->persentase_pcv ?? 0);
+
+        return [
+            'puskesmas' => $pkm,
+            'sasaran' => $sasaran,
+            'capaian' => $capaian,
+            'persentase' => $persentase,
+            'is_verified' => (bool) ($record?->is_verified ?? false),
+            'has_data' => ($record && ($record->surviving_infant !== null || $record->total_capaian !== null)),
+            'label_sasaran' => 'Surviving Infant (Sasaran)',
+            'label_capaian' => 'Total Capaian Vaksinasi PCV',
+            'label_persentase' => 'Persentase PCV (%)',
+        ];
+    }
 }

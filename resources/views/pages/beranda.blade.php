@@ -146,13 +146,14 @@
 
     /* Minimalist Scroll Animation */
     .scroll-hidden {
-        opacity: 0;
-        transform: translateY(20px);
-        transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+        opacity: 0 !important;
+        transform: translateY(32px) !important;
+        transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1) !important;
+        will-change: opacity, transform;
     }
     .scroll-visible {
-        opacity: 1;
-        transform: translateY(0);
+        opacity: 1 !important;
+        transform: translateY(0) !important;
     }
     
     /* Scroll Animation (From Left) */
@@ -462,9 +463,9 @@
 </style>
 @endpush
 
-    {{-- Combined Menu Utama & Statistik Terkini Section --}}
+    {{-- Combined Menu Utama & Lokasi Puskesmas Terdekat Section --}}
     <section class="section" style="padding-top: 1.5rem; padding-bottom: 2rem;">
-        <div class="container">
+        <div class="container" style="max-width: 96%;">
             <div class="merged-dashboard-card scroll-animate">
 
                 {{-- Menu Utama Header --}}
@@ -500,63 +501,78 @@
                 {{-- Divider line --}}
                 <div class="merged-divider scroll-animate"></div>
 
-                {{-- Statistik Terkini Header & Filter --}}
-                <div class="merged-stat-header scroll-animate">
+                {{-- ===== FITUR PENCARIAN LOKASI PUSKESMAS TERDEKAT DARI LOKASI ANDA ===== --}}
+                <div class="merged-stat-header scroll-animate" style="margin-bottom: 1rem;">
                     <div>
-                        <h3 class="merged-stat-title">Statistik Terkini</h3>
-                        <p class="merged-stat-subtitle">Ringkasan indikator data kesehatan balita Kabupaten Jember</p>
-                    </div>
-                    <div class="merged-filter-group">
-                        <label for="filterTahun">Periode:</label>
-                        <select id="filterTahun" class="merged-filter-select">
-                            @forelse($tahunTersedia ?? [] as $thn)
-                                <option value="{{ $thn }}" {{ $tahun == $thn ? 'selected' : '' }}>{{ $thn }}</option>
-                            @empty
-                                <option value="{{ date('Y') }}" selected>{{ date('Y') }}</option>
-                            @endforelse
-                        </select>
-                    </div>
-                </div>
-
-                {{-- Statistik Cards Grid --}}
-                <div class="merged-stat-grid">
-                    @foreach($statistik as $index => $stat)
-                    <div class="merged-stat-card scroll-animate" data-key="{{ $stat['key'] ?? '' }}">
-                        <div class="merged-stat-card-label">{{ $stat['label'] }}</div>
-                        <div class="merged-stat-card-val">{{ $stat['value'] }}</div>
-                    </div>
-                    @endforeach
-                </div>
-
-                {{-- Priority Districts section --}}
-                <div class="merged-prioritas-box scroll-animate">
-                    <div class="merged-prioritas-title">
-                        <i class="fas fa-layer-group" style="color: #5B6ABF;"></i>
-                        <span>Daerah Prioritas Intervensi</span>
+                        <h3 class="merged-stat-title" style="display: flex; align-items: center; gap: 10px;">
+                            <i class="fas fa-hospital-user" style="color: #2563eb;"></i>
+                            <span>Lokasi Puskesmas Terdekat dari Lokasi Anda</span>
+                        </h3>
+                        <p class="merged-stat-subtitle">
+                            Temukan fasilitas kesehatan Puskesmas terdekat di Kabupaten Jember untuk pemeriksaan dini gejala pneumonia pada balita
+                        </p>
                     </div>
 
-                    @if(isset($prioritas_kategori))
-                    <div class="merged-prioritas-categories" id="prioritasKategoriContainer">
-                        @foreach($prioritas_kategori as $kat)
-                        <div class="prioritas-cat-card scroll-animate">
-                            <div class="prioritas-cat-header" style="background: {{ $kat['badge_bg'] }}; color: {{ $kat['badge_color'] }};">
-                                <i class="fas {{ $kat['icon'] }}"></i>
-                                <span>{{ $kat['label'] }}</span>
-                            </div>
-                            <div class="prioritas-cat-list">
-                                @forelse($kat['kecamatan'] as $idx => $kec)
-                                <div class="merged-prioritas-item">
-                                    <span class="merged-prioritas-num" style="background: {{ $kat['badge_color'] }};">{{ $idx + 1 }}</span>
-                                    <span>{{ $kec }}</span>
-                                </div>
-                                @empty
-                                <div style="color: #94a3b8; font-size: 0.85rem; font-style: italic; padding: 6px 4px;">Belum ada data</div>
-                                @endforelse
-                            </div>
+                    {{-- Kontrol Deteksi GPS & Pilih Kecamatan --}}
+                    <div style="display: flex; flex-wrap: wrap; gap: 0.65rem; align-items: center;">
+                        <button type="button" id="btnDeteksiGps" style="background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #ffffff; border: none; border-radius: 10px; padding: 0.6rem 1.15rem; font-size: 0.85rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25); transition: all 0.2s;">
+                            <i class="fas fa-location-crosshairs"></i> Deteksi Lokasi Saya (GPS)
+                        </button>
+
+                        <div class="merged-filter-group" style="padding: 6px 12px;">
+                            <i class="fas fa-map-pin" style="color: #2563eb;"></i>
+                            <select id="selectKecamatanTerdekat" class="merged-filter-select" title="Pilih Kecamatan Lokasi Anda">
+                                <option value="">-- Pilih Kecamatan --</option>
+                                @foreach($kecamatanBeranda ?? [] as $kec)
+                                    <option value="{{ $kec }}">Kec. {{ $kec }}</option>
+                                @endforeach
+                            </select>
                         </div>
-                        @endforeach
+
+                        <button type="button" id="btnResetLokasi" style="background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; border-radius: 10px; padding: 0.55rem 0.95rem; font-size: 0.85rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.2s;" title="Reset Peta">
+                            <i class="fas fa-undo"></i> Reset
+                        </button>
                     </div>
-                    @endif
+                </div>
+
+                {{-- Banner Petunjuk Interaktif --}}
+                <div id="infoLokasiBanner" class="scroll-animate" style="background-color: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; padding: 0.75rem 1rem; border-radius: 10px; font-size: 0.85rem; margin-bottom: 1.25rem; display: flex; align-items: center; gap: 10px;">
+                    <i class="fas fa-info-circle" style="font-size: 1.1rem; color: #2563eb; flex-shrink: 0;"></i>
+                    <span id="infoLokasiText">
+                        Klik tombol <strong>Deteksi Lokasi Saya (GPS)</strong>, pilih <strong>Kecamatan</strong>, atau <strong>klik titik mana saja pada peta</strong> untuk menentukan lokasi rumah Anda dan melihat Puskesmas terdekat.
+                    </span>
+                </div>
+
+                {{-- Grid 2 Kolom: Daftar Puskesmas Terdekat & Peta Interaktif --}}
+                <style>
+                    .nearest-pkm-grid {
+                        display: grid;
+                        grid-template-columns: 340px 1fr;
+                        gap: 1.25rem;
+                        align-items: stretch;
+                    }
+                    @media (max-width: 900px) {
+                        .nearest-pkm-grid {
+                            grid-template-columns: 1fr;
+                        }
+                    }
+                </style>
+                <div class="nearest-pkm-grid">
+                    {{-- Kolom Kiri: Daftar 5 Puskesmas Terdekat --}}
+                    <div class="scroll-animate" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 1.15rem; display: flex; flex-direction: column; max-height: 480px;">
+                        <div style="font-weight: 700; font-size: 0.95rem; color: #0f172a; margin-bottom: 0.85rem; padding-bottom: 0.65rem; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center;">
+                            <span><i class="fas fa-list-ol" style="color: #2563eb; margin-right: 6px;"></i>Daftar Puskesmas Terdekat</span>
+                            <span id="badgeJumlahPuskesmas" style="background: #e0f2fe; color: #0369a1; font-size: 0.75rem; padding: 2px 8px; border-radius: 9999px; font-weight: 700;">5 Terdekat</span>
+                        </div>
+                        <div id="nearestPuskesmasList" style="overflow-y: auto; display: flex; flex-direction: column; gap: 0.75rem; padding-right: 4px; flex: 1;">
+                            {{-- Diisi secara dinamis oleh JavaScript --}}
+                        </div>
+                    </div>
+
+                    {{-- Kolom Kanan: Peta Interaktif Leaflet --}}
+                    <div class="scroll-animate" style="border-radius: 14px; overflow: hidden; border: 1px solid #cbd5e1; min-height: 460px; position: relative; grid-column: span 1;">
+                        <div id="mapPuskesmasTerdekat" style="width: 100%; height: 480px; z-index: 1;"></div>
+                    </div>
                 </div>
 
             </div>
@@ -566,7 +582,7 @@
     {{-- Artikel & Berita Terkini Section --}}
     @if(isset($latestArtikels) && $latestArtikels->count() > 0)
     <section class="section" style="padding-top: 1rem; padding-bottom: 3.5rem;">
-        <div class="container">
+        <div class="container" style="max-width: 96%;">
             <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 1.75rem; flex-wrap: wrap; gap: 1rem;">
                 <div>
                     <h2 class="section-title scroll-animate" style="color: #1e293b; text-align: left; margin: 0;">Artikel & Berita Terkini</h2>
@@ -643,7 +659,7 @@
                     entry.target.classList.remove('scroll-visible');
                 }
             });
-        }, { threshold: 0.15, rootMargin: "0px 0px -20px 0px" });
+        }, { threshold: 0.08, rootMargin: "0px 0px -40px 0px" });
 
         const observerLeft = new IntersectionObserver((entries) => {
             entries.forEach(entry => {
@@ -658,7 +674,7 @@
         const animateElements = document.querySelectorAll('.scroll-animate');
         animateElements.forEach((el, index) => {
             el.classList.add('scroll-hidden');
-            el.style.transitionDelay = `${(index % 8) * 40}ms`; 
+            el.style.transitionDelay = `${(index % 5) * 60}ms`; 
             observer.observe(el);
         });
 
@@ -804,66 +820,451 @@
             animatedEls.forEach(el => el.classList.add('show-animate'));
         }
 
-        // ===== LOGIKA AJAX FILTER TAHUN STATISTIK BERANDA =====
-        const filterTahun = document.getElementById('filterTahun');
-        if (filterTahun) {
-            filterTahun.addEventListener('change', function() {
-                const tahunSelected = this.value;
-                
-                // Optional: Tampilkan indikator loading (bisa buat opacity menurun sementara)
-                const statGrid = document.querySelector('.merged-stat-grid');
-                if(statGrid) statGrid.style.opacity = '0.5';
+        // ===== LOGIKA PETA & PENCARIAN LOKASI PUSKESMAS TERDEKAT (HAVERSINE FORMULA) =====
+        const puskesmasBerandaData = @json($puskesmasBeranda ?? []);
+        const mapEl = document.getElementById('mapPuskesmasTerdekat');
 
-                fetch(`{{ route('beranda.api_statistik') }}?tahun=${tahunSelected}`)
-                    .then(response => response.json())
-                    .then(data => {
-                        if (data.status === 'success') {
-                            // Update nilai masing-masing kartu statistik
-                            for (const key in data.statistik) {
-                                const card = document.querySelector(`.merged-stat-card[data-key="${key}"] .merged-stat-card-val`);
-                                if (card) {
-                                    card.textContent = data.statistik[key];
-                                }
-                            }
-
-                            // Update Prioritas Intervensi List jika diperlukan
-                            const prioritasContainer = document.getElementById('prioritasKategoriContainer');
-                            if(prioritasContainer && data.prioritas_kategori) {
-                                let htmlPrioritas = '';
-                                data.prioritas_kategori.forEach(kat => {
-                                    let itemsHtml = '';
-                                    if(kat.kecamatan && kat.kecamatan.length > 0) {
-                                        kat.kecamatan.forEach((kec, idx) => {
-                                            itemsHtml += `
-                                            <div class="merged-prioritas-item">
-                                                <span class="merged-prioritas-num" style="background: ${kat.badge_color};">${idx + 1}</span>
-                                                <span>${kec}</span>
-                                            </div>`;
-                                        });
-                                    } else {
-                                        itemsHtml = '<div style="color: #94a3b8; font-size: 0.85rem; font-style: italic; padding: 6px 4px;">Belum ada data</div>';
-                                    }
-
-                                    htmlPrioritas += `
-                                    <div class="prioritas-cat-card">
-                                        <div class="prioritas-cat-header" style="background: ${kat.badge_bg}; color: ${kat.badge_color};">
-                                            <i class="fas ${kat.icon}"></i>
-                                            <span>${kat.label}</span>
-                                        </div>
-                                        <div class="prioritas-cat-list">
-                                            ${itemsHtml}
-                                        </div>
-                                    </div>`;
-                                });
-                                prioritasContainer.innerHTML = htmlPrioritas;
-                            }
-                        }
-                    })
-                    .catch(error => console.error('Error fetching data:', error))
-                    .finally(() => {
-                        if(statGrid) statGrid.style.opacity = '1';
-                    });
+        if (mapEl && typeof L !== 'undefined') {
+            // Titik tengah default: Kabupaten Jember (Alun-Alun Jember)
+            const defaultCenter = [-8.1724, 113.7007];
+            const mapTerdekat = L.map('mapPuskesmasTerdekat', {
+                center: defaultCenter,
+                zoom: 11,
+                zoomControl: true,
+                scrollWheelZoom: true
             });
+
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+                maxZoom: 18
+            }).addTo(mapTerdekat);
+
+            // Muat batas administrasi Kecamatan Jember sebagai layer referensi tipis
+            fetch('{{ asset("misc/kecamatan-jember.geojson") }}')
+                .then(res => res.ok ? res.json() : null)
+                .then(geojson => {
+                    if (geojson) {
+                        L.geoJSON(geojson, {
+                            style: {
+                                fillColor: '#3b82f6',
+                                fillOpacity: 0.05,
+                                color: '#64748b',
+                                weight: 1,
+                                dashArray: '3'
+                            },
+                            interactive: false
+                        }).addTo(mapTerdekat);
+                    }
+                })
+                .catch(() => {});
+
+            // Variabel penyimpan marker pengguna, marker puskesmas, dan garis rute
+            let userMarker = null;
+            let userCircle = null;
+            let routeLine = null;
+            let userLat = defaultCenter[0];
+            let userLng = defaultCenter[1];
+            const pkmMarkersMap = {};
+
+            // Rumus Haversine untuk menghitung jarak permukaan bumi dalam satuan Kilometer (km)
+            function hitungJarakHaversine(lat1, lon1, lat2, lon2) {
+                const R = 6371; // Radius bumi dalam km
+                const dLat = (lat2 - lat1) * Math.PI / 180;
+                const dLon = (lon2 - lon1) * Math.PI / 180;
+                const a =
+                    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                    Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                    Math.sin(dLon / 2) * Math.sin(dLon / 2);
+                const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+                return R * c;
+            }
+
+            // Pembuat ikon marker Puskesmas (Hijau untuk Terdekat #1, Biru untuk lainnya)
+            function createPkmMarkerIcon(isNearest = false) {
+                const bgColor = isNearest ? '#16a34a' : '#0284c7'; // Hijau jika terdekat #1, Biru jika lainnya
+                const size = isNearest ? 34 : 28;
+                return L.divIcon({
+                    className: 'custom-pkm-beranda-marker',
+                    html: `<div style="
+                        background: ${bgColor};
+                        color: #ffffff;
+                        width: ${size}px;
+                        height: ${size}px;
+                        border-radius: 50%;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        box-shadow: 0 3px 8px rgba(0,0,0,0.3);
+                        border: 2px solid #ffffff;
+                        font-size: ${isNearest ? '15px' : '12px'};
+                    "><i class="fas fa-hospital"></i></div>`,
+                    iconSize: [size, size],
+                    iconAnchor: [size / 2, size / 2],
+                    popupAnchor: [0, -(size / 2)]
+                });
+            }
+
+            // Pembuat ikon marker Lokasi Anda (Pin Merah Menyala)
+            function createUserMarkerIcon() {
+                return L.divIcon({
+                    className: 'custom-user-beranda-marker',
+                    html: `<div style="
+                        background: #ef4444;
+                        color: #ffffff;
+                        width: 36px;
+                        height: 36px;
+                        border-radius: 50%;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        box-shadow: 0 0 0 6px rgba(239, 68, 68, 0.25), 0 4px 10px rgba(0,0,0,0.3);
+                        border: 2.5px solid #ffffff;
+                        font-size: 16px;
+                    "><i class="fas fa-street-view"></i></div>`,
+                    iconSize: [36, 36],
+                    iconAnchor: [18, 18],
+                    popupAnchor: [0, -18]
+                });
+            }
+
+            // Render seluruh 50 marker Puskesmas ke peta
+            puskesmasBerandaData.forEach(pkm => {
+                const lat = parseFloat(pkm.latitude);
+                const lng = parseFloat(pkm.longitude);
+                if (!isNaN(lat) && !isNaN(lng)) {
+                    const marker = L.marker([lat, lng], {
+                        icon: createPkmMarkerIcon(false)
+                    }).addTo(mapTerdekat);
+                    pkmMarkersMap[pkm.id] = marker;
+                }
+            });
+
+            // Fungsi utama memperbarui titik lokasi pengguna & mengurutkan Puskesmas terdekat
+            function updateNearestPuskesmas(lat, lng, labelSumber = 'Titik Pilihan di Peta', zoomToNearest = true) {
+                userLat = lat;
+                userLng = lng;
+
+                // 1. Pasang atau pindahkan marker Lokasi Anda
+                if (!userMarker) {
+                    userMarker = L.marker([lat, lng], {
+                        icon: createUserMarkerIcon(),
+                        draggable: true
+                    }).addTo(mapTerdekat);
+
+                    // Jika pin lokasi digeser manual oleh pengguna
+                    userMarker.on('dragend', function(e) {
+                        const pos = e.target.getLatLng();
+                        updateNearestPuskesmas(pos.lat, pos.lng, 'Pin Lokasi yang Digeser', false);
+                    });
+                } else {
+                    userMarker.setLatLng([lat, lng]);
+                }
+
+                userMarker.bindPopup(`
+                    <div style="text-align: center; font-family: inherit; padding: 2px;">
+                        <strong style="color: #dc2626; font-size: 0.9rem;"><i class="fas fa-map-marker-alt"></i> Lokasi Anda</strong>
+                        <div style="font-size: 0.78rem; color: #475569; margin-top: 2px;">${labelSumber}</div>
+                    </div>
+                `);
+
+                // Lingkaran radius di sekitar pengguna
+                if (userCircle) {
+                    mapTerdekat.removeLayer(userCircle);
+                }
+                userCircle = L.circle([lat, lng], {
+                    radius: 1500,
+                    color: '#ef4444',
+                    fillColor: '#fca5a5',
+                    fillOpacity: 0.15,
+                    weight: 1
+                }).addTo(mapTerdekat);
+
+                // 2. Hitung jarak ke seluruh 50 Puskesmas dan urutkan dari yang terdekat
+                const sortedList = puskesmasBerandaData.map(pkm => {
+                    const pLat = parseFloat(pkm.latitude);
+                    const pLng = parseFloat(pkm.longitude);
+                    const jarakKm = hitungJarakHaversine(lat, lng, pLat, pLng);
+                    return {
+                        ...pkm,
+                        lat: pLat,
+                        lng: pLng,
+                        jarak: jarakKm
+                    };
+                }).sort((a, b) => a.jarak - b.jarak);
+
+                const nearestOne = sortedList[0];
+
+                // 3. Perbarui ikon & popup seluruh marker Puskesmas
+                sortedList.forEach((pkm, idx) => {
+                    const marker = pkmMarkersMap[pkm.id];
+                    if (marker) {
+                        const isFirst = (idx === 0);
+                        marker.setIcon(createPkmMarkerIcon(isFirst));
+                        const jarakFormatted = pkm.jarak.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                        const gmapsUrl = `https://www.google.com/maps/dir/?api=1&origin=${lat},${lng}&destination=${pkm.lat},${pkm.lng}&travelmode=driving`;
+
+                        marker.bindPopup(`
+                            <div style="font-family: inherit; min-width: 190px; padding: 2px;">
+                                ${isFirst ? '<div style="background:#dcfce7; color:#15803d; font-size:10px; font-weight:800; padding:2px 8px; border-radius:9999px; display:inline-block; margin-bottom:5px;">★ PUSKESMAS TERDEKAT #1</div>' : ''}
+                                <h4 style="margin: 0 0 4px 0; font-size: 0.95rem; font-weight: 700; color: #0f172a;">
+                                    Puskesmas ${pkm.nama_puskesmas}
+                                </h4>
+                                <div style="font-size: 0.8rem; color: #475569; margin-bottom: 4px;">
+                                    <strong>Kecamatan:</strong> ${pkm.kecamatan}
+                                </div>
+                                <div style="font-size: 0.85rem; color: #0284c7; font-weight: 700;">
+                                    <i class="fas fa-route"></i> Jarak: ± ${jarakFormatted} km
+                                </div>
+                            </div>
+                        `);
+                    }
+                });
+
+                // 4. Gambar garis penghubung putus-putus ke Puskesmas Terdekat #1
+                if (routeLine) {
+                    mapTerdekat.removeLayer(routeLine);
+                }
+                if (nearestOne) {
+                    routeLine = L.polyline([[lat, lng], [nearestOne.lat, nearestOne.lng]], {
+                        color: '#16a34a',
+                        weight: 3,
+                        dashArray: '8, 8',
+                        opacity: 0.85
+                    }).addTo(mapTerdekat);
+
+                    if (zoomToNearest) {
+                        const bounds = L.latLngBounds([[lat, lng], [nearestOne.lat, nearestOne.lng]]);
+                        mapTerdekat.fitBounds(bounds, { padding: [55, 55], maxZoom: 14 });
+                    }
+                }
+
+                // 5. Render 5 Puskesmas Terdekat di Panel Kiri
+                const listContainer = document.getElementById('nearestPuskesmasList');
+                if (listContainer) {
+                    const topFive = sortedList.slice(0, 5);
+                    listContainer.innerHTML = topFive.map((pkm, idx) => {
+                        const isFirst = (idx === 0);
+                        const jarakStr = pkm.jarak.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+                        return `
+                            <div style="background: ${isFirst ? '#f0fdf4' : '#ffffff'}; border: 1.5px solid ${isFirst ? '#86efac' : '#e2e8f0'}; border-radius: 10px; padding: 0.85rem; transition: all 0.2s;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                                    <span style="font-size: 0.72rem; font-weight: 800; padding: 2px 8px; border-radius: 9999px; background: ${isFirst ? '#16a34a' : '#e2e8f0'}; color: ${isFirst ? '#ffffff' : '#475569'};">
+                                        #${idx + 1} ${isFirst ? 'TERDEKAT' : ''}
+                                    </span>
+                                    <span style="font-size: 0.85rem; font-weight: 800; color: ${isFirst ? '#15803d' : '#0284c7'};">
+                                        <i class="fas fa-location-arrow" style="font-size: 0.75rem;"></i> ${jarakStr} km
+                                    </span>
+                                </div>
+                                <div style="font-weight: 700; color: #0f172a; font-size: 0.95rem;">
+                                    Puskesmas ${pkm.nama_puskesmas}
+                                </div>
+                                <div style="font-size: 0.8rem; color: #64748b; margin-bottom: 0.65rem;">
+                                    Kecamatan ${pkm.kecamatan}
+                                </div>
+                                <div style="display: flex; gap: 0.5rem;">
+                                    <button type="button" onclick="fokusKePuskesmas(${pkm.id})" style="width: 100%; background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; border-radius: 6px; padding: 6px 10px; font-size: 0.78rem; font-weight: 600; cursor: pointer;">
+                                        <i class="fas fa-eye"></i> Lihat di Peta
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+
+                // 6. Perbarui teks info banner
+                const infoText = document.getElementById('infoLokasiText');
+                if (infoText && nearestOne) {
+                    const jarakTerdekatStr = nearestOne.jarak.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                    infoText.innerHTML = `Lokasi aktif: <strong>${labelSumber}</strong> — Puskesmas terdekat dari posisi Anda adalah <strong>Puskesmas ${nearestOne.nama_puskesmas}</strong> (Kec. ${nearestOne.kecamatan}) dengan jarak sekitar <strong>${jarakTerdekatStr} km</strong>.`;
+                }
+            }
+
+            // Fungsi global untuk tombol "Lihat di Peta" pada kartu Puskesmas
+            window.fokusKePuskesmas = function(puskesmasId) {
+                const marker = pkmMarkersMap[puskesmasId];
+                if (marker) {
+                    mapTerdekat.setView(marker.getLatLng(), 15, { animate: true });
+                    marker.openPopup();
+                }
+            };
+
+            // Event: Klik di mana saja pada peta untuk memindahkan lokasi pengguna
+            mapTerdekat.on('click', function(e) {
+                updateNearestPuskesmas(e.latlng.lat, e.latlng.lng, 'Titik Pilihan pada Peta', false);
+            });
+
+            // Event: Tombol Deteksi Lokasi Saya (GPS Browser dengan Multi-Sample High Accuracy Calibration)
+            const btnGps = document.getElementById('btnDeteksiGps');
+            let gpsWatchId = null;
+            if (btnGps) {
+                btnGps.addEventListener('click', function() {
+                    if (!navigator.geolocation) {
+                        alert('Browser Anda tidak mendukung fitur Geolocation GPS. Silakan pilih Kecamatan atau klik titik lokasi Anda langsung pada peta.');
+                        return;
+                    }
+
+                    // Hentikan pemantauan sebelumnya jika masih aktif
+                    if (gpsWatchId !== null) {
+                        navigator.geolocation.clearWatch(gpsWatchId);
+                        gpsWatchId = null;
+                    }
+
+                    const origHtml = btnGps.innerHTML;
+                    btnGps.disabled = true;
+                    btnGps.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Mengkalibrasi GPS...';
+
+                    let bestPosition = null;
+                    let sampleCount = 0;
+
+                    function finalizeGpsPosition() {
+                        if (gpsWatchId !== null) {
+                            navigator.geolocation.clearWatch(gpsWatchId);
+                            gpsWatchId = null;
+                        }
+                        btnGps.disabled = false;
+                        btnGps.innerHTML = origHtml;
+
+                        if (bestPosition) {
+                            const accMeters = Math.round(bestPosition.coords.accuracy || 0);
+                            const labelGps = accMeters > 1000
+                                ? `Estimasi Jaringan Wi-Fi/Provider (Akurasi ±${(accMeters / 1000).toFixed(1)} km — Geser pin merah atau klik peta jika posisi kurang pas)`
+                                : `Lokasi GPS Perangkat Anda (Akurasi ±${accMeters} m)`;
+                            updateNearestPuskesmas(bestPosition.coords.latitude, bestPosition.coords.longitude, labelGps, true);
+                        }
+                    }
+
+                    // Gunakan watchPosition selama maks 4 detik untuk menyaring sampel koordinat dengan radius error terkecil
+                    const calibrationTimer = setTimeout(finalizeGpsPosition, 4000);
+
+                    gpsWatchId = navigator.geolocation.watchPosition(
+                        function(pos) {
+                            sampleCount++;
+                            // Simpan koordinat jika ini sampel pertama atau memiliki akurasi lebih tajam (error meter lebih kecil)
+                            if (!bestPosition || pos.coords.accuracy < bestPosition.coords.accuracy) {
+                                bestPosition = pos;
+                                const accNow = Math.round(pos.coords.accuracy || 0);
+                                updateNearestPuskesmas(pos.coords.latitude, pos.coords.longitude, `Mengkalibrasi GPS... (Akurasi ±${accNow} m)`, true);
+                            }
+
+                            // Jika akurasi sudah sangat tajam (<= 40 meter) atau sudah 4 sampel terbaik, selesai lebih cepat
+                            if (pos.coords.accuracy <= 40 || sampleCount >= 4) {
+                                clearTimeout(calibrationTimer);
+                                finalizeGpsPosition();
+                            }
+                        },
+                        function() {
+                            clearTimeout(calibrationTimer);
+                            if (bestPosition) {
+                                finalizeGpsPosition();
+                            } else {
+                                if (gpsWatchId !== null) {
+                                    navigator.geolocation.clearWatch(gpsWatchId);
+                                    gpsWatchId = null;
+                                }
+                                btnGps.disabled = false;
+                                btnGps.innerHTML = origHtml;
+                                alert('Izin lokasi GPS tidak diaktifkan atau sinyal tidak terjangkau. Silakan pilih Kecamatan atau klik titik rumah Anda langsung pada peta.');
+                            }
+                        },
+                        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+                    );
+                });
+            }
+
+            // Event: Pencarian Nama Desa / Kelurahan / Jalan / Tempat di Kabupaten Jember (OpenStreetMap Nominatim Geocoding)
+            const inputCariAlamat = document.getElementById('inputCariAlamat');
+            const btnCariAlamat = document.getElementById('btnCariAlamat');
+            const dropdownAlamat = document.getElementById('hasilCariAlamatDropdown');
+
+            function jalankanPencarianAlamat() {
+                if (!inputCariAlamat || !dropdownAlamat) return;
+                const q = inputCariAlamat.value.trim();
+                if (!q) return;
+
+                dropdownAlamat.style.display = 'block';
+                dropdownAlamat.innerHTML = '<div style="padding: 10px 12px; font-size: 0.82rem; color: #64748b;"><i class="fas fa-spinner fa-spin"></i> Mencari lokasi di Kabupaten Jember...</div>';
+
+                // Batasi pencarian di sekitar Kabupaten Jember
+                const queryJember = encodeURIComponent(q + ', Jember, Jawa Timur');
+                fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${queryJember}&limit=6&countrycodes=id`)
+                    .then(r => r.json())
+                    .then(results => {
+                        if (!results || results.length === 0) {
+                            dropdownAlamat.innerHTML = '<div style="padding: 10px 12px; font-size: 0.82rem; color: #dc2626;">Lokasi tidak ditemukan. Coba ketik nama desa atau kecamatan di Jember, atau klik langsung pada peta.</div>';
+                            return;
+                        }
+
+                        dropdownAlamat.innerHTML = results.map(item => {
+                            const safeName = (item.display_name || '').replace(/'/g, "\\'");
+                            return `
+                                <div onclick="pilihHasilAlamat(${item.lat}, ${item.lon}, '${safeName}')" style="padding: 8px 12px; border-bottom: 1px solid #f1f5f9; cursor: pointer; font-size: 0.82rem; color: #1e293b; transition: background 0.15s;" onmouseover="this.style.background='#eff6ff'" onmouseout="this.style.background='#ffffff'">
+                                    <i class="fas fa-map-marker-alt" style="color: #ef4444; margin-right: 6px;"></i>
+                                    <strong>${(item.display_name || '').split(',')[0]}</strong>
+                                    <div style="font-size: 0.74rem; color: #64748b; margin-top: 2px;">${item.display_name}</div>
+                                </div>
+                            `;
+                        }).join('');
+                    })
+                    .catch(() => {
+                        dropdownAlamat.innerHTML = '<div style="padding: 10px 12px; font-size: 0.82rem; color: #dc2626;">Gagal menghubungi layanan pencarian alamat. Silakan pilih Kecamatan atau klik titik lokasi langsung pada peta.</div>';
+                    });
+            }
+
+            window.pilihHasilAlamat = function(lat, lon, displayName) {
+                if (dropdownAlamat) dropdownAlamat.style.display = 'none';
+                const shortName = displayName.split(',').slice(0, 2).join(', ');
+                if (inputCariAlamat) inputCariAlamat.value = shortName;
+                updateNearestPuskesmas(parseFloat(lat), parseFloat(lon), `Hasil Pencarian: ${shortName}`, true);
+            };
+
+            if (btnCariAlamat) {
+                btnCariAlamat.addEventListener('click', jalankanPencarianAlamat);
+            }
+            if (inputCariAlamat) {
+                inputCariAlamat.addEventListener('keydown', function(e) {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        jalankanPencarianAlamat();
+                    }
+                });
+            }
+            document.addEventListener('click', function(e) {
+                if (dropdownAlamat && inputCariAlamat && btnCariAlamat) {
+                    if (!dropdownAlamat.contains(e.target) && e.target !== inputCariAlamat && e.target !== btnCariAlamat) {
+                        dropdownAlamat.style.display = 'none';
+                    }
+                }
+            });
+
+            // Event: Dropdown Pilih Kecamatan
+            const selectKec = document.getElementById('selectKecamatanTerdekat');
+            if (selectKec) {
+                selectKec.addEventListener('change', function() {
+                    const kecVal = this.value;
+                    if (!kecVal) return;
+
+                    const pkmInKec = puskesmasBerandaData.filter(p => p.kecamatan.toLowerCase() === kecVal.toLowerCase());
+                    if (pkmInKec.length > 0) {
+                        const avgLat = pkmInKec.reduce((s, p) => s + parseFloat(p.latitude), 0) / pkmInKec.length;
+                        const avgLng = pkmInKec.reduce((s, p) => s + parseFloat(p.longitude), 0) / pkmInKec.length;
+                        updateNearestPuskesmas(avgLat, avgLng, `Pusat Wilayah Kec. ${kecVal}`, true);
+                    }
+                });
+            }
+
+            // Event: Tombol Reset Lokasi
+            const btnReset = document.getElementById('btnResetLokasi');
+            if (btnReset) {
+                btnReset.addEventListener('click', function() {
+                    if (selectKec) selectKec.value = '';
+                    updateNearestPuskesmas(defaultCenter[0], defaultCenter[1], 'Pusat Kota Jember (Default)', false);
+                    mapTerdekat.setView(defaultCenter, 11, { animate: true });
+                });
+            }
+
+            // Inisialisasi awal pada Pusat Kota Jember
+            updateNearestPuskesmas(defaultCenter[0], defaultCenter[1], 'Pusat Kota Jember (Klik peta atau tombol GPS untuk menyesuaikan)', false);
         }
     });
 </script>

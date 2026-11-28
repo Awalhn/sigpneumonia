@@ -47,14 +47,19 @@ class PageController extends Controller
         $prioritasKategori = $this->kalkulasiDaerahPrioritas($tahun);
         $totalPrioritasTinggi = count($prioritasKategori[0]['kecamatan']);
 
+        // 8. Data Koordinat 50 Puskesmas untuk Fitur Pencarian Puskesmas Terdekat di Beranda Masyarakat
+        $puskesmasBeranda = Puskesmas::getDaftarPuskesmasBeranda();
+        $kecamatanBeranda = Puskesmas::getDaftarKecamatanBeranda();
+
         $data = [
             'tahun' => $tahun,
             'tahunTersedia' => $tahunTersedia,
             'total_kasus' => $totalKasusCount,
             'latestArtikels' => $latestArtikels,
+            'puskesmasBeranda' => $puskesmasBeranda,
+            'kecamatanBeranda' => $kecamatanBeranda,
             'statistik' => [
                 ['key' => 'kasus_pneumonia', 'label' => 'Kasus Pneumonia', 'value' => number_format($totalKasusCount, 0, ',', '.'), 'icon' => 'fa-virus'],
-                ['key' => 'cakupan_penemuan', 'label' => 'Cakupan Penemuan Pneumonia', 'value' => $cakupanVal, 'icon' => 'fa-magnifying-glass-chart'],
                 ['key' => 'incidence_rate', 'label' => 'Incidence Rate', 'value' => $irVal, 'icon' => 'fa-chart-line'],
                 ['key' => 'imunisasi_dasar', 'label' => 'Imunisasi Dasar Lengkap', 'value' => $idlVal, 'icon' => 'fa-syringe'],
                 ['key' => 'vaksinasi_pcv', 'label' => 'Vaksinasi PCV', 'value' => $pcvVal, 'icon' => 'fa-shield-virus'],

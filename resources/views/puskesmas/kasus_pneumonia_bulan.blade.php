@@ -84,6 +84,7 @@
                         @endif
                     </td>
                     <td>
+                        {{-- Kolom Aksi: Tombol Edit/Terkunci beserta Tombol Rekapan (Read-Only) di sebelahnya --}}
                         <div style="display: flex; gap: 0.5rem; align-items: center;">
                             @if($item['is_verified'])
                                 <span class="btn-aksi btn-aksi-locked" title="Data telah diverifikasi dan terkunci" style="cursor: not-allowed;">
@@ -96,6 +97,10 @@
                                     <span>Edit</span>
                                 </a>
                             @endif
+                            <a href="{{ route('puskesmas.kasus_pneumonia.rekapan_bulan', ['tahun' => $tahun, 'bulan' => $item['bulan_num']]) }}" class="btn-aksi btn-aksi-cetak" title="Lihat Rekapan Bulan {{ $item['bulan_name'] }}">
+                                <i class="fas fa-chart-bar"></i>
+                                <span>Rekapan</span>
+                            </a>
                         </div>
                     </td>
                 </tr>
@@ -157,13 +162,19 @@
     margin-bottom: 2px;
 }
 .btn-aksi-edit {
-    background-color: #3b82f6;
+    background-color: #3b82f6; /* Warna latar tombol aksi Edit (Biru) */
 }
 .btn-aksi-edit:hover {
-    background-color: #2563eb;
+    background-color: #2563eb; /* Warna latar tombol aksi Edit saat disentuh kursor */
+}
+.btn-aksi-cetak {
+    background-color: #0284c7; /* Warna latar tombol aksi Rekapan (Biru Laut) */
+}
+.btn-aksi-cetak:hover {
+    background-color: #0369a1; /* Warna latar tombol aksi Rekapan saat disentuh kursor */
 }
 .btn-aksi-locked {
-    background-color: #64748b;
+    background-color: #64748b; /* Warna latar tombol aksi Terkunci setelah diverifikasi Dinkes (Abu-abu) */
     opacity: 0.8;
 }
 .status-badge {

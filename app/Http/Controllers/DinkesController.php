@@ -106,12 +106,22 @@ class DinkesController extends Controller
             'standar' => $request->standar,
         ]);
 
+        // Catat jejak audit penambahan Standar Cakupan
+        \App\Models\AuditLog::catat(
+            'CREATE',
+            'Standar Cakupan',
+            "Menambahkan Standar Cakupan Penemuan Pneumonia tahun {$request->tahun} sebesar {$request->standar}%.",
+            null,
+            ['tahun' => $request->tahun, 'standar' => $request->standar . '%']
+        );
+
         return redirect()->back()->with('success', 'Data standar cakupan penemuan pneumonia pada balita berhasil ditambahkan.');
     }
 
     public function updateIndikator(Request $request, $id)
     {
         $indikator = IndikatorTahunan::findOrFail($id);
+        $oldData = ['tahun' => $indikator->tahun, 'standar' => $indikator->standar . '%'];
 
         $request->validate([
             'tahun' => 'required|integer|unique:indikator_tahunans,tahun,' . $id,
@@ -126,13 +136,32 @@ class DinkesController extends Controller
             'standar' => $request->standar,
         ]);
 
+        // Catat jejak audit perubahan Standar Cakupan
+        \App\Models\AuditLog::catat(
+            'UPDATE',
+            'Standar Cakupan',
+            "Memperbarui Standar Cakupan Penemuan Pneumonia tahun {$request->tahun} menjadi {$request->standar}%.",
+            $oldData,
+            ['tahun' => $request->tahun, 'standar' => $request->standar . '%']
+        );
+
         return redirect()->back()->with('success', 'Data standar cakupan penemuan pneumonia pada balita berhasil diperbarui.');
     }
 
     public function destroyIndikator($id)
     {
         $indikator = IndikatorTahunan::findOrFail($id);
+        $oldData = ['tahun' => $indikator->tahun, 'standar' => $indikator->standar . '%'];
         $indikator->delete();
+
+        // Catat jejak audit penghapusan Standar Cakupan
+        \App\Models\AuditLog::catat(
+            'DELETE',
+            'Standar Cakupan',
+            "Menghapus Standar Cakupan Penemuan Pneumonia tahun {$oldData['tahun']}.",
+            $oldData,
+            null
+        );
 
         return redirect()->back()->with('success', 'Data standar cakupan penemuan pneumonia pada balita berhasil dihapus.');
     }
@@ -197,12 +226,21 @@ class DinkesController extends Controller
             'longitude' => 'nullable|numeric',
         ]);
 
-        Puskesmas::create([
+        $pkm = Puskesmas::create([
             'kecamatan' => $request->kecamatan,
             'nama_puskesmas' => $request->nama_puskesmas,
             'latitude' => $request->latitude,
             'longitude' => $request->longitude,
         ]);
+
+        // Catat jejak audit penambahan Master Puskesmas
+        \App\Models\AuditLog::catat(
+            'CREATE',
+            'Master Puskesmas',
+            "Menambahkan data Puskesmas baru: {$pkm->nama_puskesmas} (Kec. {$pkm->kecamatan}).",
+            null,
+            ['kecamatan' => $pkm->kecamatan, 'nama_puskesmas' => $pkm->nama_puskesmas, 'latitude' => $pkm->latitude, 'longitude' => $pkm->longitude]
+        );
 
         return redirect()->back()->with('success', 'Data Puskesmas berhasil ditambahkan.');
     }
@@ -210,6 +248,12 @@ class DinkesController extends Controller
     public function updatePuskesmas(Request $request, $id)
     {
         $puskesmas = Puskesmas::findOrFail($id);
+        $oldData = [
+            'kecamatan' => $puskesmas->kecamatan,
+            'nama_puskesmas' => $puskesmas->nama_puskesmas,
+            'latitude' => $puskesmas->latitude,
+            'longitude' => $puskesmas->longitude,
+        ];
 
         $request->validate([
             'kecamatan' => 'required|string|max:255',
@@ -225,13 +269,32 @@ class DinkesController extends Controller
             'longitude' => $request->longitude,
         ]);
 
+        // Catat jejak audit pembaruan Master Puskesmas
+        \App\Models\AuditLog::catat(
+            'UPDATE',
+            'Master Puskesmas',
+            "Memperbarui data Puskesmas {$puskesmas->nama_puskesmas} (Kec. {$puskesmas->kecamatan}).",
+            $oldData,
+            ['kecamatan' => $puskesmas->kecamatan, 'nama_puskesmas' => $puskesmas->nama_puskesmas, 'latitude' => $puskesmas->latitude, 'longitude' => $puskesmas->longitude]
+        );
+
         return redirect()->back()->with('success', 'Data Puskesmas berhasil diperbarui.');
     }
 
     public function destroyPuskesmas($id)
     {
         $puskesmas = Puskesmas::findOrFail($id);
+        $oldData = ['kecamatan' => $puskesmas->kecamatan, 'nama_puskesmas' => $puskesmas->nama_puskesmas];
         $puskesmas->delete();
+
+        // Catat jejak audit penghapusan Master Puskesmas
+        \App\Models\AuditLog::catat(
+            'DELETE',
+            'Master Puskesmas',
+            "Menghapus data Puskesmas {$oldData['nama_puskesmas']} (Kec. {$oldData['kecamatan']}).",
+            $oldData,
+            null
+        );
 
         return redirect()->back()->with('success', 'Data Puskesmas berhasil dihapus.');
     }
@@ -376,6 +439,13 @@ class DinkesController extends Controller
             ]);
         }
 
+        // Catat jejak audit penambahan periode tahun Kepadatan Penduduk
+        \App\Models\AuditLog::catat(
+            'CREATE',
+            'Kepadatan Penduduk',
+            "Menambahkan periode tahun {$tahun} pada data Kepadatan Penduduk."
+        );
+
         return redirect()->route('dinkes.kepadatan.edit', $tahun)
             ->with('success', "Periode tahun {$tahun} berhasil ditambahkan. Silakan isi data kepadatan penduduk.");
     }
@@ -398,8 +468,22 @@ class DinkesController extends Controller
         ]);
 
         $kepadatanData = $request->kepadatan;
+        $existingMap = KepadatanPenduduk::where('tahun', $tahun)->pluck('kepadatan_penduduk', 'kecamatan')->toArray();
+        $oldChanged = [];
+        $newChanged = [];
+        $descParts = [];
 
         foreach ($kepadatanData as $kecamatan => $val) {
+            $newVal = ($val !== null && $val !== '') ? (float)$val : null;
+            $oldVal = isset($existingMap[$kecamatan]) && $existingMap[$kecamatan] !== null ? (float)$existingMap[$kecamatan] : null;
+            if ($oldVal !== $newVal) {
+                $oldStr = $oldVal === null ? 'Kosong' : (string)$oldVal;
+                $newStr = $newVal === null ? 'Kosong' : (string)$newVal;
+                $oldChanged['Kec. ' . $kecamatan] = $oldStr;
+                $newChanged['Kec. ' . $kecamatan] = $newStr;
+                $descParts[] = "Kec. {$kecamatan} ({$oldStr} → {$newStr})";
+            }
+
             KepadatanPenduduk::updateOrCreate(
                 [
                     'tahun' => $tahun,
@@ -411,6 +495,20 @@ class DinkesController extends Controller
             );
         }
 
+        // Catat jejak audit pembaruan Kepadatan Penduduk secara spesifik
+        if (!empty($descParts)) {
+            $ringkasan = count($descParts) <= 3
+                ? implode(', ', $descParts)
+                : implode(', ', array_slice($descParts, 0, 3)) . ' dan ' . (count($descParts) - 3) . ' Kecamatan lainnya';
+            \App\Models\AuditLog::catat(
+                'UPDATE',
+                'Kepadatan Penduduk',
+                "Admin Dinkes memperbarui data Kepadatan Penduduk tahun {$tahun} pada {$ringkasan}.",
+                $oldChanged,
+                $newChanged
+            );
+        }
+
         return redirect()->route('dinkes.kepadatan')
             ->with('success', "Data Kepadatan Penduduk tahun {$tahun} berhasil diperbarui.");
     }
@@ -418,6 +516,13 @@ class DinkesController extends Controller
     public function destroyKepadatanTahun($tahun)
     {
         KepadatanPenduduk::where('tahun', $tahun)->delete();
+
+        // Catat jejak audit penghapusan periode tahun Kepadatan Penduduk
+        \App\Models\AuditLog::catat(
+            'DELETE',
+            'Kepadatan Penduduk',
+            "Menghapus seluruh data Kepadatan Penduduk periode tahun {$tahun}."
+        );
 
         return redirect()->route('dinkes.kepadatan')
             ->with('success', "Data Kepadatan Penduduk tahun {$tahun} berhasil dihapus.");
@@ -497,9 +602,25 @@ class DinkesController extends Controller
         ]);
 
         $targetData = $request->target;
+        $existingMap = TargetPenemuanKasus::where('tahun', $tahun)->pluck('target_penemuan', 'puskesmas_id')->toArray();
+        $pkmNames = Puskesmas::pluck('nama_puskesmas', 'id')->toArray();
+        $oldChanged = [];
+        $newChanged = [];
+        $descParts = [];
 
         // Simpan / perbarui nilai target penemuan kasus untuk setiap puskesmas
         foreach ($targetData as $puskesmasId => $val) {
+            $newVal = ($val !== null && $val !== '') ? (int)$val : null;
+            $oldVal = isset($existingMap[$puskesmasId]) && $existingMap[$puskesmasId] !== null ? (int)$existingMap[$puskesmasId] : null;
+            if ($oldVal !== $newVal) {
+                $namaPkm = $pkmNames[$puskesmasId] ?? "ID {$puskesmasId}";
+                $oldStr = $oldVal === null ? 'Kosong' : (string)$oldVal;
+                $newStr = $newVal === null ? 'Kosong' : (string)$newVal;
+                $oldChanged['Puskesmas ' . $namaPkm] = $oldStr;
+                $newChanged['Puskesmas ' . $namaPkm] = $newStr;
+                $descParts[] = "Puskesmas {$namaPkm} ({$oldStr} → {$newStr})";
+            }
+
             TargetPenemuanKasus::updateOrCreate(
                 [
                     'tahun' => $tahun,
@@ -511,6 +632,20 @@ class DinkesController extends Controller
             );
         }
 
+        // Catat jejak audit pembaruan Target Penemuan Kasus secara spesifik
+        if (!empty($descParts)) {
+            $ringkasan = count($descParts) <= 3
+                ? implode(', ', $descParts)
+                : implode(', ', array_slice($descParts, 0, 3)) . ' dan ' . (count($descParts) - 3) . ' Puskesmas lainnya';
+            \App\Models\AuditLog::catat(
+                'UPDATE',
+                'Target Penemuan Kasus',
+                "Admin Dinkes memperbarui Target Penemuan Kasus Pneumonia tahun {$tahun} pada {$ringkasan}.",
+                $oldChanged,
+                $newChanged
+            );
+        }
+
         return redirect()->route('dinkes.target_kasus')
             ->with('success', "Data Target Penemuan Kasus Pneumonia tahun {$tahun} berhasil disimpan.");
     }
@@ -519,6 +654,13 @@ class DinkesController extends Controller
     {
         // Menghapus seluruh record target penemuan kasus untuk tahun terkait
         TargetPenemuanKasus::where('tahun', $tahun)->delete();
+
+        // Catat jejak audit penghapusan Target Penemuan Kasus
+        \App\Models\AuditLog::catat(
+            'DELETE',
+            'Target Penemuan Kasus',
+            "Menghapus seluruh data Target Penemuan Kasus Pneumonia periode tahun {$tahun}."
+        );
 
         return redirect()->route('dinkes.target_kasus')
             ->with('success', "Data Target Penemuan Kasus Pneumonia tahun {$tahun} berhasil dihapus.");
@@ -598,9 +740,25 @@ class DinkesController extends Controller
         ]);
 
         $populasiData = $request->populasi;
+        $existingMap = PopulasiBalita::where('tahun', $tahun)->pluck('populasi_balita', 'puskesmas_id')->toArray();
+        $pkmNames = Puskesmas::pluck('nama_puskesmas', 'id')->toArray();
+        $oldChanged = [];
+        $newChanged = [];
+        $descParts = [];
 
         // Simpan / perbarui nilai populasi balita untuk setiap puskesmas
         foreach ($populasiData as $puskesmasId => $val) {
+            $newVal = ($val !== null && $val !== '') ? (int)$val : null;
+            $oldVal = isset($existingMap[$puskesmasId]) && $existingMap[$puskesmasId] !== null ? (int)$existingMap[$puskesmasId] : null;
+            if ($oldVal !== $newVal) {
+                $namaPkm = $pkmNames[$puskesmasId] ?? "ID {$puskesmasId}";
+                $oldStr = $oldVal === null ? 'Kosong' : (string)$oldVal;
+                $newStr = $newVal === null ? 'Kosong' : (string)$newVal;
+                $oldChanged['Puskesmas ' . $namaPkm] = $oldStr;
+                $newChanged['Puskesmas ' . $namaPkm] = $newStr;
+                $descParts[] = "Puskesmas {$namaPkm} ({$oldStr} → {$newStr})";
+            }
+
             PopulasiBalita::updateOrCreate(
                 [
                     'tahun' => $tahun,
@@ -612,6 +770,20 @@ class DinkesController extends Controller
             );
         }
 
+        // Catat jejak audit pembaruan Populasi Balita secara spesifik
+        if (!empty($descParts)) {
+            $ringkasan = count($descParts) <= 3
+                ? implode(', ', $descParts)
+                : implode(', ', array_slice($descParts, 0, 3)) . ' dan ' . (count($descParts) - 3) . ' Puskesmas lainnya';
+            \App\Models\AuditLog::catat(
+                'UPDATE',
+                'Populasi Balita',
+                "Admin Dinkes memperbarui Populasi Balita tahun {$tahun} pada {$ringkasan}.",
+                $oldChanged,
+                $newChanged
+            );
+        }
+
         return redirect()->route('dinkes.populasi')
             ->with('success', "Data Populasi Balita tahun {$tahun} berhasil disimpan.");
     }
@@ -620,6 +792,13 @@ class DinkesController extends Controller
     {
         // Menghapus seluruh record populasi balita untuk tahun terkait
         PopulasiBalita::where('tahun', $tahun)->delete();
+
+        // Catat jejak audit penghapusan Populasi Balita
+        \App\Models\AuditLog::catat(
+            'DELETE',
+            'Populasi Balita',
+            "Menghapus seluruh data Populasi Balita periode tahun {$tahun}."
+        );
 
         return redirect()->route('dinkes.populasi')
             ->with('success', "Data Populasi Balita tahun {$tahun} berhasil dihapus.");
@@ -783,13 +962,17 @@ class DinkesController extends Controller
         // Ambil input data status verifikasi per Puskesmas
         $isVerified = $request->input('is_verified', []);
 
+        // Ambil data sebelumnya untuk mencatat rincian perubahan pada Audit Trail
+        $existingMap = KasusPneumonia::where('tahun', $tahun)->where('bulan', $bulan)->get()->keyBy('puskesmas_id');
+        $updatedMap = [];
+
         foreach ($puskesmasList as $pkm) {
             $id = $pkm->id;
             $getVal = function($arr, $key) {
                 return isset($arr[$key]) && $arr[$key] !== '' ? $arr[$key] : null;
             };
 
-            KasusPneumonia::updateOrCreate(
+            $updatedMap[$id] = KasusPneumonia::updateOrCreate(
                 [
                     'tahun' => $tahun,
                     'bulan' => $bulan,
@@ -813,6 +996,10 @@ class DinkesController extends Controller
             );
         }
 
+        // Catat jejak audit secara terpisah antara perubahan angka (UPDATE) dan perubahan status verifikasi (VERIFY)
+        $namaBulan = $this->getMonthNames()[$bulan] ?? "Bulan {$bulan}";
+        \App\Models\AuditLog::catatPerubahanKasusDinkes($tahun, $bulan, $namaBulan, $existingMap, $updatedMap, $puskesmasList);
+
         return redirect()->route('dinkes.kasus_pneumonia.bulan', $tahun)
             ->with('success', "Data Kasus Pneumonia pada Balita bulan {$this->getMonthNames()[$bulan]} {$tahun} berhasil diperbarui.");
     }
@@ -830,6 +1017,14 @@ class DinkesController extends Controller
         KasusPneumonia::where('tahun', $tahun)->update(['is_verified' => $newState]);
 
         $statusText = $newState ? 'terverifikasi' : 'batal diverifikasi';
+
+        // Catat jejak audit verifikasi tahunan Kasus Pneumonia oleh Dinkes
+        \App\Models\AuditLog::catat(
+            'VERIFY',
+            'Kasus Pneumonia',
+            "Admin Dinkes mengubah status verifikasi Kasus Pneumonia tahun {$tahun} menjadi {$statusText}."
+        );
+
         return redirect()->route('dinkes.kasus_pneumonia')
             ->with('success', "Status verifikasi tahun {$tahun} berhasil diubah menjadi {$statusText}.");
     }
@@ -837,6 +1032,13 @@ class DinkesController extends Controller
     public function destroyKasusPneumoniaTahun($tahun)
     {
         KasusPneumonia::where('tahun', $tahun)->delete();
+
+        // Catat jejak audit penghapusan periode tahun Kasus Pneumonia
+        \App\Models\AuditLog::catat(
+            'DELETE',
+            'Kasus Pneumonia',
+            "Admin Dinkes menghapus seluruh data Kasus Pneumonia periode tahun {$tahun}."
+        );
 
         return redirect()->route('dinkes.kasus_pneumonia')
             ->with('success', "Data Kasus Pneumonia pada Balita tahun {$tahun} berhasil dihapus.");
@@ -1020,6 +1222,8 @@ class DinkesController extends Controller
 
         if ($tipe === 'imunisasi') {
             $puskesmasList = Puskesmas::all();
+            $existingMap = ImunisasiDasarLengkap::where('tahun', $tahun)->get()->keyBy('puskesmas_id');
+            $updatedMap = [];
             $surviving = $request->input('surviving_infant', []);
             $capaian = $request->input('total_capaian', []);
 
@@ -1033,7 +1237,7 @@ class DinkesController extends Controller
                     $persen = round(($c / $s) * 100, 2);
                 }
 
-                ImunisasiDasarLengkap::updateOrCreate(
+                $updatedMap[$id] = ImunisasiDasarLengkap::updateOrCreate(
                     ['tahun' => $tahun, 'puskesmas_id' => $id],
                     [
                         'surviving_infant' => $s,
@@ -1044,12 +1248,24 @@ class DinkesController extends Controller
                 );
             }
 
+            // Catat jejak audit secara terpisah antara perubahan angka (UPDATE) dan perubahan status verifikasi (VERIFY)
+            \App\Models\AuditLog::catatPerubahanFaktorRisikoDinkes(
+                'imunisasi',
+                'Persentase Imunisasi Dasar Lengkap',
+                $tahun,
+                $existingMap,
+                $updatedMap,
+                $puskesmasList
+            );
+
             return redirect()->route('dinkes.faktor_risiko', 'imunisasi')
                 ->with('success', "Data Persentase Imunisasi Dasar Lengkap tahun {$tahun} berhasil diperbarui.");
         }
 
         if ($tipe === 'pcv') {
             $puskesmasList = Puskesmas::all();
+            $existingMap = VaksinasiPcv::where('tahun', $tahun)->get()->keyBy('puskesmas_id');
+            $updatedMap = [];
             $surviving = $request->input('surviving_infant', []);
             $capaian = $request->input('total_capaian', []);
 
@@ -1063,7 +1279,7 @@ class DinkesController extends Controller
                     $persen = round(($c / $s) * 100, 2);
                 }
 
-                VaksinasiPcv::updateOrCreate(
+                $updatedMap[$id] = VaksinasiPcv::updateOrCreate(
                     ['tahun' => $tahun, 'puskesmas_id' => $id],
                     [
                         'surviving_infant' => $s,
@@ -1074,12 +1290,24 @@ class DinkesController extends Controller
                 );
             }
 
+            // Catat jejak audit secara terpisah antara perubahan angka (UPDATE) dan perubahan status verifikasi (VERIFY)
+            \App\Models\AuditLog::catatPerubahanFaktorRisikoDinkes(
+                'pcv',
+                'Persentase Vaksinasi PCV',
+                $tahun,
+                $existingMap,
+                $updatedMap,
+                $puskesmasList
+            );
+
             return redirect()->route('dinkes.faktor_risiko', 'pcv')
                 ->with('success', "Data Persentase Vaksinasi PCV tahun {$tahun} berhasil diperbarui.");
         }
 
         if ($tipe === 'asi') {
             $puskesmasList = Puskesmas::all();
+            $existingMap = AsiEksklusif::where('tahun', $tahun)->get()->keyBy('puskesmas_id');
+            $updatedMap = [];
             $sasaran = $request->input('jumlah_sasaran', []);
             $capaian = $request->input('total_capaian', []);
 
@@ -1093,7 +1321,7 @@ class DinkesController extends Controller
                     $persen = round(($c / $s) * 100, 2);
                 }
 
-                AsiEksklusif::updateOrCreate(
+                $updatedMap[$id] = AsiEksklusif::updateOrCreate(
                     ['tahun' => $tahun, 'puskesmas_id' => $id],
                     [
                         'jumlah_sasaran' => $s,
@@ -1104,12 +1332,24 @@ class DinkesController extends Controller
                 );
             }
 
+            // Catat jejak audit secara terpisah antara perubahan angka (UPDATE) dan perubahan status verifikasi (VERIFY)
+            \App\Models\AuditLog::catatPerubahanFaktorRisikoDinkes(
+                'asi',
+                'Persentase Pemberian ASI Eksklusif',
+                $tahun,
+                $existingMap,
+                $updatedMap,
+                $puskesmasList
+            );
+
             return redirect()->route('dinkes.faktor_risiko', 'asi')
                 ->with('success', "Data Persentase Pemberian ASI Eksklusif tahun {$tahun} berhasil diperbarui.");
         }
 
         if ($tipe === 'gizi_buruk') {
             $puskesmasList = Puskesmas::all();
+            $existingMap = BalitaGiziBuruk::where('tahun', $tahun)->get()->keyBy('puskesmas_id');
+            $updatedMap = [];
             $sasaran = $request->input('jumlah_sasaran', []);
             $wasting = $request->input('total_wasting', []);
 
@@ -1123,7 +1363,7 @@ class DinkesController extends Controller
                     $persen = round(($u / $s) * 100, 2);
                 }
 
-                BalitaGiziBuruk::updateOrCreate(
+                $updatedMap[$id] = BalitaGiziBuruk::updateOrCreate(
                     ['tahun' => $tahun, 'puskesmas_id' => $id],
                     [
                         'jumlah_sasaran' => $s,
@@ -1133,6 +1373,16 @@ class DinkesController extends Controller
                     ]
                 );
             }
+
+            // Catat jejak audit secara terpisah antara perubahan angka (UPDATE) dan perubahan status verifikasi (VERIFY)
+            \App\Models\AuditLog::catatPerubahanFaktorRisikoDinkes(
+                'gizi_buruk',
+                'Prevalensi Balita Gizi Buruk (Wasting)',
+                $tahun,
+                $existingMap,
+                $updatedMap,
+                $puskesmasList
+            );
 
             return redirect()->route('dinkes.faktor_risiko', 'gizi_buruk')
                 ->with('success', "Data Prevalensi Balita Gizi Buruk (Underweight) tahun {$tahun} berhasil diperbarui.");
@@ -1157,6 +1407,15 @@ class DinkesController extends Controller
         $model::where('tahun', $tahun)->update(['is_verified' => $newState]);
 
         $statusText = $newState ? 'terverifikasi' : 'batal diverifikasi';
+
+        // Catat jejak audit verifikasi Faktor Risiko oleh Dinkes
+        $judulFaktor = $this->getFaktorRisikoTitle($tipe);
+        \App\Models\AuditLog::catat(
+            'VERIFY',
+            $judulFaktor,
+            "Admin Dinkes mengubah status verifikasi {$judulFaktor} tahun {$tahun} menjadi {$statusText}."
+        );
+
         return redirect()->route('dinkes.faktor_risiko', $tipe)
             ->with('success', "Status verifikasi tahun {$tahun} berhasil diubah menjadi {$statusText}.");
     }
@@ -1165,6 +1424,14 @@ class DinkesController extends Controller
     {
         $model = $this->getFaktorRisikoModel($tipe);
         $model::where('tahun', $tahun)->delete();
+
+        // Catat jejak audit penghapusan periode tahun Faktor Risiko
+        $judulFaktor = $this->getFaktorRisikoTitle($tipe);
+        \App\Models\AuditLog::catat(
+            'DELETE',
+            $judulFaktor,
+            "Admin Dinkes menghapus seluruh data {$judulFaktor} periode tahun {$tahun}."
+        );
 
         return redirect()->route('dinkes.faktor_risiko', $tipe)
             ->with('success', "Data tahun {$tahun} berhasil dihapus.");
@@ -1223,6 +1490,15 @@ class DinkesController extends Controller
             'is_published' => $request->has('is_published') ? (bool)$request->is_published : false,
         ]);
 
+        // Catat jejak audit penambahan Artikel & Berita
+        \App\Models\AuditLog::catat(
+            'CREATE',
+            'Artikel & Berita',
+            "Menambahkan artikel baru berjudul \"{$request->judul}\" (Kategori: {$request->kategori}).",
+            null,
+            ['judul' => $request->judul, 'kategori' => $request->kategori, 'penulis' => $request->penulis]
+        );
+
         return redirect()->route('dinkes.artikel')->with('success', 'Artikel & Berita berhasil ditambahkan.');
     }
 
@@ -1236,6 +1512,7 @@ class DinkesController extends Controller
     public function updateArtikel(Request $request, $id)
     {
         $artikel = Artikel::findOrFail($id);
+        $oldArtikel = ['judul' => $artikel->judul, 'kategori' => $artikel->kategori, 'penulis' => $artikel->penulis];
 
         $request->validate([
             'judul' => 'required|string|max:255',
@@ -1283,13 +1560,32 @@ class DinkesController extends Controller
 
         $artikel->update($data);
 
+        // Catat jejak audit pembaruan Artikel & Berita
+        \App\Models\AuditLog::catat(
+            'UPDATE',
+            'Artikel & Berita',
+            "Memperbarui artikel berjudul \"{$artikel->judul}\".",
+            $oldArtikel,
+            ['judul' => $artikel->judul, 'kategori' => $artikel->kategori, 'penulis' => $artikel->penulis]
+        );
+
         return redirect()->route('dinkes.artikel')->with('success', 'Artikel & Berita berhasil diperbarui.');
     }
 
     public function destroyArtikel($id)
     {
         $artikel = Artikel::findOrFail($id);
+        $oldArtikel = ['judul' => $artikel->judul, 'kategori' => $artikel->kategori, 'penulis' => $artikel->penulis];
         $artikel->delete();
+
+        // Catat jejak audit penghapusan Artikel & Berita
+        \App\Models\AuditLog::catat(
+            'DELETE',
+            'Artikel & Berita',
+            "Menghapus artikel berjudul \"{$oldArtikel['judul']}\".",
+            $oldArtikel,
+            null
+        );
 
         return redirect()->route('dinkes.artikel')->with('success', 'Artikel & Berita berhasil dihapus.');
     }
@@ -1311,6 +1607,13 @@ class DinkesController extends Controller
                 ->where('tipe', $request->tipe)
                 ->delete();
 
+            // Catat jejak audit reset deadline pengisian
+            \App\Models\AuditLog::catat(
+                'DEADLINE',
+                'Deadline Pengisian',
+                "Admin Dinkes me-reset (menghapus) batas waktu pengisian data periode bulan {$request->bulan} tahun {$request->tahun}."
+            );
+
             return redirect()->back()->with('success', 'Batas waktu (deadline) berhasil di-reset (dihapus).');
         }
 
@@ -1330,6 +1633,13 @@ class DinkesController extends Controller
             ]
         );
 
+        // Catat jejak audit pengaturan deadline baru
+        \App\Models\AuditLog::catat(
+            'DEADLINE',
+            'Deadline Pengisian',
+            "Admin Dinkes mengatur batas waktu (deadline) pengisian data periode bulan {$request->bulan} tahun {$request->tahun} pada {$request->tanggal_deadline}."
+        );
+
         return redirect()->back()->with('success', 'Batas waktu (deadline) pengisian data berhasil diperbarui.');
     }
 
@@ -1344,6 +1654,14 @@ class DinkesController extends Controller
         $dl->save();
 
         $statusText = $dl->is_unlocked ? 'dibuka kembali (dispensasi)' : 'dikunci kembali';
+
+        // Catat jejak audit buka/kunci dispensasi deadline
+        \App\Models\AuditLog::catat(
+            'DEADLINE',
+            'Deadline Pengisian',
+            "Admin Dinkes mengubah status akses deadline periode bulan {$dl->bulan} tahun {$dl->tahun} menjadi {$statusText}."
+        );
+
         return redirect()->back()->with('success', "Akses pengisian data berhasil {$statusText}.");
     }
 }

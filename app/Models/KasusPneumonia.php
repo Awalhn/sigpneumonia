@@ -559,15 +559,20 @@ class KasusPneumonia extends Model
     }
 
     /**
-     * Logika Model: Agregasi Rekapan Tahunan untuk 1 Puskesmas Spesifik
+     * Logika Model: Agregasi Rekapan Tahunan atau Bulanan untuk 1 Puskesmas Spesifik
      */
-    public static function getRekapanTahunanPuskesmasId($tahun, $puskesmasId, $verifiedOnly = true)
+    public static function getRekapanTahunanPuskesmasId($tahun, $puskesmasId, $verifiedOnly = true, $bulan = null)
     {
         $pkm = Puskesmas::find($puskesmasId);
         if (!$pkm) return null;
 
+        // Filter query berdasarkan tahun, puskesmas, dan opsional bulan tertentu
         $query = self::where('tahun', $tahun)
             ->where('puskesmas_id', $puskesmasId);
+
+        if ($bulan !== null) {
+            $query->where('bulan', $bulan);
+        }
             
         if ($verifiedOnly) {
             $query->where('is_verified', true);

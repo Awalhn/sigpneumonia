@@ -194,4 +194,37 @@ class AsiEksklusif extends Model
             ];
         });
     }
+
+    /**
+     * Logika Model: Mengambil data rekapan (Read-Only) Pemberian ASI Eksklusif untuk 1 Puskesmas pada tahun tertentu
+     */
+    public static function getRekapanPuskesmasId($tahun, $puskesmasId)
+    {
+        $pkm = Puskesmas::find($puskesmasId);
+        if (!$pkm) return null;
+
+        // Ambil record data ASI Eksklusif untuk puskesmas dan tahun terkait
+        $record = self::where('tahun', $tahun)
+            ->where('puskesmas_id', $puskesmasId)
+            ->first();
+
+        $sasaran = $record?->jumlah_sasaran ?? 0;
+        $capaian = $record?->total_capaian ?? 0;
+        // Hitung persentase ASI Eksklusif jika sasaran > 0 atau gunakan nilai yang tersimpan
+        $persentase = ($sasaran > 0)
+            ? round(($capaian / $sasaran) * 100, 2)
+            : ($record?->persentase_asi ?? 0);
+
+        return [
+            'puskesmas' => $pkm,
+            'sasaran' => $sasaran,
+            'capaian' => $capaian,
+            'persentase' => $persentase,
+            'is_verified' => (bool) ($record?->is_verified ?? false),
+            'has_data' => ($record && ($record->jumlah_sasaran !== null || $record->total_capaian !== null)),
+            'label_sasaran' => 'Jumlah Sasaran ASI Eksklusif',
+            'label_capaian' => 'Bayi Diberi ASI Eksklusif',
+            'label_persentase' => 'Persentase ASI Eksklusif (%)',
+        ];
+    }
 }

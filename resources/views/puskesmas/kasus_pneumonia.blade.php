@@ -129,10 +129,16 @@
     margin-bottom: 2px;
 }
 .btn-aksi-edit {
-    background-color: #3b82f6;
+    background-color: #3b82f6; /* Warna latar tombol aksi Edit (Biru) */
 }
 .btn-aksi-edit:hover {
-    background-color: #2563eb;
+    background-color: #2563eb; /* Warna latar tombol aksi Edit saat disentuh kursor */
+}
+.btn-aksi-cetak {
+    background-color: #0284c7; /* Warna latar tombol aksi Rekapan (Biru Laut) */
+}
+.btn-aksi-cetak:hover {
+    background-color: #0369a1; /* Warna latar tombol aksi Rekapan saat disentuh kursor */
 }
 .status-badge {
     display: inline-flex;

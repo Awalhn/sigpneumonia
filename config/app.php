@@ -65,7 +65,8 @@ return [
     |
     */
 
-    'timezone' => 'UTC',
+    // Zona waktu aplikasi disetel ke WIB (Asia/Jakarta, UTC+7) agar jam Audit Trail & Deadline akurat sesuai waktu lokal
+    'timezone' => env('APP_TIMEZONE', 'Asia/Jakarta'),
 
     /*
     |--------------------------------------------------------------------------

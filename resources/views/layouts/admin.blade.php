@@ -21,6 +21,7 @@
 <body>
 
 @if(session()->has('impersonator_id'))
+    {{-- Warna Banner Peringatan Mode Impersonate Superadmin (Latar Oranye #f59e0b, Teks Cokelat Tua #78350f) --}}
     <div style="background-color: #f59e0b; color: #78350f; padding: 10px 20px; display: flex; align-items: center; justify-content: space-between; font-weight: 600; font-size: 0.875rem; border-bottom: 2px solid #d97706; position: sticky; top: 0; z-index: 9999;">
         <div>
             <i class="fas fa-user-ninja" style="margin-right: 8px; font-size: 1.1rem;"></i>
@@ -28,6 +29,7 @@
         </div>
         <form action="{{ route('stop_impersonate') }}" method="POST" style="margin: 0;">
             @csrf
+            {{-- Warna Tombol Kembalikan Akun Superadmin (Latar #78350f, Teks Putih #ffffff) --}}
             <button type="submit" style="background-color: #78350f; color: #ffffff; border: none; padding: 6px 14px; border-radius: 6px; font-weight: 600; font-size: 0.8rem; cursor: pointer; display: flex; align-items: center; gap: 6px;">
                 <i class="fas fa-undo"></i> Kembalikan Akun Superadmin
             </button>
@@ -43,7 +45,8 @@
             @if(auth()->check() && auth()->user()->role === 'superadmin')
                 <i class="fas fa-shield-alt" style="margin-right: 6px; color: #60a5fa;"></i> SUPERADMIN
             @elseif(auth()->check() && auth()->user()->role === 'puskesmas')
-                PETUGAS PUSKESMAS
+                {{-- Menampilkan nama Puskesmas sesuai akun yang sedang login (contoh: PUSKESMAS AJUNG) --}}
+                PUSKESMAS {{ strtoupper(auth()->user()->puskesmas->nama_puskesmas ?? '') }}
             @else
                 ADMINISTRATOR SIG
             @endif
@@ -92,6 +95,14 @@
                     <a href="{{ route('superadmin.backup') }}" class="menu-title" style="text-decoration: none; color: inherit; display: flex; justify-content: space-between; align-items: center;">
                         <span>Pencadangan Data</span>
                         <i class="fas fa-database"></i>
+                    </a>
+                </div>
+
+                {{-- Menu Audit Trail / Log Aktivitas (SUPERADMIN) --}}
+                <div class="menu-group {{ request()->routeIs('superadmin.audit_trail*') ? 'active' : '' }}">
+                    <a href="{{ route('superadmin.audit_trail') }}" class="menu-title" style="text-decoration: none; color: inherit; display: flex; justify-content: space-between; align-items: center;">
+                        <span>Audit Trail (Log)</span>
+                        <i class="fas fa-clipboard-list"></i>
                     </a>
                 </div>
             @elseif(auth()->check() && auth()->user()->role === 'dinkes')

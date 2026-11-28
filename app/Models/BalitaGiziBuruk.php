@@ -194,4 +194,37 @@ class BalitaGiziBuruk extends Model
             ];
         });
     }
+
+    /**
+     * Logika Model: Mengambil data rekapan (Read-Only) Prevalensi Balita Gizi Buruk (Wasting) untuk 1 Puskesmas pada tahun tertentu
+     */
+    public static function getRekapanPuskesmasId($tahun, $puskesmasId)
+    {
+        $pkm = Puskesmas::find($puskesmasId);
+        if (!$pkm) return null;
+
+        // Ambil record data Balita Gizi Buruk untuk puskesmas dan tahun terkait
+        $record = self::where('tahun', $tahun)
+            ->where('puskesmas_id', $puskesmasId)
+            ->first();
+
+        $sasaran = $record?->jumlah_sasaran ?? 0;
+        $capaian = $record?->total_wasting ?? 0;
+        // Hitung persentase Wasting jika sasaran > 0 atau gunakan nilai yang tersimpan
+        $persentase = ($sasaran > 0)
+            ? round(($capaian / $sasaran) * 100, 2)
+            : ($record?->persentase_wasting ?? 0);
+
+        return [
+            'puskesmas' => $pkm,
+            'sasaran' => $sasaran,
+            'capaian' => $capaian,
+            'persentase' => $persentase,
+            'is_verified' => (bool) ($record?->is_verified ?? false),
+            'has_data' => ($record && ($record->jumlah_sasaran !== null || $record->total_wasting !== null)),
+            'label_sasaran' => 'Jumlah Balita Ditimbang (Sasaran)',
+            'label_capaian' => 'Jumlah Balita Gizi Buruk (Wasting)',
+            'label_persentase' => 'Persentase Balita Wasting (%)',
+        ];
+    }
 }

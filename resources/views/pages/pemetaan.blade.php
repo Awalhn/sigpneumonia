@@ -85,44 +85,7 @@
         </div>
     </div>
 
-    {{-- ===== PETA 2: Cakupan Penemuan Pneumonia ===== --}}
-    <div class="map-page" style="margin-bottom: 2rem;">
-        <div class="container">
-            <div style="background: white; border-radius: 12px; padding: 1.5rem; box-shadow: 0 4px 12px rgba(0,0,0,0.08); border: 1px solid var(--gray-200);">
-                <h2 style="font-size: 1.15rem; font-weight: 700; color: #1e293b; margin-bottom: 0.25rem;">
-                    <i class="fas fa-search-location" style="color: #5B6ABF; margin-right: 8px;"></i>Peta Cakupan Penemuan Pneumonia pada Balita
-                </h2>
-                <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 1rem;">Wilayah berdasarkan standar indikator cakupan penemuan pneumonia</p>
-                
-                {{-- Filter Peta Cakupan (Hanya per Tahun) --}}
-                <form action="{{ route('pemetaan') }}" method="GET" class="map-filter-form">
-                    @foreach(request()->except(['tahun_cakupan']) as $key => $value)
-                        <input type="hidden" name="{{ $key }}" value="{{ $value }}">
-                    @endforeach
-                    <div style="display: flex; gap: 1rem; margin-bottom: 1rem; align-items: flex-end;">
-                        <div>
-                            <label for="filterTahunCakupan" style="font-size: 0.8rem; font-weight: 600; color: var(--gray-600); display: block; margin-bottom: 0.25rem;">Tahun</label>
-                            <select id="filterTahunCakupan" name="tahun_cakupan" style="padding: 0.4rem 2rem 0.4rem 0.75rem; border: 1px solid var(--gray-300); border-radius: 6px; font-size: 0.85rem; outline: none; background: white;">
-                                @foreach($tahunList as $t)
-                                    <option value="{{ $t }}" {{ ($tahunCakupan == $t) ? 'selected' : '' }}>{{ $t }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div style="display: flex; gap: 0.5rem;">
-                            <button type="submit" style="padding: 0.4rem 1rem; font-size: 0.85rem; border-radius: 6px; border: none; background: var(--primary-500); color: white; cursor: pointer; transition: 0.2s;"><i class="fas fa-filter" style="margin-right: 4px;"></i> Filter</button>
-                            <a href="{{ route('pemetaan') }}" style="padding: 0.4rem 1rem; font-size: 0.85rem; border-radius: 6px; border: 1px solid var(--gray-300); background: white; color: var(--gray-700); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; transition: 0.2s;"><i class="fas fa-undo" style="margin-right: 4px;"></i> Reset</a>
-                        </div>
-                    </div>
-                </form>
-
-                <div class="map-container" style="border-radius: 10px; overflow: hidden; border: 1px solid var(--gray-200);">
-                    <div id="mapCakupan" style="height: 450px; width: 100%;"></div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    {{-- ===== PETA 3: Indikator Kesehatan Lainnya ===== --}}
+    {{-- ===== PETA 2: Indikator Faktor Risiko ===== --}}
     <div class="map-page">
         <div class="container">
             <div style="background: white; border-radius: 12px; padding: 1.5rem; box-shadow: 0 4px 12px rgba(0,0,0,0.08); border: 1px solid var(--gray-200);">
@@ -188,43 +151,6 @@
                     <div id="map"></div>
                 </div>
             </div>
-            </div>
-        </div>
-    </div>
-    {{-- ===== PETA 4: Prioritas Intervensi ===== --}}
-    <div class="map-page" style="margin-top: 2rem;">
-        <div class="container">
-            <div style="background: white; border-radius: 12px; padding: 1.5rem; box-shadow: 0 4px 12px rgba(0,0,0,0.08); border: 1px solid var(--gray-200);">
-                <h2 style="font-size: 1.15rem; font-weight: 700; color: #1e293b; margin-bottom: 0.25rem;">
-                    <i class="fas fa-exclamation-triangle" style="color: #e74c3c; margin-right: 8px;"></i>Peta Wilayah Prioritas Intervensi
-                </h2>
-                <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 1rem;">Wilayah berdasarkan tingkat prioritas intervensi penanganan pneumonia pada balita</p>
-                
-                {{-- Filter Peta 4 --}}
-                <form action="{{ route('pemetaan') }}" method="GET" class="map-filter-form">
-                    @foreach(request()->except(['tahun_prioritas']) as $key => $value)
-                        <input type="hidden" name="{{ $key }}" value="{{ $value }}">
-                    @endforeach
-                    <div style="display: flex; gap: 1rem; margin-bottom: 1rem; align-items: flex-end;">
-                        <div>
-                            <label for="filterTahunPrioritas" style="font-size: 0.8rem; font-weight: 600; color: var(--gray-600); display: block; margin-bottom: 0.25rem;">Tahun</label>
-                            <select id="filterTahunPrioritas" name="tahun_prioritas" style="padding: 0.4rem 2rem 0.4rem 0.75rem; border: 1px solid var(--gray-300); border-radius: 6px; font-size: 0.85rem; outline: none; background: white;">
-                                <option value="">Semua Tahun</option>
-                                @foreach($tahunList as $t)
-                                    <option value="{{ $t }}" {{ ($tahunPrioritas == $t) ? 'selected' : '' }}>{{ $t }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div style="display: flex; gap: 0.5rem;">
-                            <button type="submit" style="padding: 0.4rem 1rem; font-size: 0.85rem; border-radius: 6px; border: none; background: var(--primary-500); color: white; cursor: pointer; transition: 0.2s;"><i class="fas fa-filter" style="margin-right: 4px;"></i> Filter</button>
-                            <a href="{{ route('pemetaan') }}" style="padding: 0.4rem 1rem; font-size: 0.85rem; border-radius: 6px; border: 1px solid var(--gray-300); background: white; color: var(--gray-700); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; transition: 0.2s;"><i class="fas fa-undo" style="margin-right: 4px;"></i> Reset</a>
-                        </div>
-                    </div>
-                </form>
-
-                <div class="map-container" style="border-radius: 10px; overflow: hidden; border: 1px solid var(--gray-200);">
-                    <div id="mapPrioritas" style="height: 450px; width: 100%;"></div>
-                </div>
             </div>
         </div>
     </div>
@@ -340,139 +266,7 @@
         return (name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
     }
 
-    // ===== PETA 1: Cakupan Penemuan Pneumonia =====
-    const mapCakupan = L.map('mapCakupan', {
-        center: [-8.1845, 113.6681],
-        zoom: 11,
-        zoomControl: true,
-        scrollWheelZoom: true,
-    });
-
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-        maxZoom: 18,
-    }).addTo(mapCakupan);
-
-    // Data cakupan dari controller
-    const cakupanData = @json($cakupan ?? []);
-    let currentStandarCakupan = {{ $standarCakupan ?? 100 }};
-    let cakupanGeojsonData = null;
-    let geojsonCakupanLayer = null;
-
-    function getCakupanColor(kecName) {
-        const data = cakupanData.find(c => normalizeKecName(c.nama) === normalizeKecName(kecName));
-        // Jika belum ada data/input kasus (has_data === false) -> Abu-abu
-        if (!data || !data.has_data) return '#cbd5e1';
-        return data.memenuhi_standar ? '#2ecc71' : '#e74c3c';
-    }
-
-    function renderCakupanMap() {
-        if (!cakupanGeojsonData) return;
-        if (geojsonCakupanLayer) {
-            mapCakupan.removeLayer(geojsonCakupanLayer);
-        }
-        geojsonCakupanLayer = L.geoJSON(cakupanGeojsonData, {
-            style: function(feature) {
-                const kecName = feature.properties.NAME_3 || feature.properties.name || feature.properties.NAMOBJ || '';
-                return {
-                    fillColor: getCakupanColor(kecName),
-                    weight: 2,
-                    opacity: 1,
-                    color: '#000000',
-                    fillOpacity: 0.6,
-                };
-            },
-            onEachFeature: function(feature, layer) {
-                const kecName = feature.properties.NAME_3 || feature.properties.name || feature.properties.NAMOBJ || 'Unknown';
-                const data = cakupanData.find(c => normalizeKecName(c.nama) === normalizeKecName(kecName));
-                const stdVal = (data && data.standar_target !== undefined) ? data.standar_target : currentStandarCakupan;
-                
-                let statusText = '⚪ Belum ada data';
-                let statusColor = '#64748b';
-                let nilaiText = '-';
-
-                if (data && data.has_data) {
-                    nilaiText = data.nilai + '%';
-                    if (data.memenuhi_standar) {
-                        statusText = `✅ Memenuhi Standar (≥ ${stdVal}%)`;
-                        statusColor = '#16a34a';
-                    } else {
-                        statusText = `❌ Belum Memenuhi Standar (< ${stdVal}%)`;
-                        statusColor = '#dc2626';
-                    }
-                }
-
-                layer.bindPopup(`
-                    <h4>${kecName}</h4>
-                    <div class="popup-stat">
-                        <span>Cakupan Penemuan</span>
-                        <strong>${nilaiText}</strong>
-                    </div>
-                    <div class="popup-stat">
-                        <span>Standar Target</span>
-                        <strong>${stdVal}%</strong>
-                    </div>
-                    <div class="popup-stat">
-                        <span>Status Capaian</span>
-                        <strong style="color: ${statusColor}">${statusText}</strong>
-                    </div>
-                `);
-
-                layer.on('mouseover', function() {
-                    this.setStyle({ fillOpacity: 0.8, weight: 3, color: '#000000' });
-                });
-                layer.on('mouseout', function() {
-                    this.setStyle({ fillOpacity: 0.6, weight: 2, color: '#000000' });
-                });
-            }
-        }).addTo(mapCakupan);
-
-        updateLegendCakupan();
-    }
-
-    fetch('{{ asset("misc/kecamatan-jember.geojson") }}')
-        .then(r => { if (!r.ok) throw new Error('GeoJSON not found'); return r.json(); })
-        .then(data => {
-            cakupanGeojsonData = data;
-            renderCakupanMap();
-        })
-        .catch(err => console.log('GeoJSON Cakupan error:', err.message));
-
-    // Legend for Cakupan map
-    const legendCakupan = L.control({ position: 'bottomright' });
-    legendCakupan.onAdd = function() {
-        const div = L.DomUtil.create('div', 'map-legend');
-        return div;
-    };
-    legendCakupan.addTo(mapCakupan);
-
-    function updateLegendCakupan() {
-        const legendDiv = document.querySelector('#mapCakupan .map-legend');
-        if (legendDiv) {
-            const stdVal = currentStandarCakupan;
-            legendDiv.innerHTML = `
-                <div class="map-legend-title">Keterangan Standar (${stdVal}%)</div>
-                <div class="map-legend-item">
-                    <span class="map-legend-color" style="background:#2ecc71"></span>
-                    <span>Memenuhi Standar (≥ ${stdVal}%)</span>
-                </div>
-                <div class="map-legend-item">
-                    <span class="map-legend-color" style="background:#e74c3c"></span>
-                    <span>Belum Memenuhi (< ${stdVal}%)</span>
-                </div>
-                <div class="map-legend-item">
-                    <span class="map-legend-color" style="background:#cbd5e1"></span>
-                    <span>Belum ada data</span>
-                </div>
-                <div class="map-legend-item" style="margin-top: 6px; border-top: 1px dashed #cbd5e1; padding-top: 6px;">
-                    <span style="display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: #0284c7; color: white; font-size: 9px; margin-right: 6px;"><i class="fas fa-hospital"></i></span>
-                    <span>Lokasi Puskesmas</span>
-                </div>
-            `;
-        }
-    }
-
-    // ===== PETA 2: Jumlah Kasus Pneumonia =====
+    // ===== PETA 1: Jumlah Kasus Pneumonia =====
     const mapKasus = L.map('mapKasus', {
         center: [-8.1845, 113.6681],
         zoom: 11,
@@ -899,11 +693,11 @@
         const isPositiveMetric = (type === 'imunisasi' || type === 'pcv' || type === 'asi');
 
         if (val <= breaks[1]) {
-            return isPositiveMetric ? '#e74c3c' : '#2ecc71';
+            return isPositiveMetric ? '#e74c3c' : '#2ecc71'; // Kelas Rendah: Merah jika indikator positif (IDL/PCV/ASI), Hijau jika negatif (IR/Gizi/Kepadatan)
         } else if (val <= breaks[2]) {
-            return '#f1c40f';
+            return '#f1c40f'; // Kelas Sedang: Kuning
         } else {
-            return isPositiveMetric ? '#2ecc71' : '#e74c3c';
+            return isPositiveMetric ? '#2ecc71' : '#e74c3c'; // Kelas Tinggi: Hijau jika indikator positif (IDL/PCV/ASI), Merah jika negatif (IR/Gizi/Kepadatan)
         }
     }
 
@@ -1078,141 +872,6 @@
             }
         });
     });
-    // ===== PETA 4: Prioritas Intervensi =====
-    const mapPrioritas = L.map('mapPrioritas', {
-        center: [-8.1845, 113.6681],
-        zoom: 11,
-        zoomControl: true,
-        scrollWheelZoom: true,
-    });
-
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-        maxZoom: 18,
-    }).addTo(mapPrioritas);
-
-    // Implementasi pewarnaan prioritas
-    function getPrioritasColor(kecData) {
-        if (!kecData || !kecData.prioritas) return '#cbd5e1'; 
-        const kat = kecData.prioritas.kategori;
-        if (kat === 'Tinggi') return '#e74c3c'; // Merah
-        if (kat === 'Sedang') return '#f1c40f'; // Kuning
-        if (kat === 'Rendah') return '#2ecc71'; // Hijau
-        return '#cbd5e1';
-    }
-
-    let geojsonPrioritasLayer = null;
-
-    function renderPrioritasMap() {
-        if (geojsonPrioritasLayer) {
-            mapPrioritas.removeLayer(geojsonPrioritasLayer);
-        }
-
-        fetch('{{ asset("misc/kecamatan-jember.geojson") }}')
-            .then(response => {
-                if (!response.ok) throw new Error('GeoJSON not found');
-                return response.json();
-            })
-            .then(data => {
-                geojsonPrioritasLayer = L.geoJSON(data, {
-                    style: function(feature) {
-                        const kecName = feature.properties.NAME_3 || feature.properties.name || feature.properties.NAMOBJ || '';
-                        let kecData = null;
-                        if (typeof kecamatanPrioritasData !== 'undefined') {
-                            kecData = kecamatanPrioritasData.find(k => normalizeKecName(k.nama) === normalizeKecName(kecName));
-                        }
-                        return {
-                            fillColor: getPrioritasColor(kecData),
-                            weight: 2,
-                            opacity: 1,
-                            color: '#000000',
-                            fillOpacity: 0.6,
-                        };
-                    },
-                    onEachFeature: function(feature, layer) {
-                        const kecName = feature.properties.NAME_3 || feature.properties.name || feature.properties.NAMOBJ || 'Unknown';
-                        let kecData = null;
-                        if (typeof kecamatanPrioritasData !== 'undefined') {
-                            kecData = kecamatanPrioritasData.find(k => normalizeKecName(k.nama) === normalizeKecName(kecName));
-                        }
-                        
-                        let popupContent = `<h4>${kecName}</h4>`;
-                        if (kecData && kecData.prioritas) {
-                            const p = kecData.prioritas;
-                            let badgeColor = '#cbd5e1';
-                            if (p.kategori === 'Tinggi') badgeColor = '#e74c3c';
-                            if (p.kategori === 'Sedang') badgeColor = '#f1c40f';
-                            if (p.kategori === 'Rendah') badgeColor = '#2ecc71';
-    
-                            popupContent += `
-                            <div style="margin-bottom: 8px;">
-                                <span style="background:${badgeColor}; color:white; padding:3px 10px; border-radius:12px; font-size:0.8rem; font-weight:bold;">Prioritas ${p.kategori}</span>
-                            </div>
-                            <div style="font-size: 0.8rem; line-height: 1.4;">
-                                <div style="display:flex; justify-content:space-between;"><span>Skor Incidence:</span> <strong>${p.skor_ir}</strong></div>
-                                <div style="display:flex; justify-content:space-between;"><span>Skor Imunisasi:</span> <strong>${p.skor_idl}</strong></div>
-                                <div style="display:flex; justify-content:space-between;"><span>Skor Vaksin PCV:</span> <strong>${p.skor_pcv}</strong></div>
-                                <div style="display:flex; justify-content:space-between;"><span>Skor ASI Eksklusif:</span> <strong>${p.skor_asi}</strong></div>
-                                <div style="display:flex; justify-content:space-between;"><span>Skor Gizi Buruk:</span> <strong>${p.skor_gizi}</strong></div>
-                                <div style="display:flex; justify-content:space-between; border-bottom:1px solid #ddd; padding-bottom:4px; margin-bottom:4px;"><span>Skor Kepadatan:</span> <strong>${p.skor_kepadatan}</strong></div>
-                                <div style="display:flex; justify-content:space-between; font-weight:bold;"><span>Total Skor:</span> <span>${p.total_skor} / 18</span></div>
-                            </div>`;
-                        } else {
-                            popupContent += `
-                            <div class="popup-stat">
-                                <span>Status Prioritas</span>
-                                <strong>Belum ada data</strong>
-                            </div>`;
-                        }
-    
-                        layer.bindPopup(popupContent);
-    
-                        layer.on('mouseover', function() {
-                            this.setStyle({ fillOpacity: 0.8, weight: 3, color: '#000000' });
-                        });
-                        layer.on('mouseout', function() {
-                            this.setStyle({ fillOpacity: 0.6, weight: 2, color: '#000000' });
-                        });
-                    }
-                }).addTo(mapPrioritas);
-                
-                // Add Puskesmas layer on top
-                if (typeof addPuskesmasMarkersToMap === 'function') {
-                    addPuskesmasMarkersToMap(puskesmasLayerGroups.prioritas, 'prioritas');
-                }
-            })
-            .catch(err => console.log('GeoJSON Prioritas error:', err.message));
-    }
-
-    renderPrioritasMap();
-
-    // Legend for Prioritas map
-    const legendPrioritas = L.control({ position: 'bottomright' });
-    legendPrioritas.onAdd = function() {
-        const div = L.DomUtil.create('div', 'map-legend');
-        div.innerHTML = `
-            <div class="map-legend-title">Keterangan</div>
-            <div class="map-legend-item">
-                <span class="map-legend-color" style="background:#e74c3c"></span>
-                <span>Prioritas Intervensi Tinggi</span>
-            </div>
-            <div class="map-legend-item">
-                <span class="map-legend-color" style="background:#f1c40f"></span>
-                <span>Prioritas Intervensi Sedang</span>
-            </div>
-            <div class="map-legend-item">
-                <span class="map-legend-color" style="background:#2ecc71"></span>
-                <span>Prioritas Intervensi Rendah</span>
-            </div>
-            <div class="map-legend-item" style="margin-top: 6px; border-top: 1px dashed #cbd5e1; padding-top: 6px;">
-                <span style="display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: #0284c7; color: white; font-size: 9px; margin-right: 6px;"><i class="fas fa-hospital"></i></span>
-                <span>Lokasi Puskesmas</span>
-            </div>
-        `;
-        return div;
-    };
-    legendPrioritas.addTo(mapPrioritas);
-
     // ===== DATA & MARKER PUSKESMAS =====
     const puskesmasList = @json($puskesmasList ?? []);
 

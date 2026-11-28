@@ -11,8 +11,8 @@
 @push('styles')
 <style>
     .dashboard-header {
-        background: linear-gradient(135deg, #0ea5e9, #0284c7);
-        color: white;
+        background: linear-gradient(135deg, #0ea5e9, #0284c7); /* Warna latar gradasi Banner Selamat Datang di Dashboard Dinkes (Biru Cerah ke Biru Laut) */
+        color: white; /* Warna teks di dalam Banner Selamat Datang Dinkes */
         padding: 2rem;
         border-radius: 12px;
         margin-bottom: 2rem;
@@ -79,10 +79,10 @@ document.addEventListener('DOMContentLoaded', function() {
                 datasets: [{
                     label: 'Kasus Pneumonia',
                     data: trenDataObj,
-                    borderColor: '#3b82f6',
-                    backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                    borderColor: '#3b82f6',                  // Warna garis grafik Tren Kasus di Dashboard Dinkes (Biru)
+                    backgroundColor: 'rgba(59, 130, 246, 0.1)', // Warna arsiran di bawah garis grafik Tren Kasus (Biru transparan)
                     borderWidth: 2,
-                    pointBackgroundColor: '#2563eb',
+                    pointBackgroundColor: '#2563eb',         // Warna titik bulan pada grafik Tren Kasus (Biru tua)
                     fill: true,
                     tension: 0.4
                 }]
@@ -108,6 +108,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 labels: ['Bayi < 1 Th', 'Balita 1-5 Th'],
                 datasets: [{
                     data: umurDataObj,
+                    // Warna irisan Pie Chart Demografi Pasien di Dashboard Dinkes: [Oranye (#f59e0b), Hijau (#10b981)]
                     backgroundColor: ['#f59e0b', '#10b981'],
                     borderWidth: 0,
                     hoverOffset: 4

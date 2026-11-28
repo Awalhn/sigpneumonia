@@ -2,42 +2,42 @@
    SIG PNEUMONIA PADA BALITA — DESIGN SYSTEM
    ============================================ */
 
-/* --- CSS Custom Properties (Design Tokens) --- */
+/* --- CSS Custom Properties (Design Tokens / Pusat Pengaturan Warna Pengunjung) --- */
 :root {
-  /* Primary Colors */
-  --primary-50: #eef0ff;
-  --primary-100: #dde1ff;
-  --primary-200: #c2c8ff;
-  --primary-300: #9da6ff;
-  --primary-400: #7b84f5;
-  --primary-500: #5B6ABF;
-  --primary-600: #4f5aa8;
-  --primary-700: #434d94;
-  --primary-800: #3a4280;
-  --primary-900: #2e3468;
+  /* Primary Colors (Warna Tema Utama Website - Default: Biru Keunguan / Indigo) */
+  --primary-50: #eef0ff;  /* Warna latar sangat muda (item menu/sidebar aktif, latar ikon statistik) */
+  --primary-100: #dde1ff; /* Warna garis tepi (border) kartu menu utama & judul sidebar */
+  --primary-200: #c2c8ff; /* Warna aksen muda tingkat 2 */
+  --primary-300: #9da6ff; /* Warna garis tepi kartu saat disentuh kursor (hover) & tautan footer saat hover */
+  --primary-400: #7b84f5; /* Warna garis tepi input saat fokus & ikon kontak di footer */
+  --primary-500: #5B6ABF; /* WARNA UTAMA WEB: Tombol, Teks Sub-judul Navbar, Menu Aktif, Judul Seksi, Ikon */
+  --primary-600: #4f5aa8; /* Warna tombol utama saat disentuh kursor (hover) & teks kategori artikel */
+  --primary-700: #434d94; /* Warna tua tingkat 7 */
+  --primary-800: #3a4280; /* Warna tua tingkat 8 */
+  --primary-900: #2e3468; /* Warna paling gelap dari palet utama */
 
-  /* Accent & Semantic */
-  --accent-blue: #6C7FE8;
-  --accent-light: #A8B4FF;
-  --accent-gradient: linear-gradient(135deg, #5B6ABF 0%, #7B8DE8 50%, #A8B4FF 100%);
-  --hero-gradient: linear-gradient(135deg, #4A5AAF 0%, #6C7FE8 40%, #8FA0F5 100%);
-  --success: #22c55e;
-  --warning: #f59e0b;
-  --danger: #ef4444;
-  --info: #3b82f6;
+  /* Accent & Semantic (Warna Gradasi Banner, Tombol Khusus, & Status) */
+  --accent-blue: #6C7FE8;  /* Warna aksen biru pendukung */
+  --accent-light: #A8B4FF; /* Warna aksen biru terang */
+  --accent-gradient: linear-gradient(135deg, #5B6ABF 0%, #7B8DE8 50%, #A8B4FF 100%); /* Gradasi Ikon Menu, Banner Total Kasus, Daerah Prioritas, & Tombol Submit Login */
+  --hero-gradient: linear-gradient(135deg, #4A5AAF 0%, #6C7FE8 40%, #8FA0F5 100%);   /* Gradasi Banner Utama Beranda (Hero), Page Header (Pemetaan/Grafik/Artikel), & Panel Kiri Login */
+  --success: #22c55e; /* Warna status berhasil / aman (Hijau) */
+  --warning: #f59e0b; /* Warna status peringatan / sedang (Kuning/Oranye) */
+  --danger: #ef4444;  /* Warna status bahaya / tinggi / tombol logout (Merah) */
+  --info: #3b82f6;    /* Warna status informasi (Biru) */
 
-  /* Neutrals */
-  --white: #ffffff;
-  --gray-50: #f4f7fc;
-  --gray-100: #eef2f8;
-  --gray-200: #e2e8f0;
-  --gray-300: #cbd5e1;
-  --gray-400: #94a3b8;
-  --gray-500: #64748b;
-  --gray-600: #475569;
-  --gray-700: #334155;
-  --gray-800: #1e293b;
-  --gray-900: #0f172a;
+  /* Neutrals (Warna Netral: Putih, Latar Belakang, Garis Tepi, & Teks) */
+  --white: #ffffff;    /* Warna dasar putih bersih (Latar kartu, sidebar, & teks di atas banner gelap) */
+  --gray-50: #f4f7fc;  /* Warna latar belakang utama seluruh halaman pengunjung & halaman login */
+  --gray-100: #eef2f8; /* Warna latar tombol sekunder (Reset) & placeholder gambar artikel */
+  --gray-200: #e2e8f0; /* Warna garis tepi (border) standar untuk kartu, sidebar, peta, dan input */
+  --gray-300: #cbd5e1; /* Warna teks placeholder input & teks dasar di footer */
+  --gray-400: #94a3b8; /* Warna sub-judul seksi, tanggal artikel, & tautan di footer */
+  --gray-500: #64748b; /* Warna teks deskripsi sekunder, label statistik, & hak cipta footer */
+  --gray-600: #475569; /* Warna teks menu navbar normal, label filter, & isi teks kartu Tentang */
+  --gray-700: #334155; /* Warna teks label kategori sidebar, label form input, & judul legenda peta */
+  --gray-800: #1e293b; /* Warna teks utama body, judul instansi di navbar, & judul kartu/seksi */
+  --gray-900: #0f172a; /* Warna latar belakang Footer (Biru dongker sangat gelap / hampir hitam) */
 
   /* Typography */
   --font-primary: 'Poppins', sans-serif;
@@ -71,7 +71,7 @@
   --radius-2xl: 1.5rem;
   --radius-full: 9999px;
 
-  /* Shadows */
+  /* Shadows (Efek Bayangan Komponen) */
   --shadow-sm: 0 1px 3px rgba(91, 106, 191, 0.08);
   --shadow-md: 0 4px 12px rgba(91, 106, 191, 0.12);
   --shadow-lg: 0 8px 30px rgba(91, 106, 191, 0.15);
@@ -100,8 +100,8 @@ html {
 
 body {
   font-family: var(--font-primary);
-  color: var(--gray-800);
-  background-color: var(--gray-50, #f4f7fc);
+  color: var(--gray-800); /* Warna teks utama seluruh halaman pengunjung */
+  background-color: var(--gray-50, #f4f7fc); /* Warna latar belakang utama halaman pengunjung */
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -139,16 +139,16 @@ button {
 }
 
 /* ============================================
-   NAVBAR
+   NAVBAR (Menu Navigasi Atas Pengunjung)
    ============================================ */
 .navbar {
   position: sticky;
   top: 0;
   z-index: 1050;
-  background: rgba(255, 255, 255, 0.92);
+  background: rgba(255, 255, 255, 0.92); /* Warna latar belakang Navbar (Putih semi-transparan dengan efek blur) */
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border-bottom: 1px solid rgba(91, 106, 191, 0.08);
+  border-bottom: 1px solid rgba(91, 106, 191, 0.08); /* Warna garis tipis di bawah Navbar */
   padding: var(--space-2) 0;
   transition: box-shadow var(--transition-normal);
 }
@@ -183,12 +183,12 @@ button {
 .navbar-brand-title {
   font-size: var(--font-size-lg);
   font-weight: 700;
-  color: var(--gray-800);
+  color: var(--gray-800); /* Warna teks "Dinas Kesehatan Kabupaten Jember" di Navbar */
 }
 
 .navbar-brand-subtitle {
   font-size: var(--font-size-sm);
-  color: var(--primary-500);
+  color: var(--primary-500); /* Warna teks sub-judul "Sistem Informasi Geografis..." di Navbar */
   font-weight: 500;
 }
 
@@ -202,7 +202,7 @@ button {
   padding: var(--space-2) var(--space-4);
   font-size: var(--font-size-base);
   font-weight: 500;
-  color: var(--gray-600);
+  color: var(--gray-600); /* Warna teks menu navigasi (Beranda, Pemetaan, Grafik, dll.) saat tidak aktif */
   border-radius: var(--radius-md);
   transition: all var(--transition-fast);
   position: relative;
@@ -210,8 +210,8 @@ button {
 
 .navbar-nav .nav-link:hover,
 .navbar-nav .nav-link.active {
-  color: var(--primary-500);
-  background: var(--primary-50);
+  color: var(--primary-500);     /* Warna teks menu navigasi saat disentuh kursor atau sedang aktif */
+  background: var(--primary-50); /* Warna kotak latar belakang menu navigasi saat aktif/hover */
 }
 
 .navbar-nav .nav-link.active::after {
@@ -222,7 +222,7 @@ button {
   transform: translateX(-50%);
   width: 20px;
   height: 3px;
-  background: var(--primary-500);
+  background: var(--primary-500); /* Warna garis strip kecil di bawah menu navigasi yang sedang aktif */
   border-radius: var(--radius-full);
 }
 
@@ -231,8 +231,8 @@ button {
   align-items: center;
   gap: var(--space-2);
   padding: var(--space-2) var(--space-5);
-  background: var(--primary-500);
-  color: var(--white);
+  background: var(--primary-500); /* Warna latar tombol Dashboard/Login di Navbar */
+  color: var(--white);            /* Warna teks tombol di Navbar */
   font-size: var(--font-size-base);
   font-weight: 600;
   border-radius: var(--radius-full);
@@ -241,7 +241,7 @@ button {
 }
 
 .btn-login:hover {
-  background: var(--primary-600);
+  background: var(--primary-600); /* Warna latar tombol di Navbar saat disentuh kursor */
   transform: translateY(-1px);
   box-shadow: 0 4px 16px rgba(91, 106, 191, 0.4);
 }
@@ -259,17 +259,17 @@ button {
   display: block;
   width: 24px;
   height: 2px;
-  background: var(--gray-700);
+  background: var(--gray-700); /* Warna ikon garis tiga (hamburger menu) pada tampilan HP */
   border-radius: var(--radius-full);
   transition: all var(--transition-fast);
 }
 
 /* ============================================
-   HERO SECTION
+   HERO SECTION (Banner Besar di Halaman Beranda)
    ============================================ */
 .hero {
   position: relative;
-  background: var(--hero-gradient);
+  background: var(--hero-gradient); /* Warna latar gradasi Banner Utama di Beranda */
   padding: var(--space-16) 0 var(--space-20);
   overflow: hidden;
   min-height: 380px;
@@ -301,7 +301,7 @@ button {
 .hero-title {
   font-size: var(--font-size-3xl);
   font-weight: 800;
-  color: var(--white);
+  color: var(--white); /* Warna teks judul utama di Banner Beranda */
   line-height: 1.2;
   margin-bottom: var(--space-4);
   text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
@@ -309,7 +309,7 @@ button {
 
 .hero-description {
   font-size: var(--font-size-sm);
-  color: rgba(255, 255, 255, 0.85);
+  color: rgba(255, 255, 255, 0.85); /* Warna teks deskripsi di bawah judul Banner Beranda */
   line-height: 1.7;
   max-width: 450px;
 }
@@ -371,7 +371,7 @@ button {
 }
 
 /* ============================================
-   SECTION COMMON
+   SECTION COMMON (Judul Seksi Umum di Beranda)
    ============================================ */
 .section {
   padding: var(--space-16) 0;
@@ -380,20 +380,20 @@ button {
 .section-title {
   font-size: var(--font-size-2xl);
   font-weight: 700;
-  color: var(--primary-500);
+  color: var(--primary-500); /* Warna teks judul seksi (misal: "Menu Utama", "Ringkasan Data") */
   text-align: center;
   margin-bottom: var(--space-2);
 }
 
 .section-subtitle {
   font-size: var(--font-size-sm);
-  color: var(--gray-400);
+  color: var(--gray-400); /* Warna teks sub-judul di bawah judul seksi */
   text-align: center;
   margin-bottom: var(--space-10);
 }
 
 /* ============================================
-   MENU UTAMA (Main Menu Cards)
+   MENU UTAMA (Main Menu Cards di Beranda)
    ============================================ */
 .menu-grid {
   display: flex;
@@ -408,8 +408,8 @@ button {
   align-items: center;
   gap: var(--space-3);
   padding: var(--space-6) var(--space-8);
-  background: var(--white);
-  border: 2px solid var(--primary-100);
+  background: var(--white); /* Warna latar belakang kartu Menu Utama (Putih) */
+  border: 2px solid var(--primary-100); /* Warna garis tepi kartu Menu Utama */
   border-radius: var(--radius-xl);
   cursor: pointer;
   transition: all var(--transition-normal);
@@ -419,30 +419,30 @@ button {
 .menu-card:hover {
   transform: translateY(-6px);
   box-shadow: var(--shadow-lg);
-  border-color: var(--primary-300);
+  border-color: var(--primary-300); /* Warna garis tepi kartu Menu Utama saat disentuh kursor */
 }
 
 .menu-card-icon {
   width: 56px;
   height: 56px;
   border-radius: var(--radius-lg);
-  background: var(--accent-gradient);
+  background: var(--accent-gradient); /* Warna latar gradasi kotak ikon Menu Utama */
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: var(--font-size-2xl);
-  color: var(--white);
+  color: var(--white); /* Warna ikon di dalam kotak Menu Utama */
   box-shadow: 0 4px 12px rgba(91, 106, 191, 0.25);
 }
 
 .menu-card-label {
   font-size: var(--font-size-sm);
   font-weight: 600;
-  color: var(--gray-700);
+  color: var(--gray-700); /* Warna teks nama menu di bawah ikon Menu Utama */
 }
 
 /* ============================================
-   RINGKASAN DATA (Data Summary)
+   RINGKASAN DATA (Data Summary & Filter di Beranda)
    ============================================ */
 .ringkasan-header {
   display: flex;
@@ -462,24 +462,24 @@ button {
 .filter-label {
   font-size: var(--font-size-sm);
   font-weight: 500;
-  color: var(--gray-600);
+  color: var(--gray-600); /* Warna teks label filter (misal: "Tahun:") */
 }
 
 .filter-select {
   padding: var(--space-2) var(--space-4);
-  border: 2px solid var(--gray-200);
+  border: 2px solid var(--gray-200); /* Warna garis tepi dropdown pilih tahun */
   border-radius: var(--radius-md);
   font-family: var(--font-primary);
   font-size: var(--font-size-sm);
-  color: var(--gray-700);
-  background: var(--white);
+  color: var(--gray-700); /* Warna teks pilihan tahun di dalam dropdown */
+  background: var(--white); /* Warna latar dropdown pilih tahun */
   cursor: pointer;
   transition: border-color var(--transition-fast);
   outline: none;
 }
 
 .filter-select:focus {
-  border-color: var(--primary-400);
+  border-color: var(--primary-400); /* Warna garis tepi dropdown saat diklik */
 }
 
 .filter-actions {
@@ -502,27 +502,27 @@ button {
 }
 
 .btn-primary {
-  background: var(--primary-500);
-  color: var(--white);
+  background: var(--primary-500); /* Warna latar tombol Filter utama */
+  color: var(--white);            /* Warna teks tombol Filter utama */
   box-shadow: 0 2px 8px rgba(91, 106, 191, 0.25);
 }
 
 .btn-primary:hover {
-  background: var(--primary-600);
+  background: var(--primary-600); /* Warna latar tombol Filter utama saat disentuh kursor */
   transform: translateY(-1px);
   box-shadow: 0 4px 16px rgba(91, 106, 191, 0.35);
 }
 
 .btn-secondary {
-  background: var(--gray-100);
-  color: var(--gray-600);
+  background: var(--gray-100); /* Warna latar tombol Reset sekunder */
+  color: var(--gray-600);      /* Warna teks tombol Reset sekunder */
 }
 
 .btn-secondary:hover {
-  background: var(--gray-200);
+  background: var(--gray-200); /* Warna latar tombol Reset saat disentuh kursor */
 }
 
-/* Stats Grid */
+/* Stats Grid (Kartu Indikator Statistik di Beranda) */
 .stats-grid {
   display: flex;
   flex-wrap: wrap;
@@ -538,8 +538,8 @@ button {
   text-align: center;
   gap: var(--space-2);
   padding: var(--space-4) var(--space-3);
-  background: var(--white);
-  border: 1.5px solid var(--gray-200);
+  background: var(--white); /* Warna latar kartu statistik (Putih) */
+  border: 1.5px solid var(--gray-200); /* Warna garis tepi kartu statistik */
   border-radius: var(--radius-xl);
   min-width: 120px;
   max-width: 140px;
@@ -548,47 +548,47 @@ button {
 }
 
 .stat-card:hover {
-  border-color: var(--primary-300);
+  border-color: var(--primary-300); /* Warna garis tepi kartu statistik saat disentuh kursor */
   box-shadow: var(--shadow-md);
   transform: translateY(-3px);
 }
 
 .stat-card.active {
-  border-color: var(--primary-400);
-  background: var(--primary-50);
+  border-color: var(--primary-400); /* Warna garis tepi kartu statistik saat sedang dipilih/aktif */
+  background: var(--primary-50);    /* Warna latar kartu statistik saat sedang dipilih/aktif */
 }
 
 .stat-icon {
   width: 48px;
   height: 48px;
   border-radius: var(--radius-full);
-  background: var(--primary-50);
+  background: var(--primary-50); /* Warna latar lingkaran ikon statistik kondisi normal */
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: var(--font-size-xl);
-  color: var(--primary-500);
+  color: var(--primary-500); /* Warna ikon statistik kondisi normal */
   transition: all var(--transition-normal);
 }
 
 .stat-card:hover .stat-icon {
-  background: var(--accent-gradient);
-  color: var(--white);
+  background: var(--accent-gradient); /* Warna latar lingkaran ikon statistik saat kartu disentuh kursor */
+  color: var(--white);                /* Warna ikon statistik saat kartu disentuh kursor */
 }
 
 .stat-label {
   font-size: 11px;
   font-weight: 500;
-  color: var(--gray-500);
+  color: var(--gray-500); /* Warna teks nama indikator statistik */
   line-height: 1.3;
 }
 
 /* ============================================
-   TOTAL KASUS BANNER
+   TOTAL KASUS BANNER (Kotak Besar Angka Kasus di Beranda)
    ============================================ */
 .kasus-banner {
-  background: var(--accent-gradient);
-  color: var(--white);
+  background: var(--accent-gradient); /* Warna latar gradasi Banner Total Kasus */
+  color: var(--white);                /* Warna teks pada Banner Total Kasus */
   text-align: center;
   padding: var(--space-5) var(--space-8);
   border-radius: var(--radius-2xl);
@@ -628,7 +628,7 @@ button {
 }
 
 /* ============================================
-   DAERAH PRIORITAS
+   DAERAH PRIORITAS (Daftar Wilayah Prioritas di Beranda)
    ============================================ */
 .prioritas-section {
   text-align: center;
@@ -646,18 +646,18 @@ button {
   width: 40px;
   height: 40px;
   border-radius: var(--radius-full);
-  background: var(--primary-50);
+  background: var(--primary-50); /* Warna latar lingkaran ikon Daerah Prioritas */
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--primary-500);
+  color: var(--primary-500); /* Warna ikon Daerah Prioritas */
   font-size: var(--font-size-xl);
 }
 
 .prioritas-title {
   font-size: var(--font-size-lg);
   font-weight: 700;
-  color: var(--gray-800);
+  color: var(--gray-800); /* Warna teks judul "Daerah Prioritas" */
 }
 
 .prioritas-grid {
@@ -673,8 +673,8 @@ button {
   align-items: center;
   gap: var(--space-4);
   padding: var(--space-4) var(--space-6);
-  background: var(--accent-gradient);
-  color: var(--white);
+  background: var(--accent-gradient); /* Warna latar gradasi kartu item Daerah Prioritas */
+  color: var(--white);                /* Warna teks nama wilayah Daerah Prioritas */
   border-radius: var(--radius-xl);
   font-weight: 600;
   font-size: var(--font-size-sm);
@@ -691,7 +691,7 @@ button {
   width: 32px;
   height: 32px;
   border-radius: var(--radius-full);
-  background: rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.2); /* Warna lingkaran nomor urut Daerah Prioritas */
   display: flex;
   align-items: center;
   justify-content: center;
@@ -701,11 +701,11 @@ button {
 }
 
 /* ============================================
-   FOOTER
+   FOOTER (Bagian Bawah Website Pengunjung)
    ============================================ */
 .footer {
-  background: var(--gray-900);
-  color: var(--gray-300);
+  background: var(--gray-900); /* Warna latar belakang Footer (Biru dongker sangat gelap #0f172a) */
+  color: var(--gray-300);      /* Warna teks umum di dalam Footer */
   padding: var(--space-12) 0 var(--space-8);
 }
 
@@ -718,7 +718,7 @@ button {
 .footer-title {
   font-size: var(--font-size-sm);
   font-weight: 700;
-  color: var(--white);
+  color: var(--white); /* Warna teks judul kolom di Footer ("Hubungi Kami", dll.) */
   text-transform: uppercase;
   letter-spacing: 1px;
   margin-bottom: var(--space-4);
@@ -727,7 +727,7 @@ button {
 .footer-text {
   font-size: var(--font-size-sm);
   line-height: 1.7;
-  color: var(--gray-400);
+  color: var(--gray-400); /* Warna teks paragraf informasi di Footer */
 }
 
 .footer-text p {
@@ -745,12 +745,12 @@ button {
   align-items: flex-start;
   gap: var(--space-2);
   font-size: var(--font-size-sm);
-  color: var(--gray-400);
+  color: var(--gray-400); /* Warna teks alamat, email, & telepon di Footer */
 }
 
 .footer-contact-item i {
   margin-top: 3px;
-  color: var(--primary-400);
+  color: var(--primary-400); /* Warna ikon lokasi, amplop email, & telepon di Footer */
 }
 
 .footer-links {
@@ -761,12 +761,12 @@ button {
 
 .footer-links a {
   font-size: var(--font-size-sm);
-  color: var(--gray-400);
+  color: var(--gray-400); /* Warna teks tautan cepat di Footer */
   transition: color var(--transition-fast);
 }
 
 .footer-links a:hover {
-  color: var(--primary-300);
+  color: var(--primary-300); /* Warna teks tautan cepat di Footer saat disentuh kursor */
 }
 
 .footer-social {
@@ -779,32 +779,32 @@ button {
   width: 40px;
   height: 40px;
   border-radius: var(--radius-full);
-  background: var(--gray-800);
+  background: var(--gray-800); /* Warna latar lingkaran ikon media sosial di Footer */
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--gray-400);
+  color: var(--gray-400); /* Warna ikon media sosial di Footer */
   font-size: var(--font-size-lg);
   transition: all var(--transition-normal);
 }
 
 .footer-social a:hover {
-  background: var(--primary-500);
-  color: var(--white);
+  background: var(--primary-500); /* Warna latar lingkaran media sosial saat disentuh kursor */
+  color: var(--white);            /* Warna ikon media sosial saat disentuh kursor */
   transform: translateY(-3px);
 }
 
 .footer-bottom {
   margin-top: var(--space-8);
   padding-top: var(--space-6);
-  border-top: 1px solid var(--gray-800);
+  border-top: 1px solid var(--gray-800); /* Warna garis pembatas atas hak cipta di Footer */
   text-align: center;
   font-size: var(--font-size-xs);
-  color: var(--gray-500);
+  color: var(--gray-500); /* Warna teks Copyright di bagian paling bawah Footer */
 }
 
 /* ============================================
-   PEMETAAN (MAP PAGE)
+   PEMETAAN & SIDEBAR KATEGORI (Halaman Pemetaan & Grafik)
    ============================================ */
 .map-page {
   padding: var(--space-8) 0;
@@ -817,13 +817,13 @@ button {
 .map-title {
   font-size: var(--font-size-2xl);
   font-weight: 700;
-  color: var(--gray-800);
+  color: var(--gray-800); /* Warna teks judul bagian peta */
   margin-bottom: var(--space-2);
 }
 
 .map-description {
   font-size: var(--font-size-sm);
-  color: var(--gray-500);
+  color: var(--gray-500); /* Warna teks sub-judul deskripsi peta */
 }
 
 .map-wrapper {
@@ -834,8 +834,8 @@ button {
 }
 
 .map-sidebar {
-  background: var(--white);
-  border: 1px solid var(--gray-200);
+  background: var(--white);          /* Warna latar belakang kotak Sidebar Kategori di kiri Peta/Grafik */
+  border: 1px solid var(--gray-200); /* Warna garis tepi kotak Sidebar Kategori */
   border-radius: var(--radius-xl);
   padding: var(--space-5);
   overflow-y: auto;
@@ -845,10 +845,10 @@ button {
 .map-sidebar-title {
   font-size: var(--font-size-base);
   font-weight: 700;
-  color: var(--gray-800);
+  color: var(--gray-800); /* Warna teks judul Sidebar (misal: "Kategori Grafik", "Indikator Faktor Risiko") */
   margin-bottom: var(--space-4);
   padding-bottom: var(--space-3);
-  border-bottom: 2px solid var(--primary-100);
+  border-bottom: 2px solid var(--primary-100); /* Warna garis bawah judul Sidebar */
 }
 
 .layer-option {
@@ -863,21 +863,21 @@ button {
 }
 
 .layer-option:hover {
-  background: var(--primary-50);
+  background: var(--primary-50); /* Warna latar item kategori di Sidebar saat disentuh kursor */
 }
 
 .layer-option.active {
-  background: var(--primary-50);
-  border-left: 3px solid var(--primary-500);
+  background: var(--primary-50);             /* Warna latar item kategori di Sidebar yang sedang aktif dipilih */
+  border-left: 3px solid var(--primary-500); /* Warna garis tebal di kiri item kategori yang sedang aktif */
 }
 
 .layer-option input[type="radio"] {
-  accent-color: var(--primary-500);
+  accent-color: var(--primary-500); /* Warna bulatan tombol radio (radio button) saat terpilih */
 }
 
 .layer-option label {
   font-size: var(--font-size-sm);
-  color: var(--gray-700);
+  color: var(--gray-700); /* Warna teks nama kategori di dalam Sidebar */
   cursor: pointer;
   font-weight: 500;
 }
@@ -885,7 +885,7 @@ button {
 .map-container {
   border-radius: var(--radius-xl);
   overflow: hidden;
-  border: 2px solid var(--gray-200);
+  border: 2px solid var(--gray-200); /* Warna garis bingkai luar kotak Peta/Grafik */
   box-shadow: var(--shadow-md);
   position: relative;
 }
@@ -904,7 +904,7 @@ button {
   position: absolute;
   bottom: 20px;
   right: 20px;
-  background: rgba(255, 255, 255, 0.95);
+  background: rgba(255, 255, 255, 0.95); /* Warna latar kotak keterangan Legenda di pojok kanan bawah Peta */
   backdrop-filter: blur(8px);
   padding: var(--space-4);
   border-radius: var(--radius-lg);
@@ -916,7 +916,7 @@ button {
 .map-legend-title {
   font-size: var(--font-size-xs);
   font-weight: 700;
-  color: var(--gray-700);
+  color: var(--gray-700); /* Warna teks judul Legenda Peta */
   margin-bottom: var(--space-2);
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -928,7 +928,7 @@ button {
   gap: var(--space-2);
   margin-bottom: var(--space-1);
   font-size: var(--font-size-xs);
-  color: var(--gray-600);
+  color: var(--gray-600); /* Warna teks keterangan baris item pada Legenda Peta */
 }
 
 .map-legend-color {
@@ -952,8 +952,8 @@ button {
 }
 
 .chart-card {
-  background: var(--white);
-  border: 1px solid var(--gray-200);
+  background: var(--white);          /* Warna latar kartu pembungkus Grafik (Putih) */
+  border: 1px solid var(--gray-200); /* Warna garis tepi kartu Grafik */
   border-radius: var(--radius-xl);
   padding: var(--space-6);
   box-shadow: var(--shadow-card);
@@ -967,7 +967,7 @@ button {
 .chart-card-title {
   font-size: var(--font-size-base);
   font-weight: 700;
-  color: var(--gray-800);
+  color: var(--gray-800); /* Warna teks judul di dalam kartu Grafik */
   margin-bottom: var(--space-4);
   display: flex;
   align-items: center;
@@ -975,7 +975,7 @@ button {
 }
 
 .chart-card-title i {
-  color: var(--primary-500);
+  color: var(--primary-500); /* Warna ikon di sebelah judul kartu Grafik */
 }
 
 .chart-canvas-wrapper {
@@ -988,7 +988,7 @@ button {
 }
 
 /* ============================================
-   ARTIKEL (ARTICLE PAGE)
+   ARTIKEL & BERITA (ARTICLE PAGE)
    ============================================ */
 .artikel-page {
   padding: var(--space-8) 0;
@@ -1001,8 +1001,8 @@ button {
 }
 
 .artikel-card {
-  background: var(--white);
-  border: 1px solid var(--gray-200);
+  background: var(--white);          /* Warna latar kartu berita/artikel (Putih) */
+  border: 1px solid var(--gray-200); /* Warna garis tepi kartu berita/artikel */
   border-radius: var(--radius-xl);
   overflow: hidden;
   transition: all var(--transition-normal);
@@ -1018,7 +1018,7 @@ button {
   width: 100%;
   height: 200px;
   object-fit: cover;
-  background: var(--gray-100);
+  background: var(--gray-100); /* Warna latar tempat foto artikel sebelum gambar selesai dimuat */
 }
 
 .artikel-card-body {
@@ -1028,8 +1028,8 @@ button {
 .artikel-card-category {
   display: inline-block;
   padding: var(--space-1) var(--space-3);
-  background: var(--primary-50);
-  color: var(--primary-600);
+  background: var(--primary-50); /* Warna latar label kategori artikel */
+  color: var(--primary-600);     /* Warna teks label kategori artikel */
   font-size: var(--font-size-xs);
   font-weight: 600;
   border-radius: var(--radius-full);
@@ -1039,7 +1039,7 @@ button {
 .artikel-card-title {
   font-size: var(--font-size-base);
   font-weight: 700;
-  color: var(--gray-800);
+  color: var(--gray-800); /* Warna teks judul berita/artikel */
   margin-bottom: var(--space-2);
   line-height: 1.4;
   display: -webkit-box;
@@ -1050,7 +1050,7 @@ button {
 
 .artikel-card-excerpt {
   font-size: var(--font-size-sm);
-  color: var(--gray-500);
+  color: var(--gray-500); /* Warna teks ringkasan cuplikan isi artikel */
   line-height: 1.6;
   display: -webkit-box;
   -webkit-line-clamp: 3;
@@ -1064,7 +1064,7 @@ button {
   align-items: center;
   justify-content: space-between;
   font-size: var(--font-size-xs);
-  color: var(--gray-400);
+  color: var(--gray-400); /* Warna teks tanggal publikasi & penulis artikel */
 }
 
 .artikel-card-meta i {
@@ -1079,8 +1079,8 @@ button {
 }
 
 .tentang-hero {
-  background: var(--hero-gradient);
-  color: var(--white);
+  background: var(--hero-gradient); /* Warna latar gradasi Banner di halaman Tentang */
+  color: var(--white);              /* Warna teks di dalam Banner halaman Tentang */
   padding: var(--space-12) var(--space-8);
   border-radius: var(--radius-2xl);
   text-align: center;
@@ -1122,8 +1122,8 @@ button {
 }
 
 .tentang-card {
-  background: var(--white);
-  border: 1px solid var(--gray-200);
+  background: var(--white);          /* Warna latar kartu informasi di halaman Tentang (Putih) */
+  border: 1px solid var(--gray-200); /* Warna garis tepi kartu halaman Tentang */
   border-radius: var(--radius-xl);
   padding: var(--space-8);
   box-shadow: var(--shadow-card);
@@ -1132,7 +1132,7 @@ button {
 .tentang-card h3 {
   font-size: var(--font-size-xl);
   font-weight: 700;
-  color: var(--primary-500);
+  color: var(--primary-500); /* Warna teks sub-judul kartu di halaman Tentang */
   margin-bottom: var(--space-4);
   display: flex;
   align-items: center;
@@ -1142,7 +1142,7 @@ button {
 .tentang-card p,
 .tentang-card li {
   font-size: var(--font-size-sm);
-  color: var(--gray-600);
+  color: var(--gray-600); /* Warna teks isi paragraf & daftar poin di halaman Tentang */
   line-height: 1.8;
 }
 
@@ -1156,14 +1156,14 @@ button {
 }
 
 /* ============================================
-   LOGIN PAGE
+   LOGIN PAGE (Halaman Masuk Admin/Puskesmas)
    ============================================ */
 .login-page {
   min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--gray-50);
+  background: var(--gray-50); /* Warna latar belakang luar halaman Login */
   padding: var(--space-8);
 }
 
@@ -1178,14 +1178,14 @@ button {
 }
 
 .login-left {
-  background: var(--hero-gradient);
+  background: var(--hero-gradient); /* Warna latar gradasi panel sebelah kiri kotak Login */
   padding: var(--space-12);
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
   text-align: center;
-  color: var(--white);
+  color: var(--white); /* Warna teks pada panel sebelah kiri kotak Login */
   position: relative;
   overflow: hidden;
 }
@@ -1222,7 +1222,7 @@ button {
 }
 
 .login-right {
-  background: var(--white);
+  background: var(--white); /* Warna latar panel sebelah kanan kotak Login (Tempat Form Input) */
   padding: var(--space-12);
   display: flex;
   flex-direction: column;
@@ -1232,13 +1232,13 @@ button {
 .login-right h3 {
   font-size: var(--font-size-2xl);
   font-weight: 700;
-  color: var(--gray-800);
+  color: var(--gray-800); /* Warna teks judul "Selamat Datang" / "Login" di panel kanan */
   margin-bottom: var(--space-2);
 }
 
 .login-right .login-subtitle {
   font-size: var(--font-size-sm);
-  color: var(--gray-400);
+  color: var(--gray-400); /* Warna teks instruksi di bawah judul Login */
   margin-bottom: var(--space-8);
 }
 
@@ -1250,29 +1250,29 @@ button {
   display: block;
   font-size: var(--font-size-sm);
   font-weight: 600;
-  color: var(--gray-700);
+  color: var(--gray-700); /* Warna teks label input Username/Password */
   margin-bottom: var(--space-2);
 }
 
 .form-group input {
   width: 100%;
   padding: var(--space-3) var(--space-4);
-  border: 2px solid var(--gray-200);
+  border: 2px solid var(--gray-200); /* Warna garis tepi kolom input Username/Password */
   border-radius: var(--radius-lg);
   font-family: var(--font-primary);
   font-size: var(--font-size-sm);
-  color: var(--gray-800);
+  color: var(--gray-800); /* Warna teks ketikan di dalam kolom input */
   transition: border-color var(--transition-fast);
   outline: none;
 }
 
 .form-group input:focus {
-  border-color: var(--primary-400);
+  border-color: var(--primary-400); /* Warna garis tepi kolom input saat sedang diketik (fokus) */
   box-shadow: 0 0 0 3px rgba(91, 106, 191, 0.1);
 }
 
 .form-group input::placeholder {
-  color: var(--gray-300);
+  color: var(--gray-300); /* Warna teks bayangan (placeholder) sebelum kolom diisi */
 }
 
 .form-remember {
@@ -1287,17 +1287,17 @@ button {
   align-items: center;
   gap: var(--space-2);
   font-size: var(--font-size-sm);
-  color: var(--gray-500);
+  color: var(--gray-500); /* Warna teks "Ingat Saya" */
   cursor: pointer;
 }
 
 .form-remember label input[type="checkbox"] {
-  accent-color: var(--primary-500);
+  accent-color: var(--primary-500); /* Warna kotak centang (checkbox) "Ingat Saya" saat dicentang */
 }
 
 .form-remember a {
   font-size: var(--font-size-sm);
-  color: var(--primary-500);
+  color: var(--primary-500); /* Warna tautan pada form Login */
   font-weight: 500;
 }
 
@@ -1308,8 +1308,8 @@ button {
 .btn-login-submit {
   width: 100%;
   padding: var(--space-3) var(--space-6);
-  background: var(--accent-gradient);
-  color: var(--white);
+  background: var(--accent-gradient); /* Warna latar gradasi tombol "Masuk / Login" */
+  color: var(--white);                /* Warna teks tombol "Masuk / Login" */
   font-size: var(--font-size-base);
   font-weight: 700;
   border-radius: var(--radius-lg);
@@ -1323,10 +1323,10 @@ button {
 }
 
 /* ============================================
-   PAGE HEADER (for inner pages)
+   PAGE HEADER (Banner Judul di Atas Halaman Pemetaan, Grafik, Artikel, Tentang)
    ============================================ */
 .page-header {
-  background: var(--hero-gradient);
+  background: var(--hero-gradient); /* Warna latar gradasi Banner Judul Halaman Dalam */
   padding: var(--space-10) 0;
   text-align: center;
   position: relative;
@@ -1347,7 +1347,7 @@ button {
 .page-header h1 {
   font-size: var(--font-size-3xl);
   font-weight: 800;
-  color: var(--white);
+  color: var(--white); /* Warna teks judul utama halaman (misal: "Grafik Statistik", "Pemetaan") */
   position: relative;
   z-index: 2;
   margin-bottom: var(--space-2);
@@ -1355,7 +1355,7 @@ button {
 
 .page-header p {
   font-size: var(--font-size-base);
-  color: rgba(255, 255, 255, 0.8);
+  color: rgba(255, 255, 255, 0.8); /* Warna teks sub-judul di bawah judul halaman */
   position: relative;
   z-index: 2;
 }
@@ -1368,7 +1368,7 @@ button {
 }
 
 .text-primary {
-  color: var(--primary-500);
+  color: var(--primary-500); /* Kelas bantu untuk mewarnai teks dengan warna tema utama */
 }
 
 .mt-4 {
@@ -1519,7 +1519,7 @@ button {
     top: 100%;
     left: 0;
     right: 0;
-    background: var(--white);
+    background: var(--white); /* Warna latar menu dropdown Navbar pada tampilan layar HP */
     flex-direction: column;
     padding: var(--space-4);
     box-shadow: var(--shadow-lg);
@@ -1615,11 +1615,11 @@ button {
 }
 
 /* ============================================
-   LEAFLET CUSTOM STYLES
+   LEAFLET CUSTOM STYLES (Popup Info Saat Wilayah Peta Diklik)
    ============================================ */
 /* Mencegah 1px white grid lines / tile seam gap akibat subpixel rendering browser */
 .leaflet-container {
-  background-color: #aad3df !important; /* Selaras dengan warna dasar air OpenStreetMap */
+  background-color: #aad3df !important; /* Warna dasar kanvas peta (selaras dengan warna air OpenStreetMap) */
 }
 
 .leaflet-tile {
@@ -1647,7 +1647,7 @@ button {
 .leaflet-popup-content h4 {
   font-size: var(--font-size-sm);
   font-weight: 700;
-  color: var(--primary-600);
+  color: var(--primary-600); /* Warna teks nama Kecamatan pada judul popup peta */
   margin-bottom: var(--space-1);
 }
 
@@ -1656,7 +1656,7 @@ button {
   justify-content: space-between;
   gap: 6px;
   padding: 2px 0;
-  border-bottom: 1px solid var(--gray-100);
+  border-bottom: 1px solid var(--gray-100); /* Warna garis pemisah antar baris data di dalam popup peta */
   font-size: 10px;
 }
 
@@ -1665,5 +1665,5 @@ button {
 }
 
 .leaflet-popup-content .popup-stat strong {
-  color: var(--primary-500);
+  color: var(--primary-500); /* Warna angka/nilai statistik di dalam popup peta */
 }

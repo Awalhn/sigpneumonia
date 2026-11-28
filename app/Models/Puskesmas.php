@@ -73,4 +73,30 @@ class Puskesmas extends Model
 
         return $puskesmasList;
     }
+
+    /**
+     * Logika Model: Mengambil daftar seluruh Puskesmas beserta koordinatnya untuk fitur Pencarian Puskesmas Terdekat di Beranda Masyarakat
+     */
+    public static function getDaftarPuskesmasBeranda()
+    {
+        return self::whereNotNull('latitude')
+            ->whereNotNull('longitude')
+            ->orderBy('kecamatan', 'asc')
+            ->orderBy('nama_puskesmas', 'asc')
+            ->get(['id', 'nama_puskesmas', 'kecamatan', 'latitude', 'longitude']);
+    }
+
+    /**
+     * Logika Model: Mengambil daftar kecamatan unik untuk opsi filter lokasi cepat di Beranda Masyarakat
+     */
+    public static function getDaftarKecamatanBeranda()
+    {
+        return self::whereNotNull('latitude')
+            ->whereNotNull('longitude')
+            ->select('kecamatan')
+            ->distinct()
+            ->orderBy('kecamatan', 'asc')
+            ->pluck('kecamatan')
+            ->toArray();
+    }
 }
